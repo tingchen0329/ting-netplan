@@ -1,6 +1,6 @@
 // © 2026 TING 版權所有
 /* ---------- 交換器面板 ---------- */
-let pSw=null,pSel=new Set,pLast=null,pDrag=null,pIn=null;
+let pMulti=false,pSw=null,pSel=new Set,pLast=null,pDrag=null,pIn=null;
 const sws=()=>Rack.byArea(job.racks).flatMap(g=>g.racks.flatMap(r=>[...r.items].filter(d=>d.type==='sw').sort((a,b)=>b.u-a.u).map(d=>({d,r}))));
 const pnOf=d=>d.pn||Panel.fresh(d.note),vrow=v=>plan.rows.find(r=>r.vid!==null&&String(r.vid)===String(v)),vcol=v=>{const r=vrow(v);return r?color(r.i):'#7a868c'},vname=v=>{const r=vrow(v);return r?r.name||r.use:''};
 const editPn=(d,f)=>{snap();if(!d.pn)d.pn=Panel.fresh(d.note);f(d.pn);d.pn=Panel.clean(d.pn);changed()};
@@ -30,16 +30,17 @@ function drawPanel(){
   if(!L.length){B.replaceChildren(h('div',{class:'box empty'},'機櫃圖裡還沒有交換器。匯入客戶的需求表，或先到「機櫃圖」加入交換器，這裡就會出現它的面板。'));return}
   const{d,r}=L.find(x=>x.d.id===pSw),p=pnOf(d);pSel=new Set([...pSel].filter(i=>i<=p.n+p.up));const sx=B.querySelector('.dev')?.scrollLeft||0;
   const sel=(l,v,a,cb)=>{const e=h('select',{},a.map(([k,t])=>h('option',{value:k,selected:String(k)===String(v)},t)));e.onchange=()=>cb(e.value);return h('label',{class:'f'},l,e)},pre=h('input',{type:'text',value:p.pre,placeholder:'例：Gi1/0/',maxlength:20});pre.onchange=()=>editPn(d,q=>{q.pre=pre.value.trim()});
-  const size=(k,v)=>{const t={...p,[k]:+v},lose=Object.keys(p.ports).filter(i=>+i>t.n+t.up).length;if((k==='n'&&Object.keys(p.ports).length||lose)&&!confirm(k==='n'?'改埠數後，上行埠的編號會跟著改，原本標示的上行埠會移到新的編號。要繼續嗎？':'有 '+lose+' 個埠的資料會不見，要繼續嗎？')){drawPanel();return}
+  const size=(k,v)=>{const t={...p,[k]:+v},lose=Object.keys(p.ports).filter(i=>k==='n'?+i>t.n&&+i<=p.n:+i>t.n+t.up).length;if((k==='n'&&Object.keys(p.ports).length||lose)&&!confirm(k==='n'?(lose?'埠數改小後，有 '+lose+' 個埠的資料會不見。':'')+'上行埠的編號會跟著改。要繼續嗎？':'有 '+lose+' 個埠的資料會不見，要繼續嗎？')){drawPanel();return}
     editPn(d,q=>{if(k==='n'){const o={};for(const i in q.ports){if(+i>q.n)o[+v+(+i-q.n)]=q.ports[i];else if(+i<=+v)o[i]=q.ports[i]}q.ports=o}q[k]=+v})};
+  const mu=()=>{const e=h('input',{type:'checkbox',checked:pMulti,onchange:()=>{pMulti=e.checked}});return h('label',{class:'inl mu'},e,'點選多個')};
   const g=panelSvg(p),dev=h('div',{class:'dev'},g),list=Object.keys(p.ports).map(Number).sort((a,b)=>a-b),free=[...Array(p.n)].map((_,i)=>i+1).filter(i=>!p.ports[i]);
   const tb=h('tbody',{},list.map(i=>{const q=p.ports[i],sw=h('i');sw.style.background=q.m==='x'?'#c5ced3':q.m==='t'?'var(--ink)':q.v?vcol(q.v):'#7a868c';return h('tr',{class:pSel.has(i)?'on':'',onclick:e=>pick(i,e)},h('td',{class:'sw'},sw),h('td',{class:'nw'},Panel.name(p,i)),h('td',{class:'nw'},Panel.MODE[q.m]),h('td',{},q.m==='t'?[q.al?'允許 '+q.al:'全部',q.v?'，native '+q.v:'']:q.v?q.v+' '+vname(q.v):'',q.vv?'，語音 '+q.vv:''),h('td',{},q.use),h('td',{},q.l))}));
-  B.replaceChildren(h('div',{class:'qs'},sel('埠數',p.n,Panel.SIZES.map(n=>[n,n+' 埠']),v=>size('n',v)),sel('上行埠',p.up,Panel.UPS.map(n=>[n,n?n+' 個':'沒有']),v=>size('up',v)),sel('奇數埠在',p.odd,[['top','上排'],['bot','下排']],v=>editPn(d,q=>{q.odd=v})),h('label',{class:'f'},'埠名稱開頭',pre),h('span',{class:'mute small'},'點埠可以編輯。按住拖過去，或按 Shift 再點，可以一次選很多個。')),dev,
+  B.replaceChildren(h('div',{class:'qs'},sel('埠數',p.n,Panel.SIZES.map(n=>[n,n+' 埠']),v=>size('n',v)),sel('上行埠',p.up,Panel.UPS.map(n=>[n,n?n+' 個':'沒有']),v=>size('up',v)),sel('奇數埠在',p.odd,[['top','上排'],['bot','下排']],v=>editPn(d,q=>{q.odd=v})),h('label',{class:'f'},'埠名稱開頭',pre),mu(),h('span',{class:'mute small'},'點埠可以編輯。按住拖過去，或按 Shift 再點，也可以一次選很多個。')),dev,
     h('div',{class:'lg'},vused(p).map(u=>{const i=h('i');i.style.background=u.c;return h('span',{},i,u.t)}),free.length?h('span',{class:'mute'},'空 '+free.length+' 埠'):''),
     job.pnote?.length?h('ul',{class:'iss'},job.pnote.map(x=>h('li',{class:'warn'},x))):'',
     h('div',{class:'qg'},h('div',{class:'wrap'},list.length?h('table',{id:'qtab',class:'tbl'},h('thead',{},h('tr',{},h('th',{class:'sw'}),['埠','模式','VLAN','用途','標示'].map(x=>h('th',{},x)))),tb):h('div',{class:'empty'},'這台還沒有埠資料。'+(job.raw?'可以按「依客戶資料排埠」，':'')+'或點上面的埠自己填，也可以貼上現有的設定。')),pEdit(d,p)));
   dev.scrollLeft=sx;pBind(g)}
-function pick(i,e){if(e&&e.shiftKey&&pLast){if(!e.ctrlKey&&!e.metaKey)pSel=new Set;for(let k=Math.min(i,pLast);k<=Math.max(i,pLast);k++)pSel.add(k)}else if(e&&(e.ctrlKey||e.metaKey)){pSel.has(i)?pSel.delete(i):pSel.add(i);pLast=i}else{pSel=pSel.size===1&&pSel.has(i)?new Set:new Set([i]);pLast=i}drawPanel()}
+function pick(i,e){if(e&&e.shiftKey&&pLast){if(!e.ctrlKey&&!e.metaKey)pSel=new Set;for(let k=Math.min(i,pLast);k<=Math.max(i,pLast);k++)pSel.add(k)}else if(pMulti||e&&(e.ctrlKey||e.metaKey)){pSel.has(i)?pSel.delete(i):pSel.add(i);pLast=i}else{pSel=pSel.size===1&&pSel.has(i)?new Set:new Set([i]);pLast=i}drawPanel()}
 function pBind(g){const at=e=>+document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.pt')?.dataset.i||0;
   g.onpointerdown=e=>{const i=+e.target.closest?.('.pt')?.dataset.i;if(!i||e.button||e.shiftKey||e.ctrlKey||e.metaKey||e.pointerType==='touch')return;pDrag={a:i,b:i}};
   g.onpointermove=e=>{if(!pDrag)return;if(!e.buttons){pDrag=null;return}const i=at(e);if(!i||i===pDrag.b)return;pDrag.b=i;const lo=Math.min(pDrag.a,i),hi=Math.max(pDrag.a,i);g.querySelectorAll('.pt').forEach(x=>x.classList.toggle('on',+x.dataset.i>=lo&&+x.dataset.i<=hi))};
@@ -65,7 +66,7 @@ function portSheet(){const R=[];for(const{d,r}of sws())if(d.pn)for(let i=1;i<=d.
   return R.length?XLSX.table('交換器埠位表',['交換器','機櫃','埠','位置','模式','VLAN（trunk 是 native）','VLAN 名稱','語音 VLAN','trunk 允許的 VLAN','用途','標示'],[18,22,14,8,10,14,20,11,20,16,34],R):null}
 /* 匯入 */
 function readPi(){const d=sws().find(x=>x.d.id===pSw)?.d,t=$('pi').value;pIn=null;$('pi-w').hidden=true;if(!t.trim()||!d){$('pi-m').textContent='';$('pi-ok').disabled=true;return}
-  const r=Panel.parse(t),S=$('pi-s'),old=S.value;S.replaceChildren(...r.mems.map(m=>h('option',{value:m},'第 '+m+' 台')));if(r.mems.includes(+old))S.value=old;$('pi-w').hidden=r.mems.length<2;const p=pnOf(d),x=r.mems.length?Panel.place(r,p,+S.value):{ports:{},miss:[],n:0};pIn={ports:x.ports,d};
-  $('pi-m').textContent=!r.list.length?'沒有找到實體埠的設定。':`讀到 ${x.n} 個埠（${r.kind}），其中 ${Object.keys(x.ports).length} 個有資料。`+(x.miss.length?`有 ${x.miss.length} 個埠超出這台的埠數，不會匯入：${x.miss.slice(0,6).join('、')}。請先把「埠數」或「上行埠」改大。`:'')+(r.skip.length?`有 ${r.skip.length} 行看不懂，例如「${r.skip[0].slice(0,50)}」。`:'');$('pi-ok').disabled=!Object.keys(x.ports).length}
+  const r=Panel.parse(t),S=$('pi-s'),old=S.value;S.replaceChildren(...r.mems.map(m=>h('option',{value:m},'第 '+m+' 台')));if(r.mems.includes(+old))S.value=old;$('pi-w').hidden=r.mems.length<2;const p=pnOf(d),x=r.mems.length?Panel.place(r,p,+S.value):{ports:{},miss:[],n:0};pIn={ports:x.ports,pre:x.pre,d};
+  $('pi-m').textContent=!r.list.length?'沒有找到實體埠的設定。':`讀到 ${x.n} 個埠（${r.kind}），其中 ${Object.keys(x.ports).length} 個有資料。`+(x.miss.length?`有 ${x.miss.length} 個埠超出這台的埠數，不會匯入：${x.miss.slice(0,6).join('、')}。請先把「埠數」或「上行埠」改大。`:'')+(x.dup?.length?`有 ${x.dup.length} 個埠和別的模組編號相同，不會匯入：${x.dup.slice(0,6).join('、')}。`:'')+(r.skip.length?`有 ${r.skip.length} 行看不懂，例如「${r.skip[0].slice(0,50)}」。`:'');$('pi-ok').disabled=!Object.keys(x.ports).length}
 $('q-imp').onclick=()=>{$('pi').value='';readPi();$('d-pi').showModal()};$('pi').oninput=readPi;$('pi-s').onchange=readPi;
-$('pi-ok').onclick=()=>{const x=pIn;$('d-pi').close();$('pi').value='';editPn(x.d,q=>{q.ports=x.ports});pSel=new Set;drawPanel();toast('已匯入 '+Object.keys(x.ports).length+' 個埠')};
+$('pi-ok').onclick=()=>{const x=pIn;$('d-pi').close();$('pi').value='';editPn(x.d,q=>{q.ports=x.ports;if(x.pre)q.pre=x.pre});pSel=new Set;drawPanel();toast('已匯入 '+Object.keys(x.ports).length+' 個埠')};

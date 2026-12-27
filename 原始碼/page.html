@@ -12,7 +12,7 @@
       <div class="box"><h2>1. 請客戶填需求表</h2><p>Excel 檔，共 8 頁，有下拉選單和範例。客戶不確定的地方可以空白。</p><button class="btn main" id="b-tpl">下載空白需求表</button></div>
       <div class="box" id="drop"><h2>2. 匯入客戶填好的檔案</h2><p>匯入後會直接產生規劃表和機櫃圖。也可以把檔案拖到這裡。</p><button class="btn main" id="b-in">匯入需求表</button><input type="file" id="infile" accept=".xlsx" hidden></div>
       <div class="box"><h2>3. 調整估算方式</h2><div class="pk"><label class="f full">交換器每台埠數<select id="o-swPorts"><option value="48">48 埠</option><option value="24">24 埠</option></select></label><label class="f full">跳線面板每片埠數<select id="o-panelPorts"><option value="24">24 埠</option><option value="48">48 埠</option></select></label><label class="f full">埠數多留 %<input type="number" id="o-spare" min="0" max="200"></label><button class="btn full" id="b-re">用這個設定重新產生</button></div></div>
-      <button class="btn" id="b-newjob">開新案，清空全部</button>
+      <div class="box"><h2>備份與還原</h2><p>內容會自動存在這個瀏覽器。換電腦或給同事，要用備份檔。</p><div class="bar nob"><button class="btn" id="b-save2">備份整個案子</button><button class="btn" id="b-load2">還原</button><button class="btn" id="b-newjob">開新案，清空全部</button></div></div>
     </div>
     <div id="inres"></div>
   </div>
@@ -20,7 +20,7 @@
 <section id="p-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
   <div class="box set">
     <label class="f">案名<input type="text" id="s-title" placeholder="例如：總部網路更新"></label>
-    <label class="f">母網段（可填多個，用逗號隔開）<input type="text" id="s-supers" placeholder="10.10.0.0/16" autocomplete="off"></label>
+    <label class="f">母網段（多個用逗號隔開）<input type="text" id="s-supers" placeholder="10.10.0.0/16" autocomplete="off"></label>
     <label class="f">已使用、要避開的網段<input type="text" id="s-reserved" placeholder="10.10.5.0/24" autocomplete="off"></label>
     <label class="f">分配方式<select id="s-mode"><option value="vid3">VLAN ID＝第三段</option><option value="compact">最省空間（大的先放）</option><option value="order">照表格順序</option></select></label>
     <label class="f">最小網段<select id="s-minLen"><option value="24">/24</option><option value="25">/25</option><option value="26">/26</option><option value="27">/27</option><option value="28">/28</option><option value="30">夠用就好</option></select></label>
@@ -120,7 +120,7 @@ Palo Alto、Panorama：set 格式，或匯出的 XML"></textarea></div>
 <section id="p-pcap" role="tabpanel" aria-labelledby="t-pcap" hidden>
   <div class="box" id="c-drop"><div class="bar nob"><button class="btn main" id="c-open">選擇封包檔</button><input type="file" id="c-file" accept=".pcap,.pcapng,.cap,.gz,.dmp" hidden><label class="inl grow">只看 <input type="text" id="c-flt" placeholder="IP、網段或埠號，例：10.10.99.10 443。空白就是全部" autocomplete="off" spellcheck="false"></label><button class="btn" id="c-go" disabled>重新分析</button><button class="btn" id="c-stop" hidden>停止</button></div>
     <p class="small mute c-note">支援 pcap、pcapng 和 .gz，也可以把檔案拖到這裡。檔案只在這台電腦分析，不會上傳，也不顯示密碼和內容。</p><div id="c-prog" hidden><i></i></div></div>
-  <div id="c-res"></div>
+  <div id="c-res"><div class="box empty">分析後會列出連線失敗、TCP 重送、DNS 和 DHCP 錯誤、IP 衝突、VPN 協商失敗等問題，還有連線、主機和流量統計。</div></div>
 </section>
 </main>
 <dialog id="d-imp"><h2>貼上匯入</h2><p class="small mute">可以貼 Excel 複製的表格（第一欄是 VLAN ID，後面放名稱、用途、台數或網段），或交換器的 running config。</p>

@@ -121,12 +121,13 @@ function build(d,opt={}){
   let main='';
   for(const r of d.racks){if(!r.area&&!r.name)continue;const a=rackArea(r.area)??clean(r.area||'');if(!a)ask(`「機櫃」第 ${r._r} 列（${r.name}）放在哪個區域？`);let z=r.size;if(!z||z<4||z>60){ask(`${a||''}「${r.name||'機櫃'}」是幾 U 的機櫃？`,'先用 42U');z=42}
     if(racks.length>=Rack.MAX)break;const nm=r.name?String(r.name).slice(0,40):Rack.nextName(racks,a);racks.push(Rack.make(a,nm,z));if(r.main==='是'){if(main&&!same(main,a))ask(`「${main}」和「${a}」都標示為主機房，防火牆和核心設備要放哪裡？`,'先放「'+main+'」');main=main||a}}
+  const twin=racks.filter((r,i)=>racks.some((q,j)=>j<i&&q.area===r.area&&same(q.name,r.name)));for(const r of twin){const o=r.name;r.name='';r.name=Rack.nextName(racks,r.area);ask(`「${r.area}」有兩座機櫃都叫「${o}」，請問怎麼區分？`,`第二座先叫「${r.name}」`)}
   const closet=new Map,cl=a=>{if(!closet.has(a))closet.set(a,{area:a,ports:0,poe:0,srv:0,from:[]});return closet.get(a)};
   for(const a of areas){const w=a.closet||a.name;let to=rackArea(w);
     if(to===undefined){if(a.closet&&!areas.some(x=>same(x.name,w)))ask(`「${a.name}」的網路線要拉到「${a.closet}」，但「機櫃」頁沒有這個區域，請問機櫃在哪裡、幾 U？`,'先當成那裡有一座 42U 機櫃');else if(!a.closet&&racks.length){const one=Rack.areas(racks);if(one.length===1){to=one[0];ask(`「${a.name}」沒有機櫃，網路線是拉到「${to}」嗎？`,'先當成是')}}
       if(to===undefined)to=[...closet.keys()].find(k=>same(k,w))??clean(w)}
     a.to=to;const link=B.daisy==='會'?Math.max(+a.pc||0,+a.phone||0):(+a.pc||0)+(+a.phone||0),n=link+(+a.ap||0)+(+a.cam||0)+(+a.prn||0)+(+a.other||0);const c=cl(to);c.ports+=n;c.poe+=(+a.phone||0)+(+a.ap||0)+(+a.cam||0);c.from.push(a.name);
-    if(a.people&&!a.ap)ask(`「${a.name}」需要無線網路嗎？需要的話大約幾台基地台？`,'先不算這一區的基地台')}
+    if(a.people&&(a.ap===''||a.ap===undefined))ask(`「${a.name}」需要無線網路嗎？需要的話大約幾台基地台？`,'先不算這一區的基地台')}
   if(!B.daisy&&sum(areas,'phone')&&sum(areas,'pc'))ask('電腦會接在 IP 話機後面，共用一個牆上插孔嗎？','先當成不會，電腦和話機各用一個埠');
   for(const c of closet.values())if(!racks.some(r=>r.area===c.area)&&c.ports){if(!d.areas.some(a=>a.to===c.area&&a.closet))ask(`「${c.area}」的機櫃是幾 U？還是要拉到其他區域？`,'先用一座 42U 機櫃');racks.push(Rack.make(c.area,'A機櫃',42))}
   if(!main){const as=Rack.areas(racks);if(as.length===1)main=as[0];else if(as.length){main=[...closet.values()].filter(c=>as.includes(c.area)).sort((a,b)=>b.ports-a.ports)[0]?.area??as[0];ask('哪個區域是主機房？（放防火牆和核心設備）','先放「'+main+'」')}}
@@ -141,7 +142,7 @@ function build(d,opt={}){
   if(own('sw'))ask(`清單裡有 ${own('sw')} 台現有交換器，之後要繼續使用嗎？`,'先保留在機櫃裡，新交換器的數量沒有扣掉它');
 
   /* 估算設備 */
-  const code=s=>(/^[A-Za-z0-9]+/.exec(String(s).normalize('NFKC'))||[''])[0].toUpperCase().slice(0,8)||'A'+(1+[...closet.keys()].indexOf(s)),cnt={},no=(p)=>{cnt[p]=(cnt[p]||0)+1;return p+String(cnt[p]).padStart(2,'0')};
+  const lat=s=>(String(s).normalize('NFKC').match(/[A-Za-z0-9]+/g)||[]).join('').toUpperCase().slice(0,8),lats=new Set([...closet.keys(),...areas.map(a=>a.name)].map(lat)),cm=new Map,code=s=>{const q=lat(s),k=nz(s);if(q)return q;if(!cm.has(k)){let i=1;while(lats.has('A'+i)||[...cm.values()].includes('A'+i))i++;cm.set(k,'A'+i)}return cm.get(k)},cnt={},no=(p)=>{cnt[p]=(cnt[p]||0)+1;return p+String(cnt[p]).padStart(2,'0')};
   const est=[];for(const c of closet.values()){const t=c.ports+c.srv;c.sw=t?Math.ceil(Math.round(t*(100+o.spare))/100/o.swPorts):0;c.pp=Math.ceil(c.ports/o.panelPorts);est.push(c)}
   const access=est.reduce((n,c)=>n+c.sw,0),core=ha?2:access>1?1:0,fw=Math.max(0,(fwha?2:1)-own('fw'));
   const over={};
@@ -168,7 +169,7 @@ function build(d,opt={}){
   /* VLAN */
   const aps=areas.filter(a=>+a.ap>0).map(a=>({area:a.name,code:code(a.name),n:+a.ap})),nAp=sum(areas,'ap');
   const devN=racks.reduce((n,r)=>n+r.items.filter(i=>['sw','fw','rt'].includes(i.type)).length,0);
-  const N={pc:sum(areas,'pc'),voice:sum(areas,'phone'),wifi:nAp?sum(areas,'people')*wdev:0,prn:sum(areas,'prn'),guest:+B.guests||0,cam:sum(areas,'cam'),iot:sum(areas,'other'),srv:srvN,mgmt:devN+nAp};
+  const N={pc:sum(areas,'pc'),voice:sum(areas,'phone'),wifi:nAp||d.uses.some(u=>nz(u.name)===nz('員工無線')&&u.need==='要')?sum(areas,'people')*wdev:0,prn:sum(areas,'prn'),guest:+B.guests||0,cam:sum(areas,'cam'),iot:sum(areas,'other'),srv:srvN,mgmt:devN+nAp};
   if((B.wdev===''||B.wdev===undefined)&&N.wifi)use('沒有填每位員工的無線裝置數，先用 2 個');
   const rows=[],used=new Set(d.uses.filter(u=>u.vid&&u.need!=='不要').map(u=>+u.vid));for(const n of d.nets)if(n.vid&&n.act!=='不再使用')used.add(+n.vid);
   const vid=v=>{while(used.has(v)||(v>=1002&&v<=1005))v++;used.add(v);return v},names=new Set,nm=s=>{let q=s,i=2;while(names.has(q))q=s+'-'+i++;names.add(q);return q};
@@ -178,7 +179,7 @@ function build(d,opt={}){
     if(need==='不要'){if(n&&k!=='mgmt')ask(`「${label}」選了不要，但表裡有 ${n} 台，請問這些設備要接在哪個網路？`,'先不建立這個網路');if(k!=='mgmt')continue;use('設備管理網路選了不要，還是先保留，工程師管理設備會用到')}
     if(k==='wifi'&&!n&&need!=='要'&&!nAp)continue;
     if(!n&&need!=='要'&&k!=='mgmt'){if(need==='不確定')ask(`需要「${label}」網路嗎？大約幾台設備？`,'先不建立');continue}
-    if(!n){ask(`「${label}」大約有幾台設備？`,'先用 '+fb+' 台');n=fb}
+    if(!n){if(k==='mgmt')use('還不知道網路設備的數量，設備管理網段先用 '+fb+' 台估算');else ask(`「${label}」大約有幾台設備？`,'先用 '+fb+' 台');n=fb}
     if(k==='pc'){const each=areas.filter(a=>+a.pc>0),want=B.split==='要'||(B.split!=='不要'&&n>200);
       if(want&&each.length>1&&!(u&&(u.qty!==''||u.vid||u.net))){if(B.split!=='要')use(`電腦超過 200 台，辦公室網路先依區域分開`);const st=each.length<=9?11:101;each.forEach((a,i)=>addRow(st+i,{reach:u?.reach,note:''},'OFFICE-'+code(a.name),a.name+' 電腦',+a.pc,true));continue}
       if(want&&u&&(u.vid||u.net||u.qty!==''))use('辦公室電腦有填現有網段或數量，所以沒有依區域分開')}
@@ -189,22 +190,26 @@ function build(d,opt={}){
   /* IP 範圍 */
   const res=[];for(const n of d.nets){if(!n.net)continue;const c=IP.cidr(n.net);if(!c){ask(`「現有網段」第 ${n._r} 列的「${n.net}」格式不完整，請提供像 192.168.1.0/24 的寫法。`,'新規劃還沒有避開它');continue}if(n.act==='不再使用')continue;if(!rows.some(r=>r.fixed===IP.str(c)))res.push(c);if(!n.act||n.act==='不確定')ask(`現有網段 ${IP.str(c)} 之後要保留、搬移還是停用？`,'先避開')}
   let sup=null;if(B.range){const l=String(B.range).split(/[,，、;；\s]+/).filter(Boolean).map(IP.cidr);if(l.length&&l.every(Boolean))sup=l;else ask(`指定的 IP 範圍「${B.range}」格式不完整，請提供像 10.20.0.0/16 的寫法。`,'先由程式挑一段')}
-  if(!sup){for(let i=10;i<250&&!sup;i+=10){const c=IP.cidr(`10.${i}.0.0/16`);if(!res.some(x=>IP.overlap(x,c))&&!rows.some(r=>r.fixed&&IP.overlap(IP.cidr(r.fixed),c)))sup=[c]}if(!B.range)use('客戶沒有指定 IP 範圍，先用 '+IP.str(sup[0])+'。有其他據點或 VPN 時，請確認沒有和對方重複')}
+  if(!sup){for(const x of[...Array.from({length:24},(_,i)=>`10.${i*10+10}.0.0/16`),...Array.from({length:16},(_,i)=>`172.${i+16}.0.0/16`),'192.168.0.0/16']){if(sup)break;const c=IP.cidr(x);if(!res.some(x=>IP.overlap(x,c))&&!rows.some(r=>r.fixed&&IP.overlap(IP.cidr(r.fixed),c)))sup=[c]}if(!sup){sup=[IP.cidr('10.10.0.0/16')];ask('現有網段已經占滿常用的私有位址，新的網路要用哪一段？','先填 10.10.0.0/16，會和現有網段重疊')}else if(!B.range)use('客戶沒有指定 IP 範圍，先用 '+IP.str(sup[0])+'。有其他據點或 VPN 時，請確認沒有和對方重複')}
   const big=sup.some(c=>c.len<=16);
   if(B.dhcp==='現有的伺服器'&&IP.n(B.dhcpip||'')===null)ask('發 IP 的伺服器位址是什麼？');else if(!B.dhcp||B.dhcp==='不確定')ask('電腦的 IP 要由網路設備發，還是現有的伺服器？','先由網路設備發');
   const plan={title:String(B.name||''),supers:sup.map(IP.str).join(', '),reserved:[...new Set(res.map(IP.str))].join(', '),mode:big?'vid3':'compact',minLen:big?'24':'30',growth:String(growth),staticN:'10',gwPos:'first',gwMode:core>1?'dual':'single',rows};
   return{plan,racks,main,aps,asks,gen:{dhcp:B.dhcp==='現有的伺服器'?'relay':'local',relay:String(B.dhcpip||''),dns:String(B.dns||'')},
     est:est.filter(c=>c.ports||c.srv).map(({area,ports,srv,poe,sw,pp,from})=>({area,ports,srv,poe,sw,pp,from:from.join('、')})),tot:{access,core,fw,ap:nAp,people:sum(areas,'people'),areas:areas.length}}}
 
-/* 設備 IP 表：由 MGMT 網段依序分配。順序：防火牆、核心、其他交換器、路由器，最後是無線基地台 */
-function mgmtIps(plan,racks,aps){
-  const m=plan.rows.find(r=>r.net&&/^MGMT/i.test(r.name)),out=[];if(!m)return{net:null,list:out,short:0};
-  const last=m.vip===m.last;let n=last?m.first:(m.sw2??m.vip)+1;const end=last?(m.sw1??m.vip)-1:m.last,ord=d=>d.type==='fw'?0:/^CORE/i.test(d.name)?1:d.type==='sw'?2:3;let short=0;
-  const take=()=>{if(n>end){short++;return''}return IP.s(n++)};
-  const L=racks.flatMap(r=>r.items.filter(d=>['sw','fw','rt'].includes(d.type)).map(d=>({d,r})));L.sort((a,b)=>ord(a.d)-ord(b.d)||racks.indexOf(a.r)-racks.indexOf(b.r)||b.d.u-a.d.u);
-  for(const{d,r}of L)out.push({id:d.id,name:d.name,type:Rack.TYPES[d.type][0],area:r.area||Rack.NOAREA,rack:r.name,u:d.u,ip:take(),note:d.note});
-  const c={};for(const a of aps||[])for(let i=0;i<a.n;i++){c[a.code]=(c[a.code]||0)+1;out.push({name:a.code+'-AP'+String(c[a.code]).padStart(2,'0'),type:'無線基地台',area:a.area,rack:'',u:'',ip:take(),note:''})}
-  return{net:m,list:out,short}}
+/* 設備 IP 表：由設備管理網段分配。第一次照 防火牆、核心、其他交換器、路由器、基地台 的順序；
+   save=true 會把 IP 記在設備上（d.ip、aps 的 ips），之後搬動或新增設備，原本的 IP 不會變 */
+function mgmtIps(plan,racks,aps,save){
+  const m=IP.mgmt(plan.rows.filter(r=>r.net)),out=[],L=racks.flatMap(r=>r.items.filter(d=>['sw','fw','rt'].includes(d.type)).map(d=>({d,r})));
+  const ord=d=>d.type==='fw'?0:/^CORE/i.test(d.name)?1:d.type==='sw'?2:3;L.sort((a,b)=>ord(a.d)-ord(b.d)||racks.indexOf(a.r)-racks.indexOf(b.r)||b.d.u-a.d.u);
+  for(const{d,r}of L)out.push({id:d.id,name:d.name,type:Rack.TYPES[d.type][0],area:r.area||Rack.NOAREA,rack:r.name,u:d.u,ip:'',note:d.note,old:d.ip,put:v=>{d.ip=v}});
+  const c={};for(const a of aps||[])for(let i=0;i<a.n;i++){c[a.code]=(c[a.code]||0)+1;out.push({name:a.code+'-AP'+String(c[a.code]).padStart(2,'0'),type:'無線基地台',area:a.area,rack:'',u:'',ip:'',note:'',old:a.ips?.[i],put:v=>{(a.ips=a.ips||[])[i]=v}})}
+  if(!m)return{net:null,list:out,short:0,free:()=>false};
+  const last=m.vip===m.last,lo=last?m.first:(m.sw2??m.vip)+1,end=last?(m.sw1??m.vip)-1:m.last,used=new Set,sz=IP.size(m.net.len),free=n=>n!==null&&n>=lo&&n<=end&&!(m.d1!==undefined&&n>=m.d1&&n<=m.d2)&&!used.has(n);
+  for(const x of out){const n=IP.n(x.old??'');if(n===null)continue;const t=IP.has(m.net,n)?n:m.net.net+n%sz;if(free(t)){used.add(t);x.ip=IP.s(t)}}
+  let n=lo,short=0;for(const x of out){if(x.ip)continue;while(n<=end&&!free(n)){if(m.d1!==undefined&&n>=m.d1&&n<=m.d2)n=m.d2;n++}if(n>end){short++;continue}used.add(n);x.ip=IP.s(n)}
+  if(save)for(const x of out)if(x.ip)x.put(x.ip);
+  return{net:m,list:out,short,free}}
 
 const DEMO={base:{name:'範例公司 總部',site:'台北市內湖區 5 樓到 7 樓',contact:'王經理',tel:'02-0000-0000',kind:'更換現有設備',date:'2027/3/1',stop:'週六整天',growth:20,wdev:2,guests:30,ha:'要',fwha:'要',ups:'要',split:'要',daisy:'會',range:'10.20.0.0/16',dhcp:'網路設備',dhcpip:'',dns:'10.20.99.10',more:'會計部的主機平日不能停機'},
  areas:[{name:'5F 倉庫與行政',people:25,pc:20,phone:15,ap:4,cam:12,prn:2,other:3,closet:'6F 機房'},{name:'6F 業務部',people:80,pc:70,phone:70,ap:6,cam:4,prn:4,other:4,closet:'6F 機房'},{name:'7F 研發部',people:95,pc:120,phone:60,ap:7,cam:4,prn:3,other:6,closet:'7F 弱電間'}],
@@ -213,5 +218,6 @@ const DEMO={base:{name:'範例公司 總部',site:'台北市內湖區 5 樓到 7
  devs:[{area:'6F 機房',rack:'B機櫃',type:'伺服器',name:'Dell R750 ERP 主機',qty:2,h:2,w:800},{area:'6F 機房',rack:'B機櫃',type:'儲存設備',name:'Synology NAS',qty:1,h:2,u:10,w:300,note:'已裝好，不要移動'}],
  wans:[{isp:'中華電信',type:'光纖上網',bw:'500M/500M',ips:8,area:'6F 機房'},{isp:'台灣固網',type:'光纖上網',bw:'300M/300M',ips:8,area:'6F 機房',note:'備援'}],
  nets:[{net:'192.168.1.0/24',use:'舊辦公室',vid:1,act:'搬到新網段'}]};
-return{BASE,TAB,USE,DEF,template,parse,build,mgmtIps,DEMO,Q}})();
+const blank=d=>!Object.values(d.base).some(v=>v!==''&&v!==null&&v!==undefined)&&TAB.every(t=>!d[t.id].some(r=>t.id==='uses'?!r.blank&&!(nz(r.name)===nz('設備管理')&&r.qty===''&&!r.vid&&!r.net):true));
+return{BASE,TAB,USE,DEF,blank,template,parse,build,mgmtIps,DEMO,Q}})();
 if(typeof module!=='undefined')module.exports=Intake;

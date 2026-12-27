@@ -21,7 +21,7 @@ function sanitize(data){let dropped=0;const racks=[];(Array.isArray(data&&data.r
   const o={id:uid('r'),area:areaName(racks,r&&r.area),name:String(r&&r.name||'機櫃 '+(i+1)).slice(0,40),size:Math.round(num(r&&r.size,4,60,42)),items:[]},rear=[];
   (Array.isArray(r&&r.items)?r.items:[]).slice(0,120).forEach(x=>{if(!x){dropped++;return}
     const d={id:uid('d'),type:Object.hasOwn(TYPES,x.type)?x.type:'etc',name:String(x.name??'').slice(0,60),u:Math.round(num(x.u,1,60,0)),h:Math.round(num(x.h,1,20,1)),w:num(x.w,0,100000,0),kg:num(x.kg,0,2000,0),note:String(x.note??'').slice(0,200)};
-    if(x.est===true)d.est=true;if(x.pn&&typeof Panel!=='undefined')d.pn=Panel.clean(x.pn);if(x.face==='rear'){rear.push(d);return}fits(o,d)?o.items.push(d):dropped++});
+    if(x.est===true)d.est=true;if(x.gen===true)d.gen=true;if(typeof IP!=='undefined'&&IP.n(x.ip??'')!==null)d.ip=x.ip;if(x.pn&&typeof Panel!=='undefined')d.pn=Panel.clean(x.pn);if(x.face==='rear'){rear.push(d);return}fits(o,d)?o.items.push(d):dropped++});
   for(const d of rear){if(!fits(o,d)){d.u=firstFree(o,d);if(!d.u){dropped++;continue}}o.items.push(d)}
   racks.push(o)});
   return{racks,dropped}}

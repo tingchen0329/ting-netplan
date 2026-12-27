@@ -2,16 +2,20 @@
 const $=id=>document.getElementById(id);
 const h=(t,p,...c)=>{const e=document.createElement(t);for(const k in p||{}){const v=p[k];if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}for(const x of c.flat())if(x!=null&&x!==false)e.append(x);return e};
 const s=(t,p)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in p)e.setAttribute(k,p[k]);return e};
-let tt;const toast=m=>{const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)};
+let tt;const toast=(m,undo)=>{const e=$('toast');e.replaceChildren(m);if(undo)e.append(h('button',{class:'un',onclick:()=>{e.hidden=true;undo()}},'復原'));e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?9000:Math.max(3500,m.length*130))};
+/* 程式出錯時要讓使用者知道，不可以看起來像沒反應 */
+addEventListener('error',e=>toast('程式發生錯誤，剛才的動作可能沒有完成：'+e.message));addEventListener('unhandledrejection',e=>toast('程式發生錯誤，剛才的動作可能沒有完成：'+(e.reason?.message||e.reason)));
+/* 檔案拖到框外時，不要讓瀏覽器離開這個頁面 */
+for(const k of['dragover','drop'])addEventListener(k,e=>{if(e.dataTransfer?.types?.includes('Files')&&!e.defaultPrevented){e.preventDefault();e.dataTransfer.dropEffect='none'}});
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())};
 function save(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=h('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 async function copy(t,el){try{await navigator.clipboard.writeText(t);toast('已複製')}catch{if(el){el.focus();el.select();if(document.execCommand('copy')){toast('已複製');return}}toast('瀏覽器不允許複製，請自己選取後按 Ctrl+C')}}
 
 /* ---------- 分頁 ---------- */
 const TABS=['in','plan','rack','panel','acl','fw','dopt','vpn','pcap'],TOOL=['acl','fw','dopt','vpn','pcap'];
-function tab(n,foc){for(const t of TABS){const on=t===n;$('t-'+t).setAttribute('aria-selected',on);$('t-'+t).tabIndex=on?0:-1;$('p-'+t).hidden=!on}if(foc)$('t-'+n).focus();$('demo').hidden=!st.demo||TOOL.includes(n);if(n==='acl')drawAcl();if(n==='panel')drawPanel();if(n==='dopt')drawDopt();if(n==='rack')drawRacks();if(n==='in')drawIn()}
+function tab(n,foc){for(const t of TABS){const on=t===n;$('t-'+t).setAttribute('aria-selected',on);$('t-'+t).tabIndex=on?0:-1;$('p-'+t).hidden=!on}if(foc)$('t-'+n).focus();$('demo').hidden=!st.demo||TOOL.includes(n);if(n==='acl')drawAcl();if(n==='panel')drawPanel();if(n==='dopt')drawDopt();if(n==='rack')drawRacks();if(n==='in')drawIn();try{history.replaceState(null,'','#'+n)}catch{}}
 const now=()=>TABS.find(t=>!$('p-'+t).hidden);
-for(const t of TABS){$('t-'+t).onclick=()=>tab(t);$('t-'+t).onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k)tab(TABS[(TABS.indexOf(t)+k+TABS.length)%TABS.length],true)}}
+for(const t of TABS){$('t-'+t).onclick=()=>tab(t);$('t-'+t).onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(e.key==='Home'||e.key==='End'){e.preventDefault();tab(e.key==='Home'?TABS[0]:TABS.at(-1),true)}if(k)tab(TABS[(TABS.indexOf(t)+k+TABS.length)%TABS.length],true)}}
 
 /* ---------- 規劃表 ---------- */
 const KEY='ting.netplan.v1',COL=['#2f7fb8','#d98a1f','#3d9a5f','#b84a62','#7b62b3','#2a9aa0','#a0713a','#c65fa0','#7d8f2b','#5a6f9c','#123f73','#8a2c2c','#76b7b2','#b9a62b','#4a3a78','#e07b6a'];
@@ -25,7 +29,7 @@ let st,plan;
 /* 整個案子的其他資料：機櫃、客戶資料、待確認事項 */
 const JK='ting.netplan.job.v1',JOB0=()=>({racks:[],aps:[],asks:[],est:[],tot:null,gen:{dhcp:'local',relay:'',dns:''},opt:{...Intake.DEF},raw:null});
 function cleanJob(o){const j=JOB0();if(!o||typeof o!=='object')return j;const A=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[],T=(v,n=300)=>String(v??'').slice(0,n),N=v=>Math.min(1e6,Math.max(0,Math.round(+v)||0));
-  j.racks=Rack.sanitize(o).racks;j.aps=A(o.aps).slice(0,500).map(x=>({area:T(x.area,60),code:T(x.code,20),n:Math.min(2000,N(x.n))}));j.asks=A(o.asks).slice(0,500).map(x=>({...(x.q?{q:T(x.q)}:{}),...(x.use?{use:T(x.use)}:{})}));
+  j.racks=Rack.sanitize(o).racks;j.aps=A(o.aps).slice(0,500).map(x=>({area:T(x.area,60),code:T(x.code,20),n:Math.min(2000,N(x.n)),ips:(Array.isArray(x.ips)?x.ips:[]).slice(0,2000).map(v=>IP.n(v??'')===null?'':v)}));j.asks=A(o.asks).slice(0,500).map(x=>({...(x.q?{q:T(x.q)}:{}),...(x.use?{use:T(x.use)}:{})}));
   j.est=A(o.est).slice(0,300).map(x=>({area:T(x.area,60),from:T(x.from),ports:N(x.ports),srv:N(x.srv),poe:N(x.poe),sw:N(x.sw),pp:N(x.pp)}));if(o.tot&&typeof o.tot==='object')j.tot=Object.fromEntries(['access','core','fw','ap','people','areas'].map(k=>[k,N(o.tot[k])]));
   if(o.gen&&typeof o.gen==='object')j.gen={dhcp:['local','relay','none'].includes(o.gen.dhcp)?o.gen.dhcp:'local',relay:T(o.gen.relay,40),dns:T(o.gen.dns,100)};
   if(o.opt&&typeof o.opt==='object')j.opt={swPorts:+o.opt.swPorts===24?24:48,panelPorts:+o.opt.panelPorts===48?48:24,spare:Math.min(200,N(o.opt.spare))};
@@ -39,6 +43,10 @@ try{st=clean(JSON.parse(localStorage.getItem(KEY)));if(st)job=cleanJob(JSON.pars
 if(!st)useBuilt(demoRaw(),{...Intake.DEF},true);
 let saveBad=false;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(JK,JSON.stringify(job))}catch{if(!saveBad){saveBad=true;toast('這個瀏覽器不能自動儲存，離開前請按「備份」')}}};
+addEventListener('beforeunload',e=>{if(saveBad&&!st.demo)e.preventDefault()});
+let twoTab=false;addEventListener('storage',e=>{if((e.key===KEY||e.key===JK)&&!twoTab){twoTab=true;toast('這個工具在另一個視窗也開著。兩邊都改的話，後改的會蓋掉先改的，請只留一個')}});
+/* 規劃表的大動作先留一份，提示裡可以按復原 */
+const before=()=>{const a=structuredClone(st),b=structuredClone(job);return()=>{st=a;job=b;hist=[];sel=null;curR=null;fill();keep();toast('已復原')}};
 const color=i=>COL[i%COL.length];
 function fill(){for(const k of SET_)$('s-'+k).value=st[k];$('demo').hidden=!st.demo||TOOL.includes(now());rowsUI();calc();genUI();const n=now();if(n==='rack')drawRacks();if(n==='in')drawIn();if(n==='panel')drawPanel()}
 const genUI=()=>{$('g-d').value=job.gen.dhcp;$('g-dns').value=job.gen.dns;$('g-r').value=job.gen.relay};
@@ -47,13 +55,13 @@ const touch=()=>{if(st.demo){st.demo=false;$('demo').hidden=true}calc();keep()};
 function rowsUI(){
   const tb=$('ptab').tBodies[0];tb.replaceChildren();
   st.rows.forEach((r,i)=>{
-    const inp=(k,w,l,ph)=>{const e=h('input',{type:'text',value:r[k],'aria-label':'第 '+(i+1)+' 列 '+l,placeholder:ph||'',autocomplete:'off',spellcheck:'false',oninput:()=>{r[k]=e.value;touch()}});e.style.width=w+'px';
+    const inp=(k,w,l,ph)=>{const e=h('input',{type:'text',value:r[k],'aria-label':'第 '+(i+1)+' 列 '+l,placeholder:ph||'',title:k==='use'||k==='note'||k==='name'?r[k]:null,autocomplete:'off',spellcheck:'false',inputmode:k==='vid'||k==='hosts'?'numeric':null,oninput:()=>{r[k]=e.value;if(e.title||k==='use'||k==='note'||k==='name')e.title=e.value;touch()}});e.style.width=w+'px';
       if(k==='vid')e.onpaste=ev=>{const t=ev.clipboardData.getData('text');if(/[\t\n].*\S/.test(t.trim())){ev.preventDefault();openImp(t)}};
       e.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();const n=tb.rows[i+1];if(n)n.cells[e.closest('td').cellIndex].querySelector('input').focus();else add()}};return e};
     const ck=h('input',{type:'checkbox','aria-label':'第 '+(i+1)+' 列 DHCP',checked:r.dhcp,onchange:()=>{r.dhcp=ck.checked;touch()}});
     const sw=h('i');sw.style.background=color(i);
-    const tr=h('tr',{},h('td',{class:'sw'},sw),h('td',{class:'in'},inp('vid',58,'VLAN ID')),h('td',{class:'in'},inp('name',138,'名稱')),h('td',{class:'in'},inp('use',130,'用途')),h('td',{class:'in'},inp('hosts',62,'台數')),h('td',{class:'in'},inp('fixed',150,'指定網段或大小','自動')),h('td',{},ck),
-      h('td',{class:'net sep'}),h('td'),h('td'),h('td'),h('td',{class:'in'},inp('note',150,'備註')),h('td',{},h('button',{class:'x','aria-label':'刪除第 '+(i+1)+' 列',title:'刪除',onclick:()=>{const g=st.rows.splice(i,1)[0];rowsUI();touch();toast('已刪除 VLAN '+(g.vid||'（沒有編號）'))}},'×')));
+    const tr=h('tr',{},h('td',{class:'sw'},sw),h('td',{class:'in'},inp('vid',58,'VLAN ID')),h('td',{class:'in'},inp('name',138,'名稱')),h('td',{class:'in'},inp('use',152,'用途')),h('td',{class:'in'},inp('hosts',62,'台數')),h('td',{class:'in'},inp('fixed',150,'指定網段或大小','自動')),h('td',{},ck),
+      h('td',{class:'net sep'}),h('td'),h('td'),h('td'),h('td',{class:'in'},inp('note',132,'備註')),h('td',{},h('button',{class:'x','aria-label':'刪除第 '+(i+1)+' 列',title:'刪除',onclick:()=>{const u=before(),g=st.rows.splice(i,1)[0];rowsUI();touch();tb.rows[Math.min(i,st.rows.length-1)]?.querySelector('.x').focus();toast('已刪除 VLAN '+(g.vid||'（沒有編號）'),u)}},'×')));
     tr.onmouseenter=()=>mark(i,true);tr.onmouseleave=()=>mark(i,false);tb.append(tr)});
 }
 const mark=(i,on)=>document.querySelectorAll('.blk[data-i="'+i+'"]').forEach(e=>e.classList.toggle('on',on));
@@ -91,25 +99,25 @@ function drawMap(){
 function add(){let v=0;for(const r of st.rows)if(/^\d+$/.test(r.vid))v=Math.max(v,+r.vid);const n=v?Math.min(4094,(Math.floor(v/10)+1)*10):10,used=st.rows.some(r=>+r.vid===n);
   st.rows.push(row({vid:used||(n>=1002&&n<=1005)?'':n}));rowsUI();touch();const t=$('ptab').tBodies[0].rows;t[t.length-1].cells[2].querySelector('input').focus()}
 $('b-add').onclick=add;
-const wipe=()=>{st={...DEF,rows:[]};job=JOB0();hist=[];sel=null;curR=null;fill();keep()};
-$('b-new').onclick=()=>{wipe();toast('範例已清空')};
-$('b-newjob').onclick=()=>{if(!st.demo&&(st.rows.length||job.racks.length)&&!confirm('要清空這個案子的規劃表、機櫃和客戶資料嗎？沒有備份就找不回來。'))return;wipe();toast('已清空，可以開始新的案子')};
-$('b-clear').onclick=()=>{if(st.rows.length&&!confirm('要清空整張規劃表嗎？沒有備份就找不回來。'))return;st={...DEF,rows:[]};fill();keep()};
-$('b-lock').onclick=()=>{let n=0;for(const r of plan.rows)if(r.net&&!r.fixed){st.rows[r.i].fixed=IP.str(r.net);n++}rowsUI();touch();toast(n?'已鎖定 '+n+' 個網段，之後新增 VLAN 不會變動':'沒有需要鎖定的網段')};
+const wipe=()=>{const u=before();st={...DEF,rows:[]};job=JOB0();hist=[];sel=null;curR=null;fill();keep();return u};
+$('b-new').onclick=()=>{const u=wipe();toast('範例已清空',u)};
+$('b-newjob').onclick=()=>{if(!st.demo&&(st.rows.length||job.racks.length)&&!confirm('要清空這個案子的規劃表、機櫃和客戶資料嗎？'))return;const u=wipe();toast('已清空，可以開始新的案子',u)};
+$('b-clear').onclick=()=>{if(st.rows.length&&!confirm('要清空整張規劃表嗎？'))return;const u=before();st={...DEF,rows:[]};fill();keep();toast('已清空規劃表',u)};
+$('b-lock').onclick=()=>{const u=before();let n=0;for(const r of plan.rows)if(r.net&&!r.fixed){st.rows[r.i].fixed=IP.str(r.net);n++}rowsUI();touch();toast(n?'已鎖定 '+n+' 個網段，之後新增 VLAN 不會變動':'沒有需要鎖定的網段',n?u:null)};
 const fname=x=>(st.title||'網段規劃').replace(/[\\/:*?"<>|\x00-\x1f]+/g,'_').slice(0,60)+'_'+x+'_'+stamp();
-$('b-save').onclick=()=>save(fname('備份')+'.json',JSON.stringify({app:'ting-netplan',v:2,...st,...job},null,1),'application/json');
-$('b-load').onclick=()=>$('file').click();
+$('b-save').onclick=$('b-save2').onclick=()=>save(fname('備份')+'.json',JSON.stringify({app:'ting-netplan',v:2,...st,...job},null,1),'application/json');
+$('b-load').onclick=$('b-load2').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let o=null,p=null;try{o=JSON.parse(await f.text());p=clean(o)}catch{}
   const rk=o&&Array.isArray(o.racks);if(!p&&!rk){toast('這個檔案不是規劃表或機櫃的備份');return}
   if(!st.demo&&(st.rows.length||job.racks.length)&&!confirm(p?'要用備份取代目前的案子嗎？':'這是機櫃工具的備份，要取代目前的機櫃圖嗎？'))return;
-  if(p){st=p;job=rk?cleanJob(o):JOB0()}else{const r=Rack.sanitize(o);if(st.demo){st={...DEF,rows:[]};job=JOB0()}job.racks=r.racks;if(r.dropped)toast('有 '+r.dropped+' 台設備位置重疊，沒有匯入')}
-  hist=[];sel=null;curR=null;fill();keep();if(p)toast('已還原 '+st.rows.length+' 個 VLAN、'+job.racks.length+' 座機櫃');else tab('rack')};
+  const u=before();if(p){st=p;job=rk?cleanJob(o):JOB0()}else{const r=Rack.sanitize(o);if(st.demo){st={...DEF,rows:[]};job=JOB0()}job.racks=r.racks;if(r.dropped)setTimeout(()=>toast('有 '+r.dropped+' 台設備位置重疊，沒有匯入'),0)}
+  hist=[];sel=null;curR=null;fill();keep();if(p)toast('已還原 '+st.rows.length+' 個 VLAN、'+job.racks.length+' 座機櫃',u);else{tab('rack');toast('已匯入 '+job.racks.length+' 座機櫃',u)}};
 function outXlsx(){
   const R=plan.rows.filter(r=>!r.blank),d=plan.dual,S=n=>n!==undefined?IP.s(n):'',sh=[],T=XLSX.table;
   if(!R.length&&!job.racks.length){toast('還沒有 VLAN 或機櫃可以匯出');return}
   if(R.length){const head=['VLAN ID','名稱','用途','網段','子網路遮罩','反向遮罩',d?'閘道（虛擬 IP）':'閘道',...(d?['第 1 台 IP','第 2 台 IP']:[]),'第一個可用','最後一個可用','可用數','DHCP 起','DHCP 迄','台數','含成長與保留','備註'],w=[10,18,24,18,17,14,18,...(d?[15,15]:[]),15,15,10,15,15,8,15,30];
     sh.push(T('VLAN 規劃表',head,w,R.map(r=>[r.vid??'',r.name,r.use,r.net?IP.str(r.net):'沒有分配',r.mask||'',r.wild||'',S(r.vip),...(d?[S(r.sw1),S(r.sw2)]:[]),S(r.first),S(r.last),r.net?r.usable:'',S(r.d1),S(r.d2),r.hosts??'',r.need??'',r.note]),{title:(st.title||'VLAN 規劃表')+'　母網段 '+(st.supers||'未填')}))}
-  const m=Intake.mgmtIps(plan,job.racks,job.aps),by=new Map(m.list.map(x=>[x.id,x.ip]));
+  const m=Intake.mgmtIps(plan,job.racks,job.aps,true),by=new Map(m.list.map(x=>[x.id,x.ip]));
   if(m.list.length)sh.push(T('設備 IP 表',['設備名稱','類型','管理 IP','遮罩','區域','機櫃','U','型號或備註'],[22,14,17,17,22,14,7,30],m.list.map(x=>[x.name,x.type,x.ip||'IP 不夠',m.net?m.net.mask:'',x.area,x.rack,x.u,x.note])));
   for(const g of Rack.byArea(job.racks))sh.push(XLSX.racks(Rack,g.area,g.racks));
   if(job.racks.length)sh.push(T('設備清單',['區域','機櫃','起始 U','結束 U','高度 U','類型','名稱','管理 IP','瓦數（預估）','備註','來源'],[22,14,9,9,9,12,32,17,13,30,14],Rack.byArea(job.racks).flatMap(g=>g.racks.flatMap(r=>[...r.items].sort((a,b)=>b.u-a.u).map(x=>[g.area||Rack.NOAREA,r.name,x.u,x.u+x.h-1,x.h,Rack.TYPES[x.type][0],x.name,by.get(x.id)||'',x.w,x.note,x.est?'程式估算':'客戶或自填'])))));
@@ -129,7 +137,7 @@ function readImp(){const t=$('imp').value;impR=t.trim()?Plan.imp(t):null;const n
   $('imp-add').disabled=$('imp-rep').disabled=!n}
 function openImp(t){$('imp').value=t||'';readImp();$('d-imp').showModal()}
 $('b-imp').onclick=()=>openImp('');$('imp').oninput=readImp;
-const doImp=rep=>{const r=impR.rows.map(row);st.rows=rep||st.demo?r:[...st.rows,...r];if(st.demo){st.title='';st.supers='';st.reserved='';st.gwMode='single';job=JOB0()}rowsUI();for(const k of SET_)$('s-'+k).value=st[k];touch();$('d-imp').close();toast('已匯入 '+r.length+' 個 VLAN')};
+const doImp=rep=>{const u=before(),r=impR.rows.map(row);st.rows=rep||st.demo?r:[...st.rows,...r];if(st.demo){st.title='';st.supers='';st.reserved='';st.gwMode='single';job=JOB0()}rowsUI();for(const k of SET_)$('s-'+k).value=st[k];touch();$('d-imp').close();toast('已匯入 '+r.length+' 個 VLAN',u)};
 $('imp-add').onclick=()=>doImp(false);$('imp-rep').onclick=()=>doImp(true);
 
 /* 產生設定 */
@@ -146,9 +154,10 @@ $('b-in').onclick=()=>$('infile').click();
 $('infile').onchange=()=>{const f=$('infile').files[0];$('infile').value='';if(f)takeIn(f)};
 const DZ=$('drop');DZ.ondragover=e=>{e.preventDefault();DZ.classList.add('over')};DZ.ondragleave=()=>DZ.classList.remove('over');DZ.ondrop=e=>{e.preventDefault();DZ.classList.remove('over');const f=e.dataTransfer.files[0];if(f)takeIn(f)};
 const dirty=()=>!st.demo&&(st.rows.length||job.racks.length);
-async function takeIn(f){let d;try{if(f.size>20*1024*1024)throw Error('檔案超過 20 MB，請確認是不是需求表');d=Intake.parse(await XLSX.read(await f.arrayBuffer()))}catch(e){toast(e instanceof TypeError||e instanceof RangeError?'讀不了這個檔案，請用 Excel 另存一次再匯入':e.message);return}
+async function takeIn(f){let d;toast('讀取中…');try{if(f.size>20*1024*1024)throw Error('檔案超過 20 MB，請確認是不是需求表');d=Intake.parse(await XLSX.read(await f.arrayBuffer()))}catch(e){toast(e instanceof TypeError||e instanceof RangeError?'讀不了這個檔案，請用 Excel 另存一次再匯入':e.message);return}
+  $('toast').hidden=true;if(Intake.blank(d)){toast('這份需求表還沒有填，沒有匯入');return}
   if(dirty()&&!confirm('匯入後會取代目前的規劃表、機櫃圖和交換器面板。要繼續嗎？'))return;regen(d)}
-function regen(d,demo){const b=useBuilt(d,{...job.opt},demo);hist=[];sel=null;curR=null;fill();keep();toast('已產生 '+b.plan.rows.length+' 個 VLAN、'+b.racks.length+' 座機櫃')}
+function regen(d,demo){const u=before(),b=useBuilt(d,{...job.opt},demo);hist=[];sel=null;curR=null;fill();Intake.mgmtIps(plan,job.racks,job.aps,true);keep();toast('已產生 '+b.plan.rows.length+' 個 VLAN、'+b.racks.length+' 座機櫃',u)}
 for(const k of['swPorts','panelPorts','spare'])$('o-'+k).oninput=()=>{job.opt[k]=Math.min(200,Math.max(0,+$('o-'+k).value||0));keep()};
 $('b-re').onclick=()=>{if(!job.raw){toast('要先匯入客戶的需求表');return}if(!st.demo&&!confirm('重新產生會蓋掉您在規劃表、機櫃圖和交換器面板做過的修改。要繼續嗎？'))return;regen(job.raw,st.demo)};
 function drawIn(){
@@ -169,7 +178,7 @@ function drawIn(){
 let hist=[],sel=null,curR=null,drag=null;const UH=22;
 const snap=()=>{hist.push(JSON.stringify(job.racks));if(hist.length>40)hist.shift()};
 const rackOf=id=>job.racks.find(r=>r.items.some(d=>d.id===id)),itemOf=id=>rackOf(id)?.items.find(d=>d.id===id);
-const changed=()=>{if(st.demo){st.demo=false;$('demo').hidden=true}keep();drawRacks();if(now()==='panel')drawPanel()};
+const changed=()=>{if(st.demo){st.demo=false;$('demo').hidden=true}Intake.mgmtIps(plan,job.racks,job.aps,true);keep();drawRacks();if(now()==='panel')drawPanel()};
 $('pal').append(h('span',{class:'mute small'},'加到選取的機櫃：'),...Object.entries(Rack.TYPES).map(([k,v])=>{const i=h('i',{class:'dot'});i.style.background=v[1];return h('button',{class:'btn sm',onclick:()=>addItem(k)},i,v[0])}));
 function addItem(t){const r=job.racks.find(r=>r.id===curR)||shown()[0];if(!r){toast('先按「新增機櫃」');return}const d=Rack.item(t),u=t==='ups'||t==='srv'||t==='sto'?Rack.lowFree(r,d):Rack.firstFree(r,d);if(!u){toast('「'+Rack.title(r)+'」沒有空位了');return}snap();d.u=u;r.items.push(d);curR=r.id;sel=d.id;changed();$('rside').querySelector('input')?.select()}
 const shown=()=>{const v=$('r-area').value;return v==='*'?job.racks:job.racks.filter(r=>'='+r.area===v)};
@@ -191,28 +200,31 @@ function keyMove(e,d,r){const k={ArrowUp:1,ArrowDown:-1}[e.key];
   if(k){e.preventDefault();let u=d.u+k;while(u>=1&&u+d.h-1<=r.size&&!Rack.fits(r,{...d,u}))u+=k;if(Rack.fits(r,{...d,u})){snap();d.u=u;sel=d.id;curR=r.id;changed();focusDv(d.id)}}
   else if(e.key==='Delete'){e.preventDefault();delItem(d,r)}}
 const delItem=(d,r)=>{snap();r.items=r.items.filter(x=>x.id!==d.id);sel=null;changed();toast('已刪除「'+d.name+'」，按「復原」可以救回')};
-function startDrag(e,d,r){if(e.button)return;const el=e.currentTarget,bx=el.getBoundingClientRect();drag={d,r,el,x:e.clientX,y:e.clientY,off:(bx.bottom-e.clientY)/UH,on:false,to:null};el.setPointerCapture(e.pointerId);
+function startDrag(e,d,r){if(e.button||e.pointerType==='touch'&&sel!==d.id)return;const el=e.currentTarget,bx=el.getBoundingClientRect();drag={d,r,el,x:e.clientX,y:e.clientY,off:(bx.bottom-e.clientY)/UH,on:false,to:null};el.setPointerCapture(e.pointerId);
   el.onpointermove=ev=>{const g=drag;if(!g)return;if(!g.on){if(Math.hypot(ev.clientX-g.x,ev.clientY-g.y)<5)return;g.on=true;el.classList.add('mv');g.gh=h('div',{class:'gh'})}
     el.style.pointerEvents='none';const f=document.elementFromPoint(ev.clientX,ev.clientY)?.closest?.('.rk');el.style.pointerEvents='';g.to=null;if(!f){g.gh.remove();return}
     const R=job.racks.find(q=>q.id===f.dataset.id),q=f.getBoundingClientRect(),u=Math.min(R.size-d.h+1,Math.max(1,Math.round((q.bottom-ev.clientY)/UH-g.off)+1)),ok=Rack.fits(R,{...d,u});
     g.gh.className='gh'+(ok?'':' no');g.gh.style.bottom=(u-1)*UH+'px';g.gh.style.height=d.h*UH+'px';f.append(g.gh);g.to=ok?{R,u}:null};
   el.onpointerup=el.onpointercancel=ev=>{const g=drag;drag=null;el.onpointermove=el.onpointerup=el.onpointercancel=null;if(!g||!g.on)return;g.gh.remove();el.classList.remove('mv');if(ev.type==='pointerup'&&g.to){snap();r.items=r.items.filter(x=>x.id!==d.id);d.u=g.to.u;g.to.R.items.push(d);curR=g.to.R.id;sel=d.id;changed()}else if(ev.type==='pointerup')toast('這裡放不下，已放回原位')}}
+/* 複製設備時，SW01 這類編號接著往下編 */
+function nextNo(d){const m=/^(.*(?:SW|FW|RT|P))(\d+)$/i.exec(d.name);if(!m||!['sw','fw','rt','pp'].includes(d.type))return d.name;const used=new Set(job.racks.flatMap(r=>r.items.map(x=>x.name)));let i=+m[2]+1;while(used.has(m[1]+String(i).padStart(m[2].length,'0')))i++;return m[1]+String(i).padStart(m[2].length,'0')}
+const twins=()=>{const c={};for(const r of job.racks)for(const d of r.items)if(['sw','fw','rt'].includes(d.type))c[d.name]=(c[d.name]||0)+1;return Object.keys(c).filter(k=>c[k]>1)};
 function side(){
   const S=$('rside'),d=sel&&itemOf(sel),r=d?rackOf(sel):job.racks.find(r=>r.id===curR);
   const F=(l,e)=>h('label',{class:'f'},l,e),tx=(v,cb,n=60)=>{const e=h('input',{type:'text',value:v,maxlength:n});e.onchange=()=>cb(e.value.trim());return e},nu=(v,a,b,cb)=>{const e=h('input',{type:'number',value:v,min:a,max:b});e.onchange=()=>{const n=Math.round(+e.value);if(!Number.isFinite(n)||n<a||n>b){toast('請填 '+a+' 到 '+b);side();return}cb(n)};return e};
   const m=Intake.mgmtIps(plan,job.racks,job.aps);
-  if(d){const set=(k,v)=>{snap();d[k]=v;if(k==='name'||k==='note'||k==='type')delete d.est;changed()},place=(q,msg)=>{const t={...d,...q};if(!Rack.fits(r,t)){toast(msg);side();return}snap();Object.assign(d,q);changed()};
+  if(d){const set=(k,v)=>{snap();d[k]=v;if((k==='name'||k==='note'||k==='type')&&d.est){delete d.est;d.gen=true}changed()},place=(q,msg)=>{const t={...d,...q};if(!Rack.fits(r,t)){toast(msg);side();return}snap();Object.assign(d,q);changed()};
     const ty=h('select',{},Object.entries(Rack.TYPES).map(([k,v])=>h('option',{value:k,selected:k===d.type},v[0])));ty.onchange=()=>set('type',ty.value);
     const mv=h('select',{},job.racks.map(q=>h('option',{value:q.id,selected:q.id===r.id},Rack.title(q))));mv.onchange=()=>{const q=job.racks.find(x=>x.id===mv.value),u=Rack.fits(q,d)?d.u:Rack.firstFree(q,d);if(!u){toast('「'+Rack.title(q)+'」放不下');side();return}snap();r.items=r.items.filter(x=>x.id!==d.id);d.u=u;q.items.push(d);curR=q.id;changed()};
     const ip=m.list.find(x=>x.id===d.id);
     S.replaceChildren(h('h2',{},'設備'),F('名稱',tx(d.name,v=>set('name',v||Rack.TYPES[d.type][0]))),F('型號或備註',tx(d.note,v=>set('note',v),200)),F('類型',ty),h('div',{class:'g2'},F('最下面的 U',nu(d.u,1,r.size,u=>place({u},'那個位置已經有設備'))),F('高度 U',nu(d.h,1,20,v=>place({h:v},'上面沒有足夠的空位'))),F('瓦數',nu(d.w,0,100000,v=>set('w',v)))),F('機櫃',mv),
-      ip?h('p',{},'管理 IP：',h('b',{},ip.ip||(m.net?'MGMT 網段的 IP 不夠':'規劃表沒有 MGMT 網段'))):'',d.type==='sw'?h('p',{},h('button',{class:'link',onclick:()=>{pSw=d.id;pSel=new Set;tab('panel')}},'看這台的面板圖')):'',d.est?h('p',{class:'small mute'},'這台是程式估算的，瓦數只是參考值，請改成實際型號的規格。'):'',
-      h('div',{class:'bar nob'},h('button',{class:'btn',onclick:()=>{const c={...structuredClone(d),id:Rack.uid('d')},u=Rack.firstFree(r,c);if(!u){toast('沒有空位可以複製');return}snap();c.u=u;r.items.push(c);sel=c.id;changed()}},'複製一台'),h('button',{class:'btn',onclick:()=>delItem(d,r)},'刪除')));return}
+      ip?m.net?F('管理 IP（空白就自動分配）',tx(ip.ip,v=>{if(v===ip.ip)return;if(!v){snap();delete d.ip;changed();return}const n=IP.n(v),w=m.list.find(x=>x.ip===v);if(w||!m.free(n)){toast(w?v+' 已經給「'+w.name+'」用了':n===null?'「'+v+'」不是正確的 IP':v+' 不在 '+IP.str(m.net.net)+' 可以給設備用的範圍');side();return}snap();d.ip=v;changed()},15)):h('p',{class:'small mute'},'規劃表沒有設備管理網段（名稱 MGMT），所以沒有管理 IP。'):'',d.type==='sw'?h('p',{},h('button',{class:'link',onclick:()=>{pSw=d.id;pSel=new Set;tab('panel')}},'看這台的面板圖')):'',d.est?h('p',{class:'small mute'},'這台是程式估算的，瓦數只是參考值，請改成實際型號的規格。'):'',
+      h('div',{class:'bar nob'},h('button',{class:'btn',onclick:()=>{const c={...structuredClone(d),id:Rack.uid('d'),name:nextNo(d)};delete c.ip;if(c.pn)c.pn.ports={};const u=Rack.firstFree(r,c);if(!u){toast('沒有空位可以複製');return}snap();c.u=u;r.items.push(c);sel=c.id;changed()}},'複製一台'),h('button',{class:'btn',onclick:()=>delItem(d,r)},'刪除')));return}
   if(r){const k=Rack.stats(r);
     S.replaceChildren(h('h2',{},'機櫃'),F('機櫃名稱',tx(r.name,v=>{snap();r.name=v||Rack.nextName(job.racks,r.area);changed()},40)),F('區域（相同區域會放在同一個 Excel 分頁）',tx(r.area,v=>{snap();const o=job.racks.filter(q=>q!==r);r.area=Rack.areaName(o,v);$('r-area').value='*';changed()},31)),F('高度 U',nu(r.size,4,60,v=>{const t=Math.max(0,...r.items.map(d=>d.u+d.h-1));if(v<t){toast('U'+t+' 還有設備，先移開才能改小');side();return}snap();r.size=v;changed()})),
       h('p',{class:'small mute'},`${r.items.length} 台設備，用掉 ${k.used}U，約 ${k.w.toLocaleString()} W。`),h('div',{class:'bar nob'},h('button',{class:'btn',onclick:()=>{snap();job.racks=job.racks.filter(q=>q!==r);curR=null;changed();toast('已刪除「'+Rack.title(r)+'」，按「復原」可以救回')}},'刪除機櫃')));return}
-  S.replaceChildren(h('h2',{},'怎麼調整'),h('p',{},'拖拉設備可以換位置，也能拖到別的機櫃。點設備或機櫃名稱，可以在這裡改內容。'),h('p',{class:'small mute'},'選取設備後，用鍵盤的上下鍵移動，Delete 刪除。'),
-    m.short?h('p',{class:'deny-t'},(m.net?'MGMT 網段的 IP 少 '+m.short+' 個，請到規劃表把「設備管理」的台數加大。':'')):'',!m.net&&m.list.length?h('p',{class:'unknown-t'},'規劃表沒有名稱是 MGMT 的網段，所以沒有分配管理 IP。'):'')}
+  S.replaceChildren(h('h2',{},'怎麼調整'),h('p',{},'拖拉設備可以換位置，也能拖到別的機櫃。點設備或機櫃名稱，可以在這裡改內容。'),h('p',{class:'small mute'},'選取設備後，可以用鍵盤的上下鍵移動，Delete 刪除。手機要先點一下選取，再拖拉。'),
+    m.short?h('p',{class:'deny-t'},'設備管理網段的 IP 少 '+m.short+' 個。請到規劃表'+(m.net.d1!==undefined?'關掉這個 VLAN 的 DHCP，或加大「保留固定 IP 數」。':'把「設備管理」的台數加大。')):'',twins().length?h('p',{class:'unknown-t'},'有設備名稱重複：'+twins().slice(0,5).join('、')+'。'):'',!m.net&&m.list.length?h('p',{class:'unknown-t'},'規劃表沒有設備管理網段（名稱 MGMT），所以沒有分配管理 IP。'):'')}
 $('r-png').onclick=()=>{const L=shown();if(!L.length){toast('還沒有機櫃可以匯出');return}
   const U=26,W=360,P=36,G=44,T=70,H=T+Math.max(...L.map(r=>r.size))*U+P,w=P*2+L.length*W+(L.length-1)*G,k=Math.min(2,16000/w),c=document.createElement('canvas');c.width=w*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,w,H);g.textBaseline='middle';
   const ft=(z,b)=>g.font=(b?'600 ':'')+z+'px "Microsoft JhengHei","Noto Sans CJK TC",sans-serif',fit=(t,m)=>{if(g.measureText(t).width<=m)return t;while(t&&g.measureText(t+'…').width>m)t=t.slice(0,-1);return t+'…'};
@@ -275,7 +287,7 @@ $('b-swap').onclick=()=>{const g=k=>$('k-'+k),a=g('src').value,p=g('dport').valu
 /* 這個 IP 屬於哪個 VLAN：先看貼上的設定，再看規劃表 */
 function whose(t){const n=IP.n(t);if(n===null)return'';const f=cfg.ifs.filter(f=>f.ips.some(c=>IP.has(c,n)));if(f.length)return'設定裡的 '+f.map(x=>x.name).join('、');
   const r=plan.rows.find(r=>r.net&&IP.has(r.net,n));return r?'規劃表的 VLAN '+(r.vid??'?')+' '+(r.name||r.use):''}
-function ips(){$('ips').replaceChildren(...plan.rows.filter(r=>r.net).map(r=>h('option',{value:IP.s(r.d1??Math.min(r.last,r.first+(plan.dual?9:9)))},'VLAN '+(r.vid??'')+' '+(r.name||r.use))))}
+function ips(){$('ips').replaceChildren(...plan.rows.filter(r=>r.net).map(r=>h('option',{value:IP.s(r.d1??Math.min(r.last,r.first+9))},'VLAN '+(r.vid??'')+' '+(r.name||r.use))))}
 const pk=()=>{const g=k=>$('k-'+k).value.trim(),p=g('proto');return ACL.mk({proto:p==='other'?g('num'):p,src:g('src'),dst:g('dst'),sport:g('sport'),dport:g('dport'),flag:g('flag'),icmp:g('icmp')})};
 const opt=()=>{const v=$('k-def').value;return v?{cwDeny:v==='deny'}:{}};
 const nth=r=>'第 '+r.seq+' 條';
@@ -287,12 +299,12 @@ function sentence(r){ // 單一 ACL 的結果說明
   return o}
 function test1(k){const v=$('k-acl').value;if(v==='*')return{path:ACL.path(cfg,k,opt())};const a=cfg.acls.find(x=>'='+x.name===v);return a?{one:ACL.run(a,k,opt()),acl:a}:null}
 function drawAcl(){
-  if($('p-acl').hidden)return;
+  if($('p-acl').hidden)return;$('p-acl').classList.toggle('no',!cfg.acls.length);
   $('who-s').textContent=whose($('k-src').value);$('who-d').textContent=whose($('k-dst').value);
   const V=$('verdict'),q=pk(),set=(c,b,...x)=>{V.className='ver-dict '+c;V.replaceChildren(h('b',{class:'big'},b),...x.filter(Boolean))};
   for(const k of['src','dst','sport','dport'])$('k-'+k).classList.toggle('bad',!!q.err&&q.at===k&&!!$('k-'+k).value);
   let shows=[];
-  if(!cfg.acls.length){set('','等待 ACL',h('p',{},$('cfg').value.trim()?'貼上的內容裡沒有找到可以模擬的 IPv4 ACL。':'右邊貼上 ACL，再填封包，這裡會顯示中哪一條。'))}
+  if(!cfg.acls.length){set('','等待 ACL',h('p',{},$('cfg').value.trim()?'貼上的內容裡沒有找到可以模擬的 IPv4 ACL。':'先貼上 ACL，再填封包，這裡會顯示中哪一條。'))}
   else if(q.err){set('','封包還沒填完',h('p',{},q.err+'。'));const v=$('k-acl').value;shows=(v==='*'?cfg.acls.filter(a=>a.used.length):cfg.acls.filter(a=>'='+a.name===v)).map(a=>({acl:a,res:null}))}
   else{const t=test1(q.k);
     if(t.one){const r=t.one;set(r.act,WD[r.act],...sentence(r).map(x=>h('p',{},x)),t.acl.type==='std'?h('p',{class:'small'},'標準 ACL 只看來源 IP。'):null);shows=[{acl:t.acl,res:r}]}

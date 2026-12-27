@@ -33,11 +33,14 @@ const T=6*65536,U=17*65536,P=(b,a,c=a)=>({r:[b+a,b+c]});
 const FSV={ALL:[{r:any('svc')[0]}],ALL_TCP:[P(T,0,65535)],ALL_UDP:[P(U,0,65535)],ALL_ICMP:[P(65536,0,65535)],HTTP:[P(T,80)],HTTPS:[P(T,443)],SSH:[P(T,22)],TELNET:[P(T,23)],FTP:[P(T,21)],DNS:[P(T,53),P(U,53)],PING:[P(65536,2048,2303)],RDP:[P(T,3389)],SMTP:[P(T,25)],SMTPS:[P(T,465)],POP3:[P(T,110)],POP3S:[P(T,995)],IMAP:[P(T,143)],IMAPS:[P(T,993)],NTP:[P(T,123),P(U,123)],SMB:[P(T,445)],SYSLOG:[P(U,514)],TFTP:[P(U,69)],MYSQL:[P(T,3306)]};
 /* 會讓規則範圍變小、但這裡不解析的設定 */
 const FN=/^(tos|tos-mask|tos-negate|src-vendor-mac|ztna-|internet-service-negate|internet-service-src-negate|internet-service6|reputation-|rtp-|geoip-match|url-category|application|app-category|app-group|policy-expiry$|devices|custom-log|sgt|network-service|pcp-|wccp|vlan-filter|wsso|ntlm)/;
-const FX={sec:/^(utm-status|.*-profile|.*-list|ips-sensor|ssl-ssh-profile|profile-group|profile-type|webfilter.*|inspection-mode)$/,nat:/^(nat|ippool|poolname|fixedport|nat46|nat64)$/,log:/^logtraffic(-start)?$/};
+const FX={sec:/^(utm-status|.*-profile|.*-list|ips-sensor|ssl-ssh-profile|profile-group|profile-type|webfilter.*|inspection-mode)$/,nat:/^(nat|ippool|poolname|fixedport|nat46|nat64)$/,log:/^logtraffic(-start)?$/,qos:/^(traffic-shaper.*|per-ip-shaper|diffserv.*|dynamic-shaping)$/};
+/* 已知不影響比對範圍的設定。不在名單裡的一律當成「可能縮小範圍」，寧可漏報 */
+const FOK=/^(_.*|uuid.*|name|status|action|srcintf|dstintf|srcaddr6?|dstaddr6?|(src|dst)addr6?-negate|internet-service.*|service|service-negate|schedule|schedule-timeout|users|groups|fsso-groups|match-vip|comments|label|global-label|auto-asic-offload|np-acceleration|capture-packet|session-ttl|vlan-cos-.*|tcp-mss-.*|timeout-send-rst|send-deny-packet|firewall-session-dirty|wanopt.*|webcache.*|permit-.*|delay-tcp-npu-session|anti-replay|tcp-session-without-syn|block-notification|replacemsg-override-group|natip|natinbound|natoutbound|captive-portal-exempt|disclaimer|email-collect|redirect-url|auth-.*|vpntunnel|inbound|outbound|identity-based-route|dsri|radius-mac-auth-bypass|policy-behaviour-type|ip-version-type|cgn-.*|learning-mode|policy-offload|passive-wan-health-measurement|decrypted-traffic-mirror|http-policy-redirect|ssh-policy-redirect|policy-expiry.*|port-preserve|port-random|nat64|nat46|pcp-.*)$/;
+const POK=/^(_n|from|to|source|destination|source-user|application|service|category|source-hip|destination-hip|hip-profiles|action|tag|group-tag|description|disabled|log-.*|profile-setting|option|negate-source|negate-destination|rule-type|schedule|qos|target|icmp-unreachable|uuid|loc)$/;
 function forti(T0){
-  const V={},notes=[],oth={};const ctx=n=>V[n]=V[n]||{n,adr:new Map,grp:new Map,adr6:new Map,grp6:new Map,vip:new Map,sv:new Map,sg:new Map,sch:new Map,pol:[]};let ver='';
+  const V=Object.create(null),notes=[],oth=Object.create(null);const ctx=n=>V[n]=V[n]||{n,adr:new Map,grp:new Map,adr6:new Map,grp6:new Map,vip:new Map,sv:new Map,sg:new Map,sch:new Map,pol:[]};let ver='';
   const m0=/config-version=[^-\s]+-(\d+)\.(\d+)\.(\d+)/.exec(T0);if(m0)ver=m0.slice(1).map(Number);
-  const S={'firewall address':'adr','firewall addrgrp':'grp','firewall address6':'adr6','firewall addrgrp6':'grp6','firewall vip':'vip','firewall vipgrp':'vip','firewall vip6':'vip','firewall vipgrp6':'vip','firewall service custom':'sv','firewall service group':'sg','firewall schedule onetime':'sch','firewall schedule recurring':'sch','firewall schedule group':'sch','firewall policy':'pol'};
+  const S={__proto__:null,'firewall address':'adr','firewall addrgrp':'grp','firewall address6':'adr6','firewall addrgrp6':'grp6','firewall vip':'vip','firewall vipgrp':'vip','firewall vip6':'vip','firewall vipgrp6':'vip','firewall service custom':'sv','firewall service group':'sg','firewall schedule onetime':'sch','firewall schedule recurring':'sch','firewall schedule group':'sch','firewall policy':'pol'};
   const st=[],L=T0.split('\n');let cur=null,found=false,pbm=false;
   for(let i=0;i<L.length;i++){let s=L[i].trim();if(!s||s[0]==='#')continue;const ln=i;
     /* 註解可能跨行：引號沒有成對就接下一行 */
@@ -85,10 +88,11 @@ function forti(T0){
       else if(!acc&&!o['match-vip']&&vip&&d.hi.some(x=>x[0]===0&&x[1]===VIP-1))r.vipq=true;
       const fams=[];if(s.hi.length&&d.hi.length)fams.push({f:4,src:s,dst:d});
       if(o.srcaddr6&&o.dstaddr6)fams.push({f:6,src:neg(A(true,o.srcaddr6),on('srcaddr6-negate')),dst:neg(A(true,o.dstaddr6),on('dstaddr6-negate'))});else if(isd||iss||!fams.length&&!o.srcaddr)r.uns.push('讀不到來源或目的');
-      const us=[...(o.users||[]).map(x=>'u '+x),...(o.groups||[]).map(x=>'g '+x),...(o['fsso-groups']||[]).map(x=>'f '+x)],sc=o.schedule?.[0]||'always',nar=Object.keys(o).filter(q=>FN.test(q)&&!/^(disable|0x00|0)$/.test(o[q].join(''))).sort();r.show.user=us.map(x=>x.slice(2));r.show.sched=sc==='always'?'':sc;
+      const us=[...(o.users||[]).map(x=>'u '+x),...(o.groups||[]).map(x=>'g '+x),...(o['fsso-groups']||[]).map(x=>'f '+x)],sc=o.schedule?.[0]||'always',nar=Object.keys(o).filter(q=>(FN.test(q)||!FOK.test(q)&&!Object.values(FX).some(z=>z.test(q)))&&!/^(disable|0x00|0)$/.test(o[q].join(''))).sort();r.show.user=us.map(x=>x.slice(2));r.show.sched=sc==='always'?'':sc;
       let sv=isd?[{r:any('svc')[0]}]:(o.service||[]).flatMap(n=>svc(n)),nolo=false;if(on('service-negate')){if(sv.some(x=>x.r[0]>=SATOM||x.sp)){sv=FSV.ALL;nolo=true}else sv=sub([[0,SV]],norm(sv.map(x=>x.r))).map(x=>({r:x}))}
       r.nar=nar;r.p=parts({fams,svc:sv,from:zone(o.srcintf),to:zone(o.dstintf),user:us.length?norm(us.map(x=>pt(N.id('user',x)))):null,sched:sc==='always'?null:[pt(N.id('sched',sc))],misc:nar.length?[pt(N.id('misc',nar.map(q=>q+'='+o[q].join(' ')).join(';')))]:null,nolo});
       const q=find('sch',sc);if(q&&q.end&&/onetime/.test(q._c)){const m=/(\d+):(\d+)\D+(\d{4})\/(\d+)\/(\d+)/.exec(q.end.join(' '));if(m&&new Date(+m[3],m[4]-1,+m[5],+m[1],+m[2]).getTime()<now)r.exp=m[3]+'/'+m[4]+'/'+m[5]}
+      if(on('policy-expiry')){const m=/(\d{4})-(\d+)-(\d+)(?:\D+(\d+):(\d+))?/.exec((o['policy-expiry-date']||o['policy-expiry-date-utc']||[]).join(' '));if(m&&new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)).getTime()<now)r.exp=m[1]+'/'+m[2]+'/'+m[3]}
       r.x={};for(const k2 in FX)r.x[k2]=Object.keys(o).filter(q=>FX[k2].test(q)&&!/^(disable|)$/.test(o[q].join(' '))).sort().map(q=>q+'='+o[q].join(' ')).join(';');return r});
     /* 內容相同的物件 */
     const dup=[],same=(M,f,t)=>{const m=new Map;for(const[n,o]of M){const k=f(o,n);if(k)m.has(k)?m.get(k).push(n):m.set(k,[n])}for(const[k,l]of m)if(l.length>1)dup.push({t,k,l})};
@@ -105,13 +109,13 @@ function* xml(T0){const re=/<!--[\s\S]*?-->|<\?[^>]*>|<(\/?)([\w.-]+)((?:\s+[\w:
 function* setl(T0){for(const raw of T0.split('\n')){const s=raw.trim();if(!s.startsWith('set '))continue;yield words(s.slice(4)).filter(x=>x!=='['&&x!==']')}}
 function pan(T0){
   const X=/<(config|response|security|rules|entry)\b/.test(T0);if(!X&&!/^\s*set (?:.*\s)?(?:pre-|post-)?rulebase security rules /m.test(T0))return null;
-  const SC={},par={};const sc=n=>SC[n]=SC[n]||{n,address:{},'address-group':{},service:{},'service-group':{},'application-group':{},schedule:{},pre:new Map,post:new Map,loc:new Map};let any1=false,mv=/^\s*move .*rules /m.test(T0),pushed=false;
+  const N0=()=>Object.create(null),SC=N0(),par=N0();const sc=n=>SC[n]=SC[n]||{n,address:N0(),'address-group':N0(),service:N0(),'service-group':N0(),'application-group':N0(),schedule:N0(),pre:new Map,post:new Map,loc:new Map};let any1=false,mv=/^\s*move .*rules /m.test(T0),pushed=false;
   for(let t of X?xml(T0):setl(T0)){let i=0;const eat=k=>{if(t[i]===k){i++;return true}};while(['response','result','config','readonly'].includes(t[i]))i++;if(eat('devices'))i++;if(eat('panorama')){pushed=true}let s='';
     if(t[i]==='shared'){s='shared';i++}else if(t[i]==='device-group'){s='dg '+t[i+1];i+=2}else if(t[i]==='vsys'){s='vs '+t[i+1];i+=2}
     if(s.startsWith('dg ')&&t[i]==='parent-dg'){par[s]='dg '+t[i+1];continue}
     const k=t[i],n=t[i+1];
-    if(k==='rulebase'||k==='pre-rulebase'||k==='post-rulebase'){if(t[i+1]!=='security'||t[i+2]!=='rules'||t[i+3]===undefined)continue;const o=sc(s),M=o[k==='rulebase'?'loc':k==='pre-rulebase'?'pre':'post'],nm=t[i+3];let r=M.get(nm);if(!r){any1=true;M.set(nm,r={_n:nm})}const key=t[i+4];if(key){(r[key]=r[key]||[]).push(...t.slice(i+5))}continue}
-    if(['address','address-group','service','service-group','application-group','schedule'].includes(k)&&n!==undefined){const M=sc(s)[k],o=M[n]=M[n]||{};const r=t.slice(i+2);if(r.length)(o[r[0]]=o[r[0]]||[]).push(r.slice(1))}}
+    if(k==='rulebase'||k==='pre-rulebase'||k==='post-rulebase'){if(t[i+1]!=='security'||t[i+2]!=='rules'||t[i+3]===undefined)continue;const o=sc(s),M=o[k==='rulebase'?'loc':k==='pre-rulebase'?'pre':'post'],nm=t[i+3];let r=M.get(nm);if(!r){any1=true;r=N0();r._n=nm;M.set(nm,r)}const key=t[i+4];if(key){(r[key]=r[key]||[]).push(...t.slice(i+5))}continue}
+    if(['address','address-group','service','service-group','application-group','schedule'].includes(k)&&n!==undefined){const M=sc(s)[k],o=M[n]=M[n]||N0();const r=t.slice(i+2);if(r.length)(o[r[0]]=o[r[0]]||[]).push(r.slice(1))}}
   if(!any1)return X&&/security|rulebase/.test(T0)?{err:'這份 XML 裡沒有找到 security rules'}:null;
   const lists=[],dgs=Object.keys(SC).filter(k=>k.startsWith('dg ')),chain=k=>{const c=[];let g=0;while(k&&g++<6){c.push(k);k=par[k]}return c},notes=[];
   if(mv)notes.push('內容裡有 move 指令，沒有套用。順序以規則出現的先後為準，請貼目前生效的設定');
@@ -122,7 +126,7 @@ function pan(T0){
   if(!lists.length&&SH&&(SH.pre.size||SH.post.size))lists.push({n:'共用規則',sc:['shared'],R:[...tag(SH.pre,'前置'),...tag(SH.post,'後置')]});
   if(!lists.length)return{err:'沒有找到 security rules'};
   const now=Date.now();
-  return{vendor:'Palo Alto',list:lists.map(Q=>{const N=new Names,miss=new Set,nt=[...notes],find=(k,n)=>{for(const s of Q.sc){const o=SC[s]?.[k];if(o&&Object.hasOwn(o,n))return o[n]}},f1=(o,k)=>o[k]?.[0]?.join(' ');
+  return{vendor:'Palo Alto',list:lists.map(Q=>{const N=new Names,miss=new Set,nt=[...notes],find=(k,n)=>{for(const s of Q.sc){const o=SC[s]?.[k];if(o&&o[n])return o[n]}},f1=(o,k)=>o[k]?.[0]?.join(' ');
     if(Q.dg)nt.push('防火牆本機自己的規則夾在前置和後置之間，這裡看不到'+(dgs.length>1&&!Object.keys(par).length?'；裝置群組的上下層關係也沒有在內容裡，只看共用和這一層':''));
     const one=r=>({hi:r,lo:r}),adr=(n,seen=new Set)=>{if(n==='any')return one(any('src'));const G=find('address-group',n);if(G){if(seen.has(n))return one([]);if(G.static){const s2=new Set(seen).add(n),h=norm(G.static.flat().flatMap(x=>adr(x,s2).hi));return one(h)}return one([pt(N.id('adr','dag '+n))])}
       const o=find('address',n);if(o){const a=f1(o,'ip-netmask')||f1(o,'ip-range');if(a){const r=range(a);if(r)return one(r[0]===0&&r[1]===V4?any('src'):[r]);return one([pt(N.id('adr','v6 '+a.toLowerCase()))])}const q=f1(o,'fqdn');return one([pt(N.id('adr',q?'fqdn '+q.toLowerCase():'obj '+n))])}
@@ -134,15 +138,15 @@ function pan(T0){
     const app=(n,seen=new Set)=>{const G=find('application-group',n);if(G&&!seen.has(n))return(G.members||[]).flat().flatMap(x=>app(x,new Set(seen).add(n)));return[n]};
     const rules=Q.R.map(({o,l},k)=>{const g=(q,d='any')=>o[q]&&o[q].length?o[q]:[d],acc=(o.action?.[0]||'deny')==='allow',yes=q=>o[q]?.[0]==='yes',r={i:k,id:String(k+1),name:o._n,lay:l,act:acc?'允許':'拒絕',ok:acc,off:yes('disabled'),uns:[],show:{from:g('from'),to:g('to'),src:g('source'),dst:g('destination'),svc:g('service','application-default'),app:g('application'),user:g('source-user').filter(x=>x!=='any'),sched:o.schedule?.[0]||''}};
       const A=q=>one(norm(g(q).flatMap(n=>adr(n).hi))),neg=(x,on)=>!on?x:x.hi.some(q=>q[1]>=ATOM&&q[0]!==0)?{hi:any('src'),lo:null}:{hi:sub(any('src'),x.hi),lo:sub([[0,V4]],x.hi)};
-      const Z=q=>g(q).includes('any')?any('from'):norm(g(q).map(x=>pt(N.id('zone',x)))),pl=(d,l)=>l.includes('any')||!l.length?null:norm(l.map(x=>pt(N.id(d,x)))),nar=['category','source-hip','destination-hip','hip-profiles','target'].filter(q=>o[q]&&o[q].join()!=='any'&&!(q==='target'&&!o[q].includes('devices')));
+      const Z=q=>g(q).includes('any')?any('from'):norm(g(q).map(x=>pt(N.id('zone',x)))),pl=(d,l)=>l.includes('any')||!l.length?null:norm(l.map(x=>pt(N.id(d,x)))),nar=['category','source-hip','destination-hip','hip-profiles','target',...Object.keys(o).filter(q=>!POK.test(q))].filter(q=>o[q]&&o[q].length&&o[q].join()!=='any'&&!(q==='target'&&!o[q].includes('devices')));
       const rt=o['rule-type']?.[0]||'universal',fa=[{f:4,src:neg(A('source'),yes('negate-source')),dst:neg(A('destination'),yes('negate-destination'))}],B={fams:fa,svc:g('service','application-default').flatMap(n=>svc(n)),user:pl('user',g('source-user')),app:pl('app',g('application').flatMap(n=>app(n))),sched:o.schedule?[pt(N.id('sched',o.schedule[0]))]:null,misc:nar.length?[pt(N.id('misc',nar.map(q=>q+'='+[...o[q]].sort().join(' ')).join(';')))]:null};
       const F=g('from'),TT=g('to');r.nar=nar;if(rt==='universal')r.p=parts({...B,from:Z('from'),to:Z('to')});
       else if(F.includes('any')||(rt==='interzone'&&TT.includes('any')))r.p=parts({...B,from:Z('from'),to:rt==='intrazone'?Z('from'):Z('to'),nolo:true});
       else if(rt==='intrazone')r.p=F.flatMap(z=>parts({...B,from:[pt(N.id('zone',z))],to:[pt(N.id('zone',z))]}));else r.p=F.flatMap(z=>parts({...B,from:[pt(N.id('zone',z))],to:norm(TT.filter(y=>y!==z).map(y=>pt(N.id('zone',y))))}));
       if(rt!=='universal'){r.show.to=rt==='intrazone'?['同區域']:r.show.to}
       const q=o.schedule&&find('schedule',o.schedule[0]),e=q&&JSON.stringify(q).match(/non-recurring.*?-(\d{4})\/(\d+)\/(\d+)@(\d+):(\d+)/);if(e&&new Date(+e[1],e[2]-1,+e[3],+e[4],+e[5]).getTime()<now)r.exp=e.slice(1,4).join('/');
-      r.x={sec:(o['profile-setting']||[]).join(' '),nat:'',log:[(o['log-setting']||[]).join(' '),o['log-end']?.[0]==='no'?'不記錄':''].join('')};return r});
-    const dup=[],same=(k,f,t)=>{const m=new Map;for(const s of new Set(Q.sc))for(const n in SC[s]?.[k]||{}){const x=f(SC[s][k][n]);if(!x)continue;const l=m.get(x)||[];if(!l.includes(n))l.push(n);m.set(x,l)}for(const[x,l]of m)if(l.length>1)dup.push({t,k:x,l})};
+      r.x={sec:(o['profile-setting']||[]).join(' '),nat:'',qos:(o.qos||[]).join(' '),log:[(o['log-setting']||[]).join(' '),o['log-end']?.[0]==='no'?'不記錄':''].join('')};return r});
+    const dup=[],same=(k,f,t)=>{const m=new Map;for(const s of new Set(Q.sc))for(const n in SC[s]?.[k]||{}){const x=SC[s]&&f(SC[s][k][n]);if(!x)continue;const l=m.get(x)||[];if(!l.includes(n))l.push(n);m.set(x,l)}for(const[x,l]of m)if(l.length>1)dup.push({t,k:x,l})};
     same('address',o=>{const a=f1(o,'ip-netmask')||f1(o,'ip-range');if(a){const r=range(a);return r?r[0]===r[1]?IP.s(r[0])+'/32':a:a.toLowerCase()}return(f1(o,'fqdn')||'').toLowerCase()},'位址');same('service',o=>(o.protocol||[]).map(a=>a.filter(x=>x!=='override'&&x!=='no').join(' ')).sort().join('，'),'服務');
     return{n:Q.n,rules,dup,miss:[...miss],notes:nt}})}}
 
@@ -157,7 +161,7 @@ const covers=(A,B)=>B.p.length>0&&B.p.every(p=>A.p.some(q=>cov1(q,p)));
 /* 從 P 扣掉 q，剩下的切成幾塊互不重疊的範圍 */
 function carve(P,q){const o=[];let cur=P;for(let k=0;k<D;k++){const r=sub(cur[k],q[k]);if(r.length){const c=cur.slice();c[k]=r;o.push(c)}const x=cap(cur[k],q[k]);if(!x.length)return[P];cur=cur.slice();cur[k]=x}return o}
 function left(B,L){let ps=B.p.map(p=>p.hi);const used=[];for(const A of L){let ch=false;for(const q of A.p){if(!q.lo)continue;const n=[];for(const P of ps){if(P.every((h,k)=>hit(h,q.lo[k]))){n.push(...carve(P,q.lo));ch=true}else n.push(P);if(n.length>1500)return{big:true}}ps=n;if(!ps.length)break}if(ch)used.push(A);if(!ps.length)return{done:true,used}}return{done:false}}
-const xd=(a,b)=>[['sec','資安設定檔'],['nat','NAT'],['log','記錄']].filter(([k])=>a.x[k]!==b.x[k]).map(x=>x[1]);
+const xd=(a,b)=>[['sec','資安設定檔'],['nat','NAT'],['log','記錄'],['qos','頻寬管理']].filter(([k])=>a.x[k]!==b.x[k]).map(x=>x[1]);
 const eqs=(a,b)=>JSON.stringify(a.p.map(p=>p.hi))===JSON.stringify(b.p.map(p=>p.hi));
 async function check(S,prog,stop){
   const R=S.rules.filter(r=>!r.off&&r.p.length),res=new Map,big=[];let t=performance.now();const tick=async k=>{if(performance.now()-t>50){prog&&prog(k);await new Promise(r=>setTimeout(r));t=performance.now()}};

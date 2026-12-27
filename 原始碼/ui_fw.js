@@ -113,7 +113,7 @@ function fwhy(r,x){const b=x.by,who=b.length===1?ful(b[0]):b.length+' 條規則�
   else if(x.k==='con')t.push(who+' 已經先把這些流量'+(b[0].ok?'放行':'擋下')+'，這條'+(r.ok?'允許':'拒絕')+'從來不會生效。要生效就移到前面，不需要就刪除');
   else t.push(who+' 已經先處理了它的所有流量，其中有些允許、有些拒絕。請確認原本的用意');
   const d=x.x.filter(q=>!(q==='資安設定檔'&&flost(r,x)));if(r.ok&&d.length&&(x.k==='dup'||x.k==='red'))t.push('兩邊的'+d.join('、')+'設定不同，實際套用的是前面那條的');
-  if(r.vipq)t.push('例外：設定裡沒寫 match-vip，如果是 FortiOS 7.2.4 以後新增的拒絕規則，它可能還會擋到送往 VIP 的流量，刪除前請確認');return t.join('。')+'。'}
+  if(r.vipq)t.push('例外：設定裡沒寫 match-vip，如果是 FortiOS 7.2.4 以後新增的拒絕規則，它可能還會擋到送往 VIP 的流量，刪除前請確認');return (t.join('。')+'。').replace(/([」）]) /g,'$1')}
 function readFw(){const S=$('w-sc');fP=FW.parse(fRaw);fR=null;S.replaceChildren(...fP.list.map((l,i)=>h('option',{value:i},l.n+'（'+l.rules.length+' 條）')));$('w-scw').hidden=fP.list.length<2;
   if(!fRaw.trim()){fwSum('','等待防火牆設定','貼上設定，或選擇設定檔。只在這台電腦處理，不會上傳，也不會儲存。');$('w-res').replaceChildren();return}
   if(fP.err){fwSum('unknown','讀不了這份設定',fP.err+'。');$('w-res').replaceChildren();return}runFw()}
@@ -125,7 +125,7 @@ const ftab=(l,me)=>h('div',{class:'fsc'},h('table',{class:'tbl frt'},h('thead',{
 /* 所有結果整理成同一種格式，畫面和 Excel 共用 */
 function fItems(){const R=fR,o=[],od={con:0,mix:1,red:2,dup:3};
   const pw=([r,x])=>flost(r,x)?1.5:od[x.k];for(const[r,x]of[...R.res].sort((a,b)=>pw(a)-pw(b)||a[0].i-b[0].i)){const z=flost(r,x);o.push({g:'永遠不會中',lv:z?'err':FKN[x.k][0],tag:z?'防護沒作用':FKN[x.k][1],r,t:fwhy(r,x),by:x.by})}
-  for(const[r,b]of R.rev)o.push({g:'前面這條可以省略',lv:'info',tag:'可刪除',r,t:'後面的 '+ful(b)+' 範圍更大，動作和設定都相同，中間也沒有會影響的規則。刪掉這條，流量結果不變。',by:[b]});
+  for(const[r,b]of R.rev)o.push({g:'前面這條可以省略',lv:'info',tag:'可刪除',r,t:'後面的'+ful(b)+'範圍更大，動作和設定都相同，中間也沒有會影響的規則。刪掉這條，流量結果不變。',by:[b]});
   for(const m of R.mg)o.push({g:'可以合併',lv:'info',tag:'可合併',r:m.l[0],t:m.l.length+' 條只有'+({src:'來源',dst:'目的',svc:'服務',from:'來源介面或區域',to:'目的介面或區域',app:'應用程式',user:'使用者'}[m.d])+'不同，其他都一樣，可以合併到第一條的位置。',by:m.l.slice(1)});
   for(const w of R.wide)o.push({g:'範圍太大',lv:w.all?'warn':'info',tag:w.all?'全部放行':'範圍很大',r:w.r,t:w.all?'來源、目的、服務都沒有限制。請確認是不是測試時留下來的。':'服務沒有限制，而且來源或目的也是全部。',by:[]});
   for(const r of R.exp)o.push({g:'排程已過期',lv:'warn',tag:'已過期',r,t:'排程「'+r.show.sched+'」在 '+r.exp+' 結束，這條已經不會生效。',by:[]});return o}

@@ -7,19 +7,21 @@ const T=(v,n)=>String(v??'').slice(0,n);
 function clean(o){const p={n:48,up:4,odd:'top',pre:'',ports:{}};if(!o||typeof o!=='object')return p;if(SIZES.includes(+o.n))p.n=+o.n;if(UPS.includes(+o.up))p.up=+o.up;if(o.odd==='bot')p.odd='bot';p.pre=T(o.pre,20);
   if(o.ports&&typeof o.ports==='object')for(let i=1;i<=p.n+p.up;i++){const q=o.ports[i];if(!q||typeof q!=='object')continue;const r=port(q);if(r)p.ports[i]=r}return p}
 /* 一個埠：m 模式、v VLAN、vv 語音 VLAN、al trunk 允許清單、use 用途、l 標示 */
-function port(q){const r={m:MODE[q.m]?q.m:'a',v:/^\d{1,4}$/.test(q.v)&&+q.v>=1&&+q.v<=4094?String(+q.v):'',vv:/^\d{1,4}$/.test(q.vv)&&+q.vv>=1&&+q.vv<=4094?String(+q.vv):'',al:T(q.al,200),use:T(q.use,30),l:T(q.l,60)};return r.m!=='a'||r.v||r.vv||r.al||r.use||r.l?r:null}
-const fresh=note=>{const m=/(\d+)\s*埠/.exec(note||''),n=m?+m[1]:48;return clean({n:SIZES.includes(n)?n:48,up:4})};
+function port(q){const r={...(q.k?{k:T(q.k,30)}:{}),m:MODE[q.m]?q.m:'a',v:/^\d{1,4}$/.test(q.v)&&+q.v>=1&&+q.v<=4094?String(+q.v):'',vv:/^\d{1,4}$/.test(q.vv)&&+q.vv>=1&&+q.vv<=4094?String(+q.vv):'',al:T(q.al,200),use:T(q.use,30),l:T(q.l,60)};return r.m!=='a'||r.v||r.vv||r.al||r.use||r.l?r:null}
+const fresh=note=>{const m=/(\d+)\s*埠/.exec(note||'')||/(?:^|\D)(8|12|16|24|48)(?:G|P|T|U|L|X|S|F)[A-Z]{0,3}\d?(?![A-Za-z0-9])/i.exec(note||''),n=m?+m[1]:48;return clean({n:SIZES.includes(n)?n:48,up:4})};
 /* 埠在面板上的位置：每 12 埠一組，上下兩排；8 埠以下單排 */
 function layout(p){const out=[],two=p.n>8,W=54,UW=84,H=56,G=14;let x=0;const col=i=>two?Math.floor((i-1)/2):i-1;
   for(let i=1;i<=p.n;i++){const c=col(i),odd=i%2===1,top=two?(p.odd==='bot'?!odd:odd):true;out.push({i,x:c*W+Math.floor(c/6)*G,y:top?0:H})}
   x=Math.max(...out.map(o=>o.x))+W+G*2;const t2=two&&p.up>1;for(let k=0;k<p.up;k++){const c=t2?k>>1:k,odd=k%2===0;out.push({i:p.n+k+1,x:x+c*(UW+4),w:UW,y:t2?((p.odd==='bot'?!odd:odd)?0:H):0,up:true})}
   return{ports:out,w:Math.max(...out.map(o=>o.x+(o.w||W))),h:two?H*2:H,W,H}}
-const name=(p,i)=>p.pre?p.pre+i:String(i);
+const name=(p,i)=>p.ports[i]?.k||(p.pre?p.pre+i:String(i));
+/* GigabitEthernet1/0/1 這類長名稱縮短 */
+const brief=k=>String(k).replace(/^TwentyFiveGigE/i,'Twe').replace(/^TwoGigabitEthernet/i,'Tw').replace(/^FiveGigabitEthernet/i,'Fi').replace(/^Ten-?GigabitEthernet/i,m=>/-/.test(m)?'XGE':'Te').replace(/^FortyGigabitEthernet/i,'Fo').replace(/^HundredGigE/i,'Hu').replace(/^FastEthernet/i,'Fa').replace(/^GigabitEthernet/i,'Gi').replace(/^Ethernet/i,'Eth');
 
 /* ---------- 讀設定：回傳 [{key, member, mod, num, 欄位}] ---------- */
-const BAD=/^(vlan|loopback|lo|tunnel|null|mgmt|port-?channel|po|bridge-aggregation|bvi|lag|ap\d|appgig|bluetooth|gigabitethernet0\/0$|oobm|vsi|nve|m-gigabit)/i;
+const BAD=/^(vlan|loopback|lo|tunnel|null|mgmt|port-?channel|po|bridge-aggregation|bvi|lag|ap\d|appgig|bluetooth|gigabitethernet0\/0$|oobm|vsi|nve|m-gigabit|trk)/i;
 function split(n){n=n.trim();if(BAD.test(n.replace(/\s/g,'')))return null;const m=/(\d+(?:\/\d+)*)$/.exec(n);if(!m)return null;const a=m[1].split('/').map(Number);return{num:a.at(-1),mod:a.length>2?a[1]:a.length===2?0:0,mem:a.length>1?a[0]:1,deep:a.length,fast:/^(te|twe|tf|fo|hu|xge|ten|twenty|forty|hundred)/i.test(n)}}
-const rng=s=>{const o=[];for(const x of String(s).replace(/ethernet\s*/gi,'').split(/[,\s]+/)){const m=/^([A-Za-z]*)(\d+)(?:-([A-Za-z]*)(\d+))?$/.exec(x);if(!m)continue;const a=+m[2],b=+(m[4]||m[2]);for(let i=a;i<=b&&i-a<200;i++)o.push(m[1].toUpperCase()+i)}return o};
+const rng=s=>{const o=[];for(const x of String(s).replace(/ethernet\s*/gi,'').split(/[,\s]+/)){const m=/^((?:\d+\/)?[A-Za-z]*)(\d+)(?:-((?:\d+\/)?[A-Za-z]*)(\d+))?$/.exec(x);if(!m)continue;const a=+m[2],b=+(m[4]||m[2]);for(let i=a;i<=b&&i-a<200;i++)o.push(m[1].toUpperCase()+i)}return o};
 function parse(t){
   t=String(t||'').replace(/\r/g,'');const m=new Map,skip=[];const get=(n)=>{const k=n.replace(/\s+/g,'');if(!m.has(k)){const s=split(k);if(!s)return null;m.set(k,{key:k,...s,m:'a',v:'',vv:'',al:'',l:''})}return m.get(k)};
   /* show interfaces status */
@@ -27,13 +29,16 @@ function parse(t){
   if(hi>=0){const H=L[hi],at=k=>H.search(new RegExp(k,'i')),c=[at('Port'),at('Name'),at('Status'),at('Vlan'),at('Duplex')];
     for(const l of L.slice(hi+1)){if(!/^\s*[A-Za-z]+\d/.test(l))continue;const p=l.slice(0,c[1]).trim(),o=get(p);if(!o)continue;const r=/\s(connected|notconnect|disabled|err-disabled|inactive|monitoring|suspended|sfpAbsent|xcvrAbsen\S*|noOperMem\S*)\s+(\S+)/i.exec(l.slice(c[1]));if(!r){skip.push(l.trim());continue}o.l=l.slice(c[1],c[1]+r.index).trim();if(/^trunk$/i.test(r[2]))o.m='t';else if(/^\d+$/.test(r[2]))o.v=r[2];if(/^disabled$/i.test(r[1]))o.m='x';o.on=/^connected$/i.test(r[1])}
     return fin([...m.values()],skip,'介面狀態')}
+  const lagc={},trk={};
   let cur=[],vl=null,aoss=/^\s*(untagged|tagged)\s+\S/m.test(t)||/^; ?(J|hpStack)/m.test(t);
   for(const raw of L){const s=raw.trim();let k;if(!s||s==='!'||s==='#')continue;
     if((k=/^interface range (.+)$/i.exec(s))){cur=[];for(const part of k[1].split(',')){const q=/^\s*(.*?)(\d+)\s*-\s*(\d+)\s*$/.exec(part);if(q)for(let i=+q[2];i<=+q[3]&&i-q[2]<200;i++){const o=get(q[1]+i);if(o)cur.push(o)}else{const o=get(part);if(o)cur.push(o)}}vl=null;continue}
+    if((k=/^interface lag ?(\d+)/i.exec(s))){cur=[lagc[k[1]]=lagc[k[1]]||{m:'a',v:'',al:''}];vl=null;continue}
+    if((k=/^trunk (\S+) (trk\d+)\b/i.exec(s))){for(const n of rng(k[1])){const o=get(n);if(o)o.lag=o.trk=k[2].toUpperCase()}continue}
     if((k=/^interface (.+)$/i.exec(s))){const o=get(k[1]);cur=o?[o]:[];vl=null;continue}
     if((k=/^vlan (\d+)$/i.exec(s))){vl=k[1];cur=[];continue}
     if(/^(router|ip access-list|line|aaa|snmp|spanning-tree|hostname|sysname|policy|class-map|acl)\b/i.test(s)&&!/^\s/.test(raw)){cur=[];vl=null;continue}
-    if(vl&&aoss){if((k=/^untagged (.+)$/i.exec(s)))for(const n of rng(k[1])){const o=get(n);if(o)o.v=vl}else if((k=/^tagged (.+)$/i.exec(s)))for(const n of rng(k[1])){const o=get(n);if(o)(o.tg=o.tg||[]).push(vl)}else if(/^voice$/i.test(s))(m.voice=m.voice||new Set).add(vl);continue}
+    if(vl&&aoss){if((k=/^untagged (.+)$/i.exec(s)))for(const n of rng(k[1])){const o=/^TRK/.test(n)?trk[n]=trk[n]||{}:get(n);if(o)o.v=vl}else if((k=/^tagged (.+)$/i.exec(s)))for(const n of rng(k[1])){const o=/^TRK/.test(n)?trk[n]=trk[n]||{}:get(n);if(o)(o.tg=o.tg||[]).push(vl)}else if(/^voice$/i.test(s))(m.voice=m.voice||new Set).add(vl);continue}
     if(!cur.length)continue;const set=q=>cur.forEach(o=>Object.assign(o,q));
     if((k=/^(?:description|name) "?(.*?)"?$/i.exec(s)))set({l:k[1]});
     else if(/^(shutdown|disable)$/i.test(s))set({m0:'x'});
@@ -41,25 +46,29 @@ function parse(t){
     else if((k=/^switchport voice vlan (\d+)/i.exec(s))||(k=/^voice-?vlan (\d+)(?: enable)?$/i.exec(s)))set({vv:k[1]});
     else if(/^switchport mode trunk/i.test(s)||/^port link-type (trunk|hybrid)/i.test(s))set({m:'t'});
     else if((k=/^switchport trunk native vlan (\d+)/i.exec(s))||(k=/^port trunk pvid vlan (\d+)/i.exec(s)))set({nv:k[1]});
+    else if((k=/^port hybrid pvid vlan (\d+)/i.exec(s)))set({m:'t',nv:k[1]});
+    else if((k=/^port hybrid vlan (.+?) (?:tagged|untagged)$/i.exec(s)))cur.forEach(o=>{o.m='t';o.al=[o.al,k[1]].filter(Boolean).join(',')});
     else if((k=/^vlan trunk native (\d+)/i.exec(s)))set({m:'t',nv:k[1]});
     else if((k=/^switchport trunk allowed vlan (add )?(.+)/i.exec(s))||(k=/^(vlan trunk allowed) (.+)/i.exec(s))||(k=/^(port trunk permit vlan) (.+)/i.exec(s)))cur.forEach(o=>{o.al=/^add/i.test(k[1]||'')||/permit/i.test(k[1]||'')?[o.al,k[2]].filter(Boolean).join(','):k[2];if(!/^switchport/i.test(s))o.m='t'});
     else if((k=/^(?:switchport )?channel-group (\d+)/i.exec(s))||(k=/^lag (\d+)$/i.exec(s))||(k=/^port link-aggregation group (\d+)/i.exec(s)))set({lag:k[1]})}
+  /* 聚合埠的 VLAN 寫在聚合介面上，套到成員 */
+  for(const o of m.values()){const g=o.trk?trk[o.trk]:o.lag&&lagc[o.lag];if(!g)continue;if(o.trk){if(g.v)o.v=g.v;if(g.tg)o.tg=[...g.tg]}else if(o.m==='a'&&!o.v)Object.assign(o,{m:g.m,v:g.v,al:g.al,nv:g.nv,l:o.l||g.l||''})}
   for(const o of m.values()){if(o.tg){o.m='t';o.al=o.tg.join(',');o.nv=o.v;if(m.voice&&o.tg.length===1&&m.voice.has(o.tg[0])&&o.v){o.m='a';o.vv=o.tg[0];o.al='';o.nv=''}}if(o.m==='t'){o.v=o.nv||''}if(o.m0)o.m='x'}
   return fin([...m.values()],skip,'設定檔')}
 function fin(a,skip,kind){a=a.filter(o=>o.num>0);return{list:a,mems:[...new Set(a.map(o=>o.mem))].sort((x,y)=>x-y),skip,kind}}
 /* 對到面板：主埠用埠號；模組埠（例 1/1/1）接在主埠後面 */
-function place(r,p,mem){const L=r.list.filter(o=>o.mem===mem),main=L.filter(o=>!(o.deep===3&&o.mod>0&&L.some(x=>x.deep===3&&x.mod===0))),mod=L.filter(o=>!main.includes(o)),out={},miss=[];
+function place(r,p,mem){const L=r.list.filter(o=>o.mem===mem),main=L.filter(o=>!(o.deep===3&&o.mod>0&&L.some(x=>x.deep===3&&x.mod===0))),mod=L.filter(o=>!main.includes(o)),out={},miss=[],dup=[];
   /* 同一個模組有不同速率的重複埠號（C9300 會同時列出），取有設定的那個 */
   const val=o=>(o.l?2:0)+(o.m!=='a'?1:0)+(o.v||o.al?1:0)+(o.on?2:0);
-  const put=(i,o)=>{if(i<1||i>p.n+p.up){if(val(o))miss.push(o.key);return}if(!out[i]||val(o)>val(out[i]))out[i]=o};
-  for(const o of main)put(o.num,o);for(const o of mod)put(p.n+o.num,o);const ports={};for(const i in out){const o=out[i],q=port({m:o.m,v:o.v,vv:o.vv,al:o.al,l:o.l,use:o.lag?'聚合 '+o.lag:''});if(q)ports[i]=q}
-  return{ports,miss,n:Object.keys(out).length}}
+  const put=(i,o)=>{if(i<1||i>p.n+p.up){if(val(o))miss.push(o.key);return}const w=out[i];if(!w){out[i]=o;return}const lose=val(o)>val(w)?w:o;out[i]=lose===w?o:w;if(val(lose))dup.push(lose.key)};
+  for(const o of main)put(o.num,o);for(const o of mod)put(p.n+o.num,o);const pf=new Set(Object.entries(out).filter(([i])=>i<=p.n).map(([,o])=>brief(o.key).replace(/\d+$/,''))),pre=pf.size===1?[...pf][0]:'',ports={};for(const i in out){const o=out[i],bk=brief(o.key),q=port({k:bk!==pre+i?bk:'',m:o.m,v:o.v,vv:o.vv,al:o.al,l:o.l,use:o.lag?'聚合 '+o.lag:''});if(q)ports[i]=q}
+  return{ports,miss,dup,pre,n:Object.keys(out).length}}
 
 /* ---------- 依客戶資料自動排埠 ---------- */
 function auto(raw,racks,rows,daisy){
   const nz=s=>String(s??'').normalize('NFKC').replace(/\s+/g,'').toLowerCase(),notes=[],vl=u=>rows.find(r=>nz(r.use)===nz(u))?.vid||'';
-  const V={voice:vl('IP 話機'),ap:rows.find(r=>/^MGMT/i.test(r.name))?.vid||'',prn:vl('印表機'),cam:vl('監視器'),oth:vl('門禁與其他設備'),srv:vl('伺服器')},pc=a=>vl(a+' 電腦')||vl('辦公室電腦');
-  const all=racks.flatMap(r=>r.items.filter(d=>d.type==='sw').map(d=>({d,r}))),core=all.filter(x=>/^CORE/i.test(x.d.name)),acc=all.filter(x=>!core.includes(x)&&x.d.est),fw=racks.flatMap(r=>r.items.filter(d=>d.type==='fw'));
+  const V={voice:vl('IP 話機'),ap:IP.mgmt(rows)?.vid||'',prn:vl('印表機'),cam:vl('監視器'),oth:vl('門禁與其他設備'),srv:vl('伺服器')},pc=a=>vl(a+' 電腦')||vl('辦公室電腦');
+  const all=racks.flatMap(r=>r.items.filter(d=>d.type==='sw').map(d=>({d,r}))),core=all.filter(x=>/^CORE/i.test(x.d.name)),acc=all.filter(x=>!core.includes(x)&&(x.d.est||x.d.gen)),fw=racks.flatMap(r=>r.items.filter(d=>d.type==='fw'));
   const res=new Map,pn=d=>{if(!res.has(d.id)){const p=d.pn?clean({...d.pn,ports:{}}):fresh(d.note);res.set(d.id,p)}return res.get(d.id)};let over=0;
   const by=new Map;for(const x of acc){if(!by.has(x.r.area))by.set(x.r.area,[]);by.get(x.r.area).push(x.d)}
   const only=[...by.keys()];

@@ -20,7 +20,7 @@ const pfx=(ip,len)=>wc(ip,IP.wild(len));
 class Tk{constructor(s){this.t=[];const re=/"[^"]*"|\S+/g;let m;while((m=re.exec(s)))this.t.push({s:m[0].replace(/^"(.*)"$/,'$1'),a:m.index,b:m.index+m[0].length});this.i=0;this.sp=[]}
   get p(){return this.t[this.i]?.s}get l(){return(this.p||'').toLowerCase()}at(k){return this.t[this.i+k]?.s}
   next(){return this.t[this.i++]?.s}get end(){return this.i>=this.t.length}
-  span(k,from){if(this.i>from)this.sp.push({k,a:this.t[from].a,b:this.t[this.i-1].b})}}
+  span(k,from){this.i=Math.min(this.i,this.t.length);if(this.i>from)this.sp.push({k,a:this.t[from].a,b:this.t[this.i-1].b})}}
 
 function addr(k,syn,hint){
   if(k.p&&/^[\d.]+,$/.test(k.p))k.t[k.i].s=k.p.slice(0,-1);

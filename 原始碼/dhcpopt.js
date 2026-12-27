@@ -86,6 +86,7 @@ function decode(code,b){const R=[],add=(t,rows)=>R.push({t,rows});code=+code||0;
     while(ok&&i<b.length){const r=rd(i);if(!r||!r[0])ok=false;else{o.push(['網域',r[0]]);i=r[1]}}if(ok&&o.length)add('網域搜尋清單',o)}
   const tl=[43,125,82,0].includes(code)?tlv(b):null;if(tl&&!R.length)add(code===82?'轉送代理子選項':'子選項',tl.map(x=>[code===82&&x.t===1?'Circuit ID':code===82&&x.t===2?'Remote ID':'子選項 '+x.t+'（0x'+hx(x.t)+'）',guess(x.v)]));
   const num=[2,51,58,59,26,57,46,52,53];if(num.includes(code)&&b.length<=4)add('數字',[['值',String(b.reduce((a,x)=>a*256+x,0))]]);
+  else if([3,4,6,7,42,44,54,120,138,150].includes(code)&&b.length&&b.length%4===0)add('IP',ipl(b).map((x,i)=>['IP '+(i+1),x]));
   else if(![121,249,119].includes(code)||!R.length){if(printable(b))add('文字',[['內容',str(b)]]);if(b.length%4===0&&b.length&&(code||!R.length)&&!(printable(b)&&code))add('IP',ipl(b).map((x,i)=>['IP '+(i+1),x]))}
   if(!R.length)add('沒有認得的格式',[['十六進位',b.map(hx).join(' ')],['位元組數',String(b.length)]]);
   return R}

@@ -19,6 +19,8 @@ const IP={
   str(c){return IP.s(c.net)+'/'+c.len},
   has(c,n){return n>=c.net&&n<=c.end},
   within(a,b){return a.net>=b.net&&a.end<=b.end},
+  /* 規劃表裡的設備管理網段：先看名稱，再看用途 */
+  mgmt(rows){const L=rows.filter(r=>r.vid!==null&&String(r.vid)!=='');return L.find(r=>/^(MGMT|MGT|MANAGEMENT)/i.test(r.name))||L.find(r=>/設備管理|網管/.test(r.use))||null},
   overlap(a,b){return a.net<=b.end&&b.net<=a.end},
   priv(c){return[['10.0.0.0/8'],['172.16.0.0/12'],['192.168.0.0/16'],['100.64.0.0/10']].some(([x])=>IP.within(c,IP.cidr(x)))},
   /* 把一段連續位址拆成最少的網段 */

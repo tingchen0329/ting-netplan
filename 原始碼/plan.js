@@ -72,7 +72,7 @@ function calc(st){
     const last=st.gwPos==='last';
     if(dual&&len<=29){o.vip=last?o.last:o.first;o.sw1=last?o.last-2:o.first+1;o.sw2=last?o.last-1:o.first+2}
     else{o.vip=last?o.last:o.first;if(dual)add(len>=30?'warn':'info','/'+len+' 太小，放不下兩台閘道加虛擬 IP，只當單台處理',o.i)}
-    const g=o.sw1!==undefined?3:1;
+    const g=o.sw1!==undefined?3:1;if(dual&&g===1&&o.need!==null)o.need-=2;
     if(o.dhcp){
       if(len>=31)add('warn','/'+len+' 沒辦法發 DHCP',o.i);
       else{const a=o.first+stat+(last?0:g),b=o.last-(last?g:0);if(a>b)add('err','扣掉閘道和保留的 '+stat+' 個固定 IP 後，沒有位址可以發 DHCP',o.i);else{o.d1=a;o.d2=b;if(o.hosts!==null&&b-a+1<o.hosts)add('warn','DHCP 只有 '+(b-a+1)+' 個，少於 '+o.hosts+' 台',o.i)}}}
@@ -103,7 +103,8 @@ function gen(vendor,p,o){
   if(rl&&!relay)N.push('還沒填 DHCP 伺服器 IP，設定裡沒有 DHCP 轉送');
   if(vendor==='ios'){
     w('ip routing');w('!');
-    for(const r of rows){w('vlan '+r.vid);w(' name '+nm.get(r))}w('!');
+    for(const r of rows){w('vlan '+r.vid);if(r.vid!==1)w(' name '+nm.get(r))}w('!');
+    if(rows.some(r=>r.vid===1))N.push('Cisco 的 VLAN 1 不能改名，沒有產生名稱');
     for(const r of rows){w('interface Vlan'+r.vid);w(' description '+nm.get(r));w(' ip address '+me(r)+' '+M(r.net.len));
       if(rl&&relay&&r.dhcp)w(' ip helper-address '+relay);
       if(two(r)){w(' standby version 2');w(' standby '+r.vid+' ip '+vip(r));w(' standby '+r.vid+' priority '+pr);w(' standby '+r.vid+' preempt')}
@@ -113,11 +114,11 @@ function gen(vendor,p,o){
   }else if(vendor==='aoss'){
     w('ip routing');const d2=rows.some(two);
     if(svr)for(const r of pool){w('dhcp-server pool "'+nm.get(r)+'"');w('   default-router "'+vip(r)+'"');if(dns.length)w('   dns-server "'+dns.join(',')+'"');w('   network '+IP.s(r.net.net)+' '+M(r.net.len));w('   range '+IP.s(r.d1)+' '+IP.s(r.d2));w('   exit')}
-    if(d2)w('router vrrp ipv4 enable');
+    if(d2){w('router vrrp ipv4 enable');N.push('AOS-S 的 VRRP 兩台都設成 backup，虛擬 IP 不是任何一台自己的 IP。舊版韌體可能要求有一台是 owner，請先確認韌體版本')}
     for(const r of rows){w('vlan '+r.vid);w('   name "'+nm.get(r)+'"');w('   ip address '+me(r)+' '+M(r.net.len));
       if(rl&&relay&&r.dhcp)w('   ip helper-address '+relay);
       if(svr&&pool.includes(r))w('   dhcp-server');
-      if(two(r)){w('   vrrp vrid '+vr(r.vid));w('      virtual-ip-address '+vip(r));w('      priority '+pr);w('      enable');w('      exit')}
+      if(two(r)){w('   vrrp vrid '+vr(r.vid));w('      backup');w('      virtual-ip-address '+vip(r));w('      priority '+pr);w('      enable');w('      exit')}
       w('   exit')}
     if(svr&&pool.length)w('dhcp-server enable');
   }else if(vendor==='aoscx'){
@@ -172,6 +173,7 @@ function impCfg(T){
     if((k=/^vlan\s+([\d,\- to]+)$/i.exec(s))){for(const x of k[1].replace(/\s*to\s*/g,'-').split(/[,\s]+/)){const[a,b]=x.split('-').map(Number);if(a)for(let i=a;i<=(b||a)&&i<=4094;i++)get(i)}cur=null;pool=false;continue}
     if(/^(interface|router|ip dhcp pool|dhcp server ip-pool|dhcp-server|line|ip access-list|acl|aaa|ntp|snmp)/i.test(s)){cur=null;pool=/dhcp/i.test(s);continue}
     if(pool&&(k=/^network\s+(\S+)(?:\s+mask)?[\s/]+(\S+)/i.exec(s))){const c=IP.cidr(k[1]+(k[2].includes('.')?' ':'/')+k[2]);if(c)pools.push(c);continue}
+    if(pool&&(k=/^range\s+(\S+)\s+\S+\s+prefix-len\s+(\d+)/i.exec(s))){const c=IP.cidr(k[1]+'/'+k[2]);if(c)pools.push(c);continue}
     if(!cur)continue;
     if((k=/^name\s+"?([^"]+)"?$/i.exec(s))){cur.name=k[1].trim();continue}
     if((k=/^description\s+"?([^"]+)"?$/i.exec(s))){cur.use=k[1].trim();continue}
