@@ -1,0 +1,15 @@
+# 舊版改由 Git 的版本標籤保存
+舊版/
+__pycache__/
+# 客戶資料不可以上傳：備份檔、匯出的 Excel、設備設定、封包檔
+*.json
+*.xlsx
+!網路規劃需求表.xlsx
+!網路規劃需求表_範例.xlsx
+*.conf
+*.cfg
+*.log
+*.pcap
+*.pcapng
+*.cap
+!原始碼/測試/樣本.pcap

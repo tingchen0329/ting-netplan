@@ -1,0 +1,30 @@
+# © 2026 TING 版權所有
+"""把 page.html、style.css、*.js 合成上一層的 index.html。改完原始碼後執行：python build.py"""
+import base64, hashlib, pathlib, re
+D = pathlib.Path(__file__).resolve().parent
+rd = lambda n: (D / n).read_text("utf-8").replace("\r\n", "\n")
+ver = re.search(r"^## (\S+)", (D.parent / "更新紀錄.md").read_text("utf-8"), re.M).group(1)
+js = "\n".join(re.sub(r"^if\(typeof (module|require)!==.*\n", "", rd(n), flags=re.M) for n in ("ip.js", "plan.js", "xlsx.js", "acl.js", "app.js"))
+js = "(()=>{'use strict';\n" + js + "\n})();"
+css = rd("style.css")
+assert "</script" not in js.lower() and "</style" not in css.lower()
+h = lambda s: "'sha256-" + base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() + "'"
+csp = f"default-src 'none'; script-src {h(js)}; style-src {h(css)}; img-src data:; base-uri 'none'; form-action 'none'"
+html = f"""<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>網段規劃與 ACL 模擬</title>
+<style>{css}</style>
+</head>
+<body>
+{rd("page.html").replace("%VER%", ver)}
+<script>{js}</script>
+</body>
+</html>
+"""
+(D.parent / "index.html").write_text(html, "utf-8", newline="\n")
+print("index.html", ver, len(html.encode("utf-8")), "bytes")

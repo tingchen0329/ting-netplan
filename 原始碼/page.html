@@ -1,0 +1,82 @@
+<header>
+  <div role="tablist" aria-label="功能" id="tabs">
+    <button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="true">IP／VLAN 規劃表</button><button class="tab" role="tab" id="t-acl" aria-controls="p-acl" aria-selected="false" tabindex="-1">ACL 模擬器</button>
+  </div>
+  <span class="ver">版本 %VER%，© 2026 TING 版權所有</span>
+</header>
+<main>
+<section id="p-plan" role="tabpanel" aria-labelledby="t-plan">
+  <div class="note" id="demo" hidden><span>這是範例，用來示範怎麼填。</span><button class="btn" id="b-new">清空，開始自己的規劃</button></div>
+  <div class="box set">
+    <label class="f">案名<input type="text" id="s-title" placeholder="例如：總部網路更新"></label>
+    <label class="f">母網段（可填多個，用逗號隔開）<input type="text" id="s-supers" placeholder="10.10.0.0/16" autocomplete="off"></label>
+    <label class="f">已使用、要避開的網段<input type="text" id="s-reserved" placeholder="10.10.5.0/24" autocomplete="off"></label>
+    <label class="f">分配方式<select id="s-mode"><option value="vid3">VLAN ID＝第三段</option><option value="compact">最省空間（大的先放）</option><option value="order">照表格順序</option></select></label>
+    <label class="f">最小網段<select id="s-minLen"><option value="24">/24</option><option value="25">/25</option><option value="26">/26</option><option value="27">/27</option><option value="28">/28</option><option value="30">夠用就好</option></select></label>
+    <label class="f">成長預留 %<input type="number" id="s-growth" min="0" max="500"></label>
+    <label class="f">保留固定 IP 數<input type="number" id="s-staticN" min="0" max="1000"></label>
+    <label class="f">閘道位置<select id="s-gwPos"><option value="first">最前面 .1</option><option value="last">最後面 .254</option></select></label>
+    <label class="f">閘道設備<select id="s-gwMode"><option value="single">單台</option><option value="dual">兩台備援</option></select></label>
+  </div>
+  <div id="map"></div>
+  <div class="bar">
+    <button class="btn main" id="b-add">新增 VLAN</button><button class="btn" id="b-imp">貼上匯入</button><button class="btn" id="b-lock" title="把目前算出的網段寫進「指定網段」，之後新增 VLAN 不會變動">鎖定目前網段</button>
+    <span class="gap"></span>
+    <button class="btn main" id="b-xlsx">匯出 Excel</button><button class="btn" id="b-gen">產生設定</button><button class="btn" id="b-save">備份</button><button class="btn" id="b-load">還原</button><button class="btn" id="b-clear">清空</button>
+    <input type="file" id="file" accept=".json" hidden>
+  </div>
+  <div class="wrap"><table id="ptab"><thead><tr><th class="sw"></th><th>VLAN</th><th>名稱（英數）</th><th>用途</th><th>台數</th><th>指定網段或大小</th><th>DHCP</th><th class="sep">網段</th><th>閘道</th><th>DHCP 範圍</th><th>需要／可用</th><th>備註</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="two"><div class="box"><h2 id="iss-h">檢查結果</h2><ul class="iss" id="iss"></ul></div><div class="box"><h2>還沒用到的空段</h2><div class="free" id="free"></div></div></div>
+</section>
+
+<section id="p-acl" role="tabpanel" aria-labelledby="t-acl" hidden>
+  <div class="acl">
+    <div>
+      <div id="verdict" class="ver-dict" aria-live="polite"></div>
+      <div class="box">
+        <h2>封包</h2>
+        <div class="pk">
+          <label class="f" id="w-proto">協定<select id="k-proto"><option value="tcp">TCP</option><option value="udp">UDP</option><option value="icmp">ICMP</option><option value="other">其他協定</option></select></label>
+          <label class="f" id="w-num" hidden>協定號碼<input type="text" id="k-num" value="47" inputmode="numeric"></label>
+          <label class="f full" id="w-flag">TCP 狀態<select id="k-flag"><option value="syn">新連線的第一個封包（SYN）</option><option value="synack">伺服器回應（SYN+ACK）</option><option value="ack">連線建立後（ACK）</option><option value="fin">結束連線（FIN+ACK）</option><option value="rst">中斷連線（RST）</option></select></label>
+          <label class="f full" id="w-icmp" hidden>ICMP 類型<select id="k-icmp"><option value="echo">ping 出去（echo）</option><option value="echo-reply">ping 回應（echo-reply）</option><option value="time-exceeded">traceroute 逾時（time-exceeded）</option><option value="port-unreachable">埠無法到達（port-unreachable）</option><option value="packet-too-big">封包太大（packet-too-big）</option></select></label>
+          <label class="f">來源 IP<input type="text" id="k-src" list="ips" autocomplete="off" spellcheck="false"></label><label class="f" id="w-sport">來源埠<input type="text" id="k-sport" placeholder="動態埠" autocomplete="off"></label>
+          <div class="who full" id="who-s"></div>
+          <label class="f">目的 IP<input type="text" id="k-dst" list="ips" autocomplete="off" spellcheck="false"></label><label class="f" id="w-dport">目的埠<input type="text" id="k-dport" autocomplete="off"></label>
+          <div class="who full" id="who-d"></div>
+          <button class="btn full" id="b-swap">換成回程封包</button>
+          <label class="f full">要檢查哪個 ACL<select id="k-acl"></select></label>
+          <label class="f full" id="w-def" hidden>Comware 沒有中任何一條時<select id="k-def"><option value="">依設定（沒寫就是允許）</option><option value="permit">允許</option><option value="deny">拒絕</option></select></label>
+        </div>
+        <datalist id="ips"></datalist>
+      </div>
+    </div>
+    <div>
+      <div class="bar"><button class="btn" id="b-edit">修改設定</button><button class="btn" id="b-demo">載入範例</button><button class="btn" id="b-wipe">清除</button><span class="small mute">可貼整份 running config。內容只留在這個分頁，關掉就清除。</span></div>
+      <div id="edit"><textarea id="cfg" class="mono" spellcheck="false" aria-label="貼上 ACL 或 running config" placeholder="在這裡貼上 ACL 或整份 running config。
+
+支援 Cisco IOS／IOS-XE、Nexus、AOS-S、AOS-CX、Comware。
+貼上介面設定的話，會自動找出封包經過哪些 ACL。"></textarea></div>
+      <div id="rules"></div>
+      <div id="amsg"></div>
+      <div class="box"><h2>一次測多個封包</h2>
+        <p class="small mute">一行一個：協定 來源 目的 目的埠。後面加上「=允許」或「=拒絕」，會標出和預期不同的。</p>
+        <textarea id="batch" class="mono" rows="5" spellcheck="false" placeholder="tcp 10.10.10.50 10.10.99.10 443 =允許"></textarea>
+        <div id="bout"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="d-imp"><h2>貼上匯入</h2><p class="small mute">可以貼 Excel 複製的表格（第一欄是 VLAN ID，後面放名稱、用途、台數或網段），或交換器的 running config。</p>
+<textarea id="imp" class="mono" spellcheck="false"></textarea><p id="imp-m" class="small"></p>
+<div class="bar"><button class="btn main" id="imp-add">加到表格</button><button class="btn" id="imp-rep">取代整張表格</button><button class="btn" data-close>取消</button></div></dialog>
+<dialog id="d-gen"><h2>產生設定</h2><div class="g">
+<label class="f">廠牌<select id="g-v"><option value="ios">Cisco IOS／IOS-XE</option><option value="aoscx">Aruba AOS-CX</option><option value="aoss">Aruba AOS-S</option><option value="comware">HPE Comware 7</option><option value="fortios">FortiGate</option></select></label>
+<label class="f" id="w-unit">哪一台<select id="g-u"><option value="1">第 1 台（主）</option><option value="2">第 2 台（備）</option></select></label>
+<label class="f">DHCP<select id="g-d"><option value="local">由這台設備發</option><option value="relay">轉送到 DHCP 伺服器</option><option value="none">不產生</option></select></label>
+<label class="f" id="w-dns">DNS（空白隔開）<input type="text" id="g-dns"></label><label class="f" id="w-rel">DHCP 伺服器 IP<input type="text" id="g-r"></label></div>
+<ul class="iss small" id="g-n"></ul><textarea id="g-out" class="mono" readonly aria-label="產生的設定"></textarea>
+<p class="small mute">只有 VLAN、閘道和 DHCP，沒有實體埠和 trunk。還沒在實機驗證，套用前請逐行確認。</p>
+<div class="bar"><button class="btn main" id="g-copy">複製</button><button class="btn" id="g-dl">下載文字檔</button><button class="btn" data-close>關閉</button></div></dialog>
+<div id="toast" role="status" hidden></div>
