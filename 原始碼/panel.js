@@ -5,9 +5,10 @@ const Panel=(()=>{
 const SIZES=[8,12,16,24,48],UPS=[0,1,2,4,6,8],MODE={a:'access',t:'trunk',x:'停用'};
 const T=(v,n)=>String(v??'').slice(0,n);
 function clean(o){const p={n:48,up:4,odd:'top',pre:'',ports:{}};if(!o||typeof o!=='object')return p;if(SIZES.includes(+o.n))p.n=+o.n;if(UPS.includes(+o.up))p.up=+o.up;if(o.odd==='bot')p.odd='bot';p.pre=T(o.pre,20);
-  if(o.ports&&typeof o.ports==='object')for(let i=1;i<=p.n+p.up;i++){const q=o.ports[i];if(!q||typeof q!=='object')continue;const r=port(q);if(r)p.ports[i]=r}return p}
+  if(o.ports&&typeof o.ports==='object')for(let i=1;i<=p.n+p.up;i++){const q=o.ports[i];if(!q||typeof q!=='object')continue;const r=port(q,q.m==='a');if(r)p.ports[i]=r}return p}
 /* 一個埠：m 模式、v VLAN、vv 語音 VLAN、al trunk 允許清單、use 用途、l 標示 */
-function port(q){const r={...(q.k?{k:T(q.k,30)}:{}),m:MODE[q.m]?q.m:'a',v:/^\d{1,4}$/.test(q.v)&&+q.v>=1&&+q.v<=4094?String(+q.v):'',vv:/^\d{1,4}$/.test(q.vv)&&+q.vv>=1&&+q.vv<=4094?String(+q.vv):'',al:T(q.al,200),use:T(q.use,30),l:T(q.l,60)};return r.m!=='a'||r.v||r.vv||r.al||r.use||r.l?r:null}
+/* keep：使用者指定成 access 但還沒選 VLAN 的埠也要留著；讀設定檔時沒有內容的埠就略過 */
+function port(q,keep){const r={...(q.k?{k:T(q.k,30)}:{}),m:MODE[q.m]?q.m:'a',v:/^\d{1,4}$/.test(q.v)&&+q.v>=1&&+q.v<=4094?String(+q.v):'',vv:/^\d{1,4}$/.test(q.vv)&&+q.vv>=1&&+q.vv<=4094?String(+q.vv):'',al:T(q.al,200),use:T(q.use,30),l:T(q.l,60)};return keep||r.m!=='a'||r.v||r.vv||r.al||r.use||r.l?r:null}
 const fresh=note=>{const m=/(\d+)\s*埠/.exec(note||'')||/(?:^|\D)(8|12|16|24|48)(?:G|P|T|U|L|X|S|F)[A-Z]{0,3}\d?(?![A-Za-z0-9])/i.exec(note||''),n=m?+m[1]:48;return clean({n:SIZES.includes(n)?n:48,up:4})};
 /* 埠在面板上的位置：每 12 埠一組，上下兩排；8 埠以下單排 */
 function layout(p){const out=[],two=p.n>8,W=54,UW=84,H=56,G=14;let x=0;const col=i=>two?Math.floor((i-1)/2):i-1;

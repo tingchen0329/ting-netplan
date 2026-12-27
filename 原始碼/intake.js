@@ -202,13 +202,14 @@ function build(d,opt={}){
 function mgmtIps(plan,racks,aps,save){
   const m=IP.mgmt(plan.rows.filter(r=>r.net)),out=[],L=racks.flatMap(r=>r.items.filter(d=>['sw','fw','rt'].includes(d.type)).map(d=>({d,r})));
   const ord=d=>d.type==='fw'?0:/^CORE/i.test(d.name)?1:d.type==='sw'?2:3;L.sort((a,b)=>ord(a.d)-ord(b.d)||racks.indexOf(a.r)-racks.indexOf(b.r)||b.d.u-a.d.u);
-  for(const{d,r}of L)out.push({id:d.id,name:d.name,type:Rack.TYPES[d.type][0],area:r.area||Rack.NOAREA,rack:r.name,u:d.u,ip:'',note:d.note,old:d.ip,put:v=>{d.ip=v}});
+  for(const{d,r}of L)out.push({id:d.id,name:d.name,type:Rack.TYPES[d.type][0],area:r.area||Rack.NOAREA,rack:r.name,u:d.u,ip:'',note:d.note,old:d.ip,put:v=>{if(v)d.ip=v;else delete d.ip}});
   const c={};for(const a of aps||[])for(let i=0;i<a.n;i++){c[a.code]=(c[a.code]||0)+1;out.push({name:a.code+'-AP'+String(c[a.code]).padStart(2,'0'),type:'無線基地台',area:a.area,rack:'',u:'',ip:'',note:'',old:a.ips?.[i],put:v=>{(a.ips=a.ips||[])[i]=v}})}
   if(!m)return{net:null,list:out,short:0,free:()=>false};
-  const last=m.vip===m.last,lo=last?m.first:(m.sw2??m.vip)+1,end=last?(m.sw1??m.vip)-1:m.last,used=new Set,sz=IP.size(m.net.len),free=n=>n!==null&&n>=lo&&n<=end&&!(m.d1!==undefined&&n>=m.d1&&n<=m.d2)&&!used.has(n);
+  const lo=m.first,end=m.last,used=new Set([m.vip,m.sw1,m.sw2]),sz=IP.size(m.net.len),free=n=>n!==null&&n>=lo&&n<=end&&!(m.d1!==undefined&&n>=m.d1&&n<=m.d2)&&!used.has(n);
   for(const x of out){const n=IP.n(x.old??'');if(n===null)continue;const t=IP.has(m.net,n)?n:m.net.net+n%sz;if(free(t)){used.add(t);x.ip=IP.s(t)}}
   let n=lo,short=0;for(const x of out){if(x.ip)continue;while(n<=end&&!free(n)){if(m.d1!==undefined&&n>=m.d1&&n<=m.d2)n=m.d2;n++}if(n>end){short++;continue}used.add(n);x.ip=IP.s(n)}
-  if(save)for(const x of out)if(x.ip)x.put(x.ip);
+  /* 改成不需要管理 IP 的類型，或 IP 不夠分時，舊的 IP 要拿掉，不然會和別台重複 */
+  if(save){for(const x of out)x.put(x.ip);for(const r of racks)for(const d of r.items)if(d.ip&&!['sw','fw','rt'].includes(d.type))delete d.ip}
   return{net:m,list:out,short,free}}
 
 const DEMO={base:{name:'範例公司 總部',site:'台北市內湖區 5 樓到 7 樓',contact:'王經理',tel:'02-0000-0000',kind:'更換現有設備',date:'2027/3/1',stop:'週六整天',growth:20,wdev:2,guests:30,ha:'要',fwha:'要',ups:'要',split:'要',daisy:'會',range:'10.20.0.0/16',dhcp:'網路設備',dhcpip:'',dns:'10.20.99.10',more:'會計部的主機平日不能停機'},

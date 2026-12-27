@@ -124,6 +124,5 @@ eq('VLAN 重複與保留',er(S([[10,5],[10,5],[1002,5]])),2);
   if(p.rows.some(r=>r.net&&r.need>r.usable))bad++;
   if([...u,...p.res,...p.free].reduce((a,c)=>a+IP.size(c.len),0)!==65536)bad++}eq('隨機規劃 500 份',bad,0)}
 /* 匯入匯出來回：產生的設定讀回來要一樣 */
-for(const v of['ios','aoss','aoscx','comware']){const p=S([[10,20,'',true],[20,200,'',true],[300,20]],{mode:'vid3',minLen:24}),t=P.gen(v,p,{unit:1,dhcp:'local',dns:'8.8.8.8'}),b=P.imp(t);eq('來回 '+v,b.rows.map(r=>[r.vid,r.name,r.fixed]),[['10','V10','10.10.10.0/24'],['20','V20','10.10.20.0/24'],['300','V300','10.10.0.0/24']])}
-eq('貼表格',P.imp('VLAN\t名稱\t台數\n10\tOFFICE\t辦公室\t120\nVLAN 20\t訪客\t10.1.1.0/24').rows.map(r=>[r.vid,r.name,r.use,r.hosts,r.fixed]),[['10','OFFICE','辦公室','120',''],['20','','訪客','','10.1.1.0/24']]);
+for(const v of['ios','aoss','aoscx','comware']){const p=S([[10,20,'',true],[20,200,'',true],[300,20]],{mode:'vid3',minLen:24}),t=P.gen(v,p,{unit:1,dhcp:'local',dns:'8.8.8.8'}),b=P.impCfg(t);eq('來回 '+v,b.rows.map(r=>[r.vid,r.name,r.fixed]),[['10','V10','10.10.10.0/24'],['20','V20','10.10.20.0/24'],['300','V300','10.10.0.0/24']])}
 console.log(ok+' 項通過，'+ng+' 項不符');process.exit(ng?1:0);

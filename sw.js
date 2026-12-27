@@ -1,6 +1,6 @@
 // © 2026 TING 版權所有
 /* 離線使用：把整個工具存在瀏覽器，沒有網路也能開。這個檔案由 build.py 產生，請改 原始碼/sw.js */
-const PRE='ting-netplan-',C=PRE+'3.3.1-e5d7f59b',HASH='e5d7f59b478b60bbb60c8cd587dd5b2269a778b5e41d10b3278f3ba6c84c0174',FILES=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const PRE='ting-netplan-',C=PRE+'3.4-844a7f63',HASH='844a7f63f62339f7319491259118c20a3e38689e9d2028e2e6f08cc7f23493d6',FILES=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 const url=f=>new URL(f,self.registration.scope).href;
 /* 全部下載完、而且 index.html 內容正確，才會換成新版。中途斷線就繼續用舊版 */
 self.addEventListener('install',e=>e.waitUntil((async()=>{

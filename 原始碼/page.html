@@ -28,12 +28,12 @@
     <label class="f">最小網段<select id="s-minLen"><option value="24">/24</option><option value="25">/25</option><option value="26">/26</option><option value="27">/27</option><option value="28">/28</option><option value="30">夠用就好</option></select></label>
     <label class="f">成長預留 %<input type="number" id="s-growth" min="0" max="500"></label>
     <label class="f">保留固定 IP 數<input type="number" id="s-staticN" min="0" max="1000"></label>
-    <label class="f">閘道位置<select id="s-gwPos"><option value="first">最前面 .1</option><option value="last">最後面 .254</option></select></label>
+    <label class="f">閘道位置（每列可另外改）<select id="s-gwPos"><option value="first">最前面 .1</option><option value="last">最後面 .254</option></select></label>
     <label class="f">閘道設備<select id="s-gwMode"><option value="single">單台</option><option value="dual">兩台備援</option></select></label>
   </div>
   <div id="map"></div>
   <div class="bar">
-    <button class="btn main" id="b-add">新增 VLAN</button><button class="btn" id="b-imp">貼上匯入</button><button class="btn" id="b-lock" title="把目前算出的網段寫進「指定網段」，之後新增 VLAN 不會變動">鎖定目前網段</button>
+    <button class="btn main" id="b-add">新增 VLAN</button><button class="btn" id="b-imp">匯入</button><button class="btn" id="b-lock" title="把目前算出的網段寫進「指定網段」，之後新增 VLAN 不會變動">鎖定目前網段</button>
     <span class="gap"></span>
     <button class="btn main" id="b-xlsx">匯出 Excel</button><button class="btn" id="b-gen">產生設定</button><button class="btn" id="b-save">備份</button><button class="btn" id="b-load">還原</button><button class="btn" id="b-clear">清空</button>
     <input type="file" id="file" accept=".json" hidden>
@@ -43,7 +43,7 @@
 </section>
 
 <section id="p-rack" role="tabpanel" aria-labelledby="t-rack" hidden>
-  <div class="bar"><label class="inl">區域 <select id="r-area"></select></label><button class="btn main" id="r-new">新增機櫃</button><button class="btn" id="r-undo">復原</button><span class="gap"></span><button class="btn main" id="r-xlsx">匯出 Excel</button><button class="btn" id="r-png">匯出圖片</button></div>
+  <div class="bar"><label class="inl">區域 <select id="r-area"></select></label><button class="btn main" id="r-new">新增機櫃</button><button class="btn" id="r-undo">復原</button><button class="btn" id="r-wipe">清空設備</button><span class="gap"></span><button class="btn main" id="r-xlsx">匯出 Excel</button><button class="btn" id="r-png">匯出圖片</button></div>
   <div class="bar" id="pal"></div>
   <div class="rw"><div id="racks"></div><div class="box" id="rside"></div></div>
 </section>
@@ -125,9 +125,10 @@ Palo Alto、Panorama：set 格式，或匯出的 XML"></textarea></div>
   <div id="c-res"><div class="box empty">分析後會列出連線失敗、TCP 重送、DNS 和 DHCP 錯誤、IP 衝突、VPN 協商失敗等問題，還有連線、主機和流量統計。</div></div>
 </section>
 </main>
-<dialog id="d-imp"><h2>貼上匯入</h2><p class="small mute">可以貼 Excel 複製的表格（第一欄是 VLAN ID，後面放名稱、用途、台數或網段），或交換器的 running config。</p>
-<textarea id="imp" class="mono" spellcheck="false"></textarea><p id="imp-m" class="small"></p>
-<div class="bar"><button class="btn main" id="imp-add">加到表格</button><button class="btn" id="imp-rep">取代整張表格</button><button class="btn" data-close>取消</button></div></dialog>
+<dialog id="d-imp"><h2>匯入規劃表</h2><div class="bar nob"><button class="btn main" id="imp-o">選擇 Excel 或 CSV 檔</button><input type="file" id="impfile" accept=".xlsx,.xlsm,.csv,.tsv,.txt,.conf,.cfg,.log,.xls" hidden><span class="small mute" id="imp-f"></span><label class="inl" id="imp-s" hidden>分頁 <select id="imp-sh"></select></label></div>
+<p class="small mute">也可以把檔案拖進來，或在下面貼上 Excel 複製的表格、交換器的 running config、FortiGate 設定。</p>
+<textarea id="imp" class="mono short" spellcheck="false" aria-label="貼上表格或設定"></textarea><div id="imp-c"></div><ul id="imp-m" class="small imm"></ul><div id="imp-p"></div>
+<div class="bar nob foot"><button class="btn main" id="imp-add">加到表格</button><button class="btn" id="imp-rep">取代整張表格</button><button class="btn" data-close>取消</button></div></dialog>
 <dialog id="d-gen"><h2>產生設定</h2><div class="g">
 <label class="f">廠牌<select id="g-v"><option value="ios">Cisco IOS／IOS-XE</option><option value="aoscx">Aruba AOS-CX</option><option value="aoss">Aruba AOS-S</option><option value="comware">HPE Comware 7</option><option value="fortios">FortiGate</option></select></label>
 <label class="f" id="w-unit">哪一台<select id="g-u"><option value="1">第 1 台（主）</option><option value="2">第 2 台（備）</option></select></label>

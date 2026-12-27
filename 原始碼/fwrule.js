@@ -15,7 +15,7 @@ const hit=(a,b)=>{let i=0,j=0;while(i<a.length&&j<b.length){if(Math.max(a[i][0],
 const V4=4294967295,ATOM=2**32,VIP=2**33,SV=256*65536-1,SATOM=2**25,BIG=2**40;
 const DIM=['fam','from','to','user','sched','misc','app','svc','sport','src','dst'],D=DIM.length,ANY={src:[[0,VIP-1]],dst:[[0,VIP-1]],svc:[[0,SATOM*2]],sport:[[0,65535]]};
 const any=d=>ANY[d]||[[0,BIG]];
-class Names{constructor(){this.m={}}id(d,n){const m=this.m[d]=this.m[d]||new Map;if(!m.has(n))m.set(n,m.size+1);const i=m.get(n);return d==='vip'?VIP+i:d==='adr'?ATOM+i:d==='svc'?SATOM+i:i}}
+class Names{constructor(){this.m={}}name(d,i){for(const[n,k]of this.m[d]||[])if(k===i)return n;return''}id(d,n){const m=this.m[d]=this.m[d]||new Map;if(!m.has(n))m.set(n,m.size+1);const i=m.get(n);return d==='vip'?VIP+i:d==='adr'?ATOM+i:d==='svc'?SATOM+i:i}}
 const pt=n=>[n,n];
 /* 名稱型條件可能和別的條件重疊（FQDN 可能就是某個 IP），判斷「有沒有交集」時要當成可能有 */
 const fuzzy=(d,s)=>d==='src'||d==='dst'?s.some(x=>x[1]>=ATOM&&x[0]!==0):d==='svc'?s.some(x=>x[0]>=SATOM):['user','sched','misc','app'].includes(d)?s[0]&&s[0][0]!==0:false;
@@ -27,42 +27,45 @@ function parts(o){const by=new Map;for(const x of o.svc){const k=JSON.stringify(
   const out=[];for(const f of o.fams)for(const[sp,rs]of by){const hi=DIM.map(d=>d==='fam'?[pt(f.f)]:d==='svc'?norm(rs):d==='sport'?JSON.parse(sp):d==='src'?f.src.hi:d==='dst'?f.dst.hi:o[d]||any(d)),lo=o.nolo||!f.src.lo||!f.dst.lo?null:hi.map((h,k)=>DIM[k]==='src'?f.src.lo:DIM[k]==='dst'?f.dst.lo:h);if(hi.every(h=>h.length))out.push({hi,lo:lo&&lo.every(h=>h.length)?lo:null})}
   return out}
 
+/* 名稱裡的 IP：10.1.2.3、10.1.2.0/24、10.1.2.3-10 都看得懂。回傳哪裡不同，相同或看不出來就回傳空字串 */
+function nameIp(n,c){const re=/(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?:\s*\/\s*(\d{1,2})(?![\d.])|\s*[-~]\s*(\d{1,3}(?:\.\d{1,3}){3}|\d{1,3})(?![\d.A-Za-z]))?(?![\d.])/g,L=[...n.matchAll(re)].map(m=>{const a=IP.n(m[1]);if(a===null)return null;if(m[2]!==undefined){if(+m[2]>32)return null;const q=IP.cidr(m[1]+'/'+m[2]);return{a:q.net,b:q.end,h:a,t:'mask'}}if(m[3]!==undefined){const e=m[3].includes('.')?IP.n(m[3]):a-a%256+ +m[3];return e===null||e<a||+m[3]>255?null:{a,b:e,h:a,t:'range'}}return{a,b:a,h:a,t:'ip'}}).filter(Boolean);
+  if(L.length!==1)return'';const x=L[0];if(x.h<c[0]||x.h>c[1])return'IP 不同';if(x.t==='ip')return'';if(x.a===c[0]&&x.b===c[1])return'';/* 名稱寫 /32，但其實是主機位址加了別的遮罩 */return x.b-x.a<c[1]-c[0]?'實際範圍比名稱大':'實際範圍比名稱小'}
+
 /* ---------- FortiGate ---------- */
 const words=s=>{const o=[],re=/"((?:[^"\\]|\\.)*)"|(\S+)/g;let m;while((m=re.exec(s)))o.push(m[1]!==undefined?m[1].replace(/\\(.)/g,'$1'):m[2]);return o};
 const T=6*65536,U=17*65536,P=(b,a,c=a)=>({r:[b+a,b+c]});
 const FSV={ALL:[{r:any('svc')[0]}],ALL_TCP:[P(T,0,65535)],ALL_UDP:[P(U,0,65535)],ALL_ICMP:[P(65536,0,65535)],HTTP:[P(T,80)],HTTPS:[P(T,443)],SSH:[P(T,22)],TELNET:[P(T,23)],FTP:[P(T,21)],DNS:[P(T,53),P(U,53)],PING:[P(65536,2048,2303)],RDP:[P(T,3389)],SMTP:[P(T,25)],SMTPS:[P(T,465)],POP3:[P(T,110)],POP3S:[P(T,995)],IMAP:[P(T,143)],IMAPS:[P(T,993)],NTP:[P(T,123),P(U,123)],SMB:[P(T,445)],SYSLOG:[P(U,514)],TFTP:[P(U,69)],MYSQL:[P(T,3306)]};
 /* 會讓規則範圍變小、但這裡不解析的設定 */
-const FN=/^(tos|tos-mask|tos-negate|src-vendor-mac|ztna-|internet-service-negate|internet-service-src-negate|internet-service6|reputation-|rtp-|geoip-match|url-category|application|app-category|app-group|policy-expiry$|devices|custom-log|sgt|network-service|pcp-|wccp|vlan-filter|wsso|ntlm)/;
-const FX={sec:/^(utm-status|.*-profile|.*-list|ips-sensor|ssl-ssh-profile|profile-group|profile-type|webfilter.*|inspection-mode)$/,nat:/^(nat|ippool|poolname|fixedport|nat46|nat64)$/,log:/^logtraffic(-start)?$/,qos:/^(traffic-shaper.*|per-ip-shaper|diffserv.*|dynamic-shaping)$/};
+const FN=/^(tos|tos-mask|tos-negate|src-vendor-mac|ztna-|internet-service-negate|internet-service-src-negate|internet-service6|reputation-|rtp-|geoip-match|url-category|application$|app-category|app-group|policy-expiry$|devices|sgt|network-service|vlan-filter)/;
+const FX={sec:/^(utm-status|.*-profile|.*-list|ips-sensor|ssl-ssh-profile|profile-group|profile-type|webfilter.*|inspection-mode)$/,nat:/^(nat|ippool|poolname|fixedport|nat46|nat64)$/,log:/^(logtraffic(-start)?|custom-log-fields)$/,qos:/^(traffic-shaper.*|per-ip-shaper|diffserv.*|dynamic-shaping)$/};
 /* 已知不影響比對範圍的設定。不在名單裡的一律當成「可能縮小範圍」，寧可漏報 */
-const FOK=/^(_.*|uuid.*|name|status|action|srcintf|dstintf|srcaddr6?|dstaddr6?|(src|dst)addr6?-negate|internet-service.*|service|service-negate|schedule|schedule-timeout|users|groups|fsso-groups|match-vip|comments|label|global-label|auto-asic-offload|np-acceleration|capture-packet|session-ttl|vlan-cos-.*|tcp-mss-.*|timeout-send-rst|send-deny-packet|firewall-session-dirty|wanopt.*|webcache.*|permit-.*|delay-tcp-npu-session|anti-replay|tcp-session-without-syn|block-notification|replacemsg-override-group|natip|natinbound|natoutbound|captive-portal-exempt|disclaimer|email-collect|redirect-url|auth-.*|vpntunnel|inbound|outbound|identity-based-route|dsri|radius-mac-auth-bypass|policy-behaviour-type|ip-version-type|cgn-.*|learning-mode|policy-offload|passive-wan-health-measurement|decrypted-traffic-mirror|http-policy-redirect|ssh-policy-redirect|policy-expiry.*|port-preserve|port-random|nat64|nat46|pcp-.*)$/;
+const FOK=/^(_.*|uuid.*|name|status|action|srcintf|dstintf|srcaddr6?|dstaddr6?|(src|dst)addr6?-negate|internet-service.*|service|service-negate|schedule|schedule-timeout|users|groups|fsso-groups|match-vip|comments|label|global-label|auto-asic-offload|np-acceleration|capture-packet|session-ttl|vlan-cos-.*|tcp-mss-.*|timeout-send-rst|send-deny-packet|firewall-session-dirty|wanopt.*|webcache.*|permit-.*|delay-tcp-npu-session|anti-replay|tcp-session-without-syn|block-notification|replacemsg-override-group|natip|natinbound|natoutbound|captive-portal-exempt|disclaimer|email-collect|redirect-url|auth-.*|vpntunnel|inbound|outbound|identity-based-route|dsri|radius-mac-auth-bypass|policy-behaviour-type|ip-version-type|cgn-.*|learning-mode|policy-offload|passive-wan-health-measurement|decrypted-traffic-mirror|http-policy-redirect|ssh-policy-redirect|policy-expiry.*|port-preserve|port-random|pcp-.*|rtp-.*|wccp|wsso|ntlm.*)$/;
 const POK=/^(_n|from|to|source|destination|source-user|application|service|category|source-hip|destination-hip|hip-profiles|action|tag|group-tag|description|disabled|log-.*|profile-setting|option|negate-source|negate-destination|rule-type|schedule|qos|target|icmp-unreachable|uuid|loc)$/;
 function forti(T0){
-  const V=Object.create(null),notes=[],oth=Object.create(null);const ctx=n=>V[n]=V[n]||{n,adr:new Map,grp:new Map,adr6:new Map,grp6:new Map,vip:new Map,sv:new Map,sg:new Map,sch:new Map,pol:[]};let ver='';
+  const V=Object.create(null),notes=[];const ctx=n=>V[n]=V[n]||{n,adr:new Map,grp:new Map,adr6:new Map,grp6:new Map,vip:new Map,sv:new Map,sg:new Map,sch:new Map,ext:new Map,oth:{},pol:[]};let ver='';
   const m0=/config-version=[^-\s]+-(\d+)\.(\d+)\.(\d+)/.exec(T0);if(m0)ver=m0.slice(1).map(Number);
-  const S={__proto__:null,'firewall address':'adr','firewall addrgrp':'grp','firewall address6':'adr6','firewall addrgrp6':'grp6','firewall vip':'vip','firewall vipgrp':'vip','firewall vip6':'vip','firewall vipgrp6':'vip','firewall service custom':'sv','firewall service group':'sg','firewall schedule onetime':'sch','firewall schedule recurring':'sch','firewall schedule group':'sch','firewall policy':'pol'};
+  const S={__proto__:null,'firewall address':'adr','firewall addrgrp':'grp','firewall address6':'adr6','firewall addrgrp6':'grp6','firewall vip':'vip','firewall vipgrp':'vip','firewall vip6':'vip','firewall vipgrp6':'vip','firewall service custom':'sv','firewall service group':'sg','firewall schedule onetime':'sch','firewall schedule recurring':'sch','firewall schedule group':'sch','firewall policy':'pol','system external-resource':'ext'};
   const st=[],L=T0.split('\n');let cur=null,found=false,pbm=false;
   for(let i=0;i<L.length;i++){let s=L[i].trim();if(!s||s[0]==='#')continue;const ln=i;
     /* 註解可能跨行：引號沒有成對就接下一行 */
     if(s.startsWith('set ')){let q=(s.replace(/\\./g,'').match(/"/g)||[]).length,g=0;while(q%2&&i+1<L.length&&g++<200){i++;s+='\n'+L[i];q=(s.replace(/\\./g,'').match(/"/g)||[]).length}}
     let m;if((m=/^config (.+)$/.exec(s))){st.push({c:m[1].trim(),e:null});cur=null;continue}
     if(s==='end'){st.pop();cur=null;continue}const t=st.at(-1);if(!t)continue;
-    if((m=/^edit (.+)$/.exec(s))){t.e=words(m[1])[0];const k=S[t.c],v=st.find(x=>x.c==='vdom')?.e||(st.some(x=>x.c==='global')?'global':'');cur=null;if(k){const c=ctx(v);cur={_n:t.e,_l:ln,_c:t.c};if(k==='pol'){found=true;c.pol.push(cur)}else c[k].set(t.e,cur)}else if(/^firewall (policy6|local-in-policy|proxy-policy|security-policy|DoS-policy|consolidated policy)/.test(t.c))oth[t.c]=(oth[t.c]||0)+1;continue}
+    if((m=/^edit (.+)$/.exec(s))){t.e=words(m[1])[0];const k=S[t.c],v=st.find(x=>x.c==='vdom')?.e||(st.some(x=>x.c==='global')?'global':'');cur=null;if(k){const c=ctx(v);cur={_n:t.e,_l:ln,_c:t.c};if(k==='pol'){found=true;c.pol.push(cur)}else c[k].set(t.e,cur)}else if(/^firewall (policy6|local-in-policy|proxy-policy|security-policy|DoS-policy|consolidated policy)/.test(t.c)){const q=ctx(v).oth;q[t.c]=(q[t.c]||0)+1}continue}
     if(s==='next'){t.e=null;cur=null;continue}
     if(/^set ngfw-mode policy-based/.test(s))pbm=true;
     if(cur&&t.e&&(m=/^set (\S+)\s*([\s\S]*)$/.exec(s)))cur[m[1]]=words(m[2])}
   if(!found)return null;
   if(pbm)notes.push('這台有用 policy-based NGFW 模式，應用程式規則在另一張表，這裡只檢查 firewall policy');
-  for(const k in oth)notes.push('另有 '+oth[k]+' 條「'+k+'」，沒有檢查');
   const lab={'firewall policy6':1};const out=[];
-  for(const v of Object.values(V)){if(!v.pol.length)continue;const N=new Names,miss=new Set,built=new Set,g=V.global,vip=v.vip.size>0,find=(k,n)=>v[k].get(n)||(g&&g[k].get(n));
+  for(const v of Object.values(V)){if(!v.pol.length)continue;const N=new Names,miss=new Set,built=new Set,ext=new Set,g=V.global,vip=v.vip.size>0,find=(k,n)=>v[k].get(n)||(g&&g[k].get(n));
     const adr=(n,six,seen=new Set)=>{ // 回傳 {hi,lo}
       const one=r=>({hi:r,lo:r}),nm=(six?'6:':'')+n;if(n==='all')return one(any('src'));if(n==='none')return one([]);
       if(!six&&find('vip',n))return one([pt(N.id('vip',n))]);const G=find(six?'grp6':'grp',n);
       if(G){if(seen.has(n))return one([]);const s2=new Set(seen).add(n),a=(G.member||[]).map(x=>adr(x,six,s2)),hi=norm(a.flatMap(x=>x.hi));let lo=a.some(x=>!x.lo)?null:norm(a.flatMap(x=>x.lo));
         if(G.exclude?.[0]==='enable'){const e=(G['exclude-member']||[]).map(x=>adr(x,six,s2)),eh=norm(e.flatMap(x=>x.hi)),el=e.some(x=>!x.lo)?[]:norm(e.flatMap(x=>x.lo));return eh.some(x=>x[0]>=ATOM)||hi.some(x=>x[0]>=ATOM)?{hi,lo:null}:{hi:sub(hi,el),lo:lo&&sub(lo,eh)}}
         return{hi,lo}}
-      const o=find(six?'adr6':'adr',n);if(!o){miss.add('位址 '+n);return one([pt(N.id('adr',nm))])}
+      const o=find(six?'adr6':'adr',n);if(!o){if(find('ext',n)){ext.add(n);return one([pt(N.id('adr','ext '+n))])}miss.add('位址 '+n);return one([pt(N.id('adr',nm))])}
       if(six){const a=(o.ip6||['::/0'])[0];return one(a==='::/0'?any('src'):[pt(N.id('adr','v6 '+a.toLowerCase()))])}
       const ty=o.type?.[0]||'ipmask';
       if(ty==='ipmask'||ty==='interface-subnet'&&o.subnet){const c=o.subnet?IP.cidr(o.subnet.join(' ')):IP.cidr('0.0.0.0/0');if(c)return one(c.len===0?any('src'):[[c.net,c.end]])}
@@ -94,12 +97,15 @@ function forti(T0){
       const q=find('sch',sc);if(q&&q.end&&/onetime/.test(q._c)){const m=/(\d+):(\d+)\D+(\d{4})\/(\d+)\/(\d+)/.exec(q.end.join(' '));if(m&&new Date(+m[3],m[4]-1,+m[5],+m[1],+m[2]).getTime()<now)r.exp=m[3]+'/'+m[4]+'/'+m[5]}
       if(on('policy-expiry')){const m=/(\d{4})-(\d+)-(\d+)(?:\D+(\d+):(\d+))?/.exec((o['policy-expiry-date']||o['policy-expiry-date-utc']||[]).join(' '));if(m&&new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)).getTime()<now)r.exp=m[1]+'/'+m[2]+'/'+m[3]}
       r.x={};for(const k2 in FX)r.x[k2]=Object.keys(o).filter(q=>FX[k2].test(q)&&!/^(disable|)$/.test(o[q].join(' '))).sort().map(q=>q+'='+o[q].join(' ')).join(';');return r});
+    /* 物件名稱裡寫的 IP 和實際內容不同，通常是複製後忘了改 */
+    const odd=[];for(const[n,o]of v.adr){const ty=o.type?.[0]||'ipmask';let c=null;if(ty==='ipmask'||ty==='interface-subnet'){const q=o.subnet&&IP.cidr(o.subnet.join(' '));if(q)c=[q.net,q.end,IP.str(q)]}else if(ty==='iprange'){const q=range((o['start-ip']||[''])[0]+'-'+(o['end-ip']||[''])[0]);if(q)c=[q[0],q[1],IP.s(q[0])+'-'+IP.s(q[1])]}const w=c&&nameIp(n,c);if(w)odd.push({n,has:c[2],why:w})}
+    if(odd.length){const use=new Map,add=(n,r,seen)=>{if(seen.has(n))return;seen.add(n);(use.get(n)||use.set(n,new Set).get(n)).add(r);for(const m of v.grp.get(n)?.member||[])add(m,r,seen)};rules.forEach((r,k)=>{const o=v.pol[k],z=new Set;for(const n of[...(o.srcaddr||[]),...(o.dstaddr||[])])add(n,r,z)});for(const x of odd)x.r=[...(use.get(x.n)||[])]}
     /* 內容相同的物件 */
     const dup=[],same=(M,f,t)=>{const m=new Map;for(const[n,o]of M){const k=f(o,n);if(k)m.has(k)?m.get(k).push(n):m.set(k,[n])}for(const[k,l]of m)if(l.length>1)dup.push({t,k,l})};
     same(v.adr,(o,n)=>{if(n==='all'||n==='none')return'';const ty=o.type?.[0]||'ipmask';if(ty==='ipmask'){const c=o.subnet&&IP.cidr(o.subnet.join(' '));return c&&c.len?IP.str(c):''}if(ty==='iprange')return(o['start-ip']||[''])[0]+'-'+(o['end-ip']||[''])[0];if(ty==='fqdn')return(o.fqdn||[''])[0].toLowerCase();return''},'位址');
     same(v.sv,o=>['tcp-portrange','udp-portrange','sctp-portrange'].filter(q=>o[q]).map(q=>q.slice(0,3).toUpperCase()+' '+[...o[q]].sort().join(' ')).join('，'),'服務');
-    const nt=[...notes];if(built.size)nt.push('服務 '+[...built].slice(0,8).join('、')+' 沒有在貼上的內容裡，用 FortiGate 的內建埠號判斷');
-    out.push({n:v.n?'VDOM '+v.n:'全部規則',rules,dup,miss:[...miss],notes:nt})}
+    const nt=[...notes];if(ext.size)nt.push('外部清單 '+[...ext].join('、')+' 的內容是防火牆從網址下載的，不在設定檔裡，用到它的規則只在名稱相同時判斷');if(built.size)nt.push('服務 '+[...built].slice(0,8).join('、')+' 沒有在貼上的內容裡，用 FortiGate 的內建埠號判斷');
+    out.push({n:v.n?'VDOM '+v.n:'全部規則',rules,dup,odd,names:N,miss:[...miss],notes:[...nt,...Object.entries(v.oth).map(([k,q])=>'另有 '+q+' 條「'+k+'」，沒有檢查')]})}
   return{vendor:'FortiGate',list:out}}
 
 /* ---------- Palo Alto：set 格式與 XML 都轉成同一種路徑 ---------- */
@@ -148,7 +154,7 @@ function pan(T0){
       r.x={sec:(o['profile-setting']||[]).join(' '),nat:'',qos:(o.qos||[]).join(' '),log:[(o['log-setting']||[]).join(' '),o['log-end']?.[0]==='no'?'不記錄':''].join('')};return r});
     const dup=[],same=(k,f,t)=>{const m=new Map;for(const s of new Set(Q.sc))for(const n in SC[s]?.[k]||{}){const x=SC[s]&&f(SC[s][k][n]);if(!x)continue;const l=m.get(x)||[];if(!l.includes(n))l.push(n);m.set(x,l)}for(const[x,l]of m)if(l.length>1)dup.push({t,k:x,l})};
     same('address',o=>{const a=f1(o,'ip-netmask')||f1(o,'ip-range');if(a){const r=range(a);return r?r[0]===r[1]?IP.s(r[0])+'/32':a:a.toLowerCase()}return(f1(o,'fqdn')||'').toLowerCase()},'位址');same('service',o=>(o.protocol||[]).map(a=>a.filter(x=>x!=='override'&&x!=='no').join(' ')).sort().join('，'),'服務');
-    return{n:Q.n,rules,dup,miss:[...miss],notes:nt}})}}
+    return{n:Q.n,rules,dup,odd:[],names:N,miss:[...miss],notes:nt}})}}
 
 function parse(T0){T0=String(T0||'').replace(/\r/g,'');if(!T0.trim())return{list:[]};
   const r=forti(T0)||pan(T0);if(r)return r.err?{err:r.err,list:[]}:r;
@@ -160,15 +166,37 @@ const cov1=(q,p)=>q.lo&&p.hi.every((h,k)=>inc(h,q.lo[k]));
 const covers=(A,B)=>B.p.length>0&&B.p.every(p=>A.p.some(q=>cov1(q,p)));
 /* 從 P 扣掉 q，剩下的切成幾塊互不重疊的範圍 */
 function carve(P,q){const o=[];let cur=P;for(let k=0;k<D;k++){const r=sub(cur[k],q[k]);if(r.length){const c=cur.slice();c[k]=r;o.push(c)}const x=cap(cur[k],q[k]);if(!x.length)return[P];cur=cur.slice();cur[k]=x}return o}
-function left(B,L){let ps=B.p.map(p=>p.hi);const used=[];for(const A of L){let ch=false;for(const q of A.p){if(!q.lo)continue;const n=[];for(const P of ps){if(P.every((h,k)=>hit(h,q.lo[k]))){n.push(...carve(P,q.lo));ch=true}else n.push(P);if(n.length>1500)return{big:true}}ps=n;if(!ps.length)break}if(ch)used.push(A);if(!ps.length)return{done:true,used}}return{done:false}}
+/* 依序看 B 的每一塊流量被前面哪一條先拿走。一次只追一塊，找到沒人拿的就停，不會因為規則多而爆量。
+   回傳 done=true 表示全部被拿走；tk 是「誰拿走哪些來源介面、來源、目的、服務」 */
+const TK=['from','to','src','dst','svc'].map(d=>[d,DIM.indexOf(d)]);
+function left(B,L,max=120000){const Q=[];for(const A of L)for(const q of A.p)if(q.lo)Q.push([A,q.lo]);const st=B.p.map(p=>[p.hi,0]),tk=new Map;let n=0;
+  while(st.length){let[P,i]=st.pop();for(;i<Q.length;i++){if(++n>max)return{big:true};const[A,q]=Q[i];let h=true;for(let k=0;k<D;k++)if(!hit(P[k],q[k])){h=false;break}if(!h)continue;
+      const c=tk.get(A)||Object.fromEntries(TK.map(([d])=>[d,[]]));for(const[d,k]of TK)c[d].push(...cap(P[k],q[k]));if(c.src.length>400)for(const[d]of TK)c[d]=norm(c[d]);tk.set(A,c);
+      for(const x of carve(P,q))st.push([x,i+1]);P=null;break}
+    if(P)return{done:false}}
+  for(const c of tk.values())for(const[d]of TK)c[d]=norm(c[d]);return{done:true,tk}}
+/* 用一句話說明 W 這幾條拿走的是 B 的哪一部分，說不清楚就回傳空字串 */
+const rtx=([a,b])=>{const n=b-a+1,l=32-Math.log2(n);return a===b?IP.s(a):Number.isInteger(l)&&a%n===0?IP.s(a)+'/'+l:IP.s(a)+'-'+IP.s(b)};
+function part(S,B,tk,W){const all=k=>norm(B.p.flatMap(p=>p.hi[k])),got=d=>norm(W.flatMap(a=>tk.get(a)[d]));
+  for(const[d,k]of TK){const h=got(d),b=all(k);if(inc(b,h))continue;if(d==='from'||d==='to'){const l=h.flatMap(([a,z])=>z-a>60?[]:Array.from({length:z-a+1},(_,i)=>S.names?.name('zone',a+i))).filter(Boolean);if(l.length&&l.length<=12)return(d==='from'?'從 ':'往 ')+l.join('、')+(d==='from'?' 進來的':' 出去的');continue}
+    if((d==='src'||d==='dst')&&h.length<=6&&h.every(r=>r[1]<=V4))return(d==='src'?'來源 ':'目的 ')+h.map(rtx).join('、')+' 的'}
+  return''}
 const xd=(a,b)=>[['sec','資安設定檔'],['nat','NAT'],['log','記錄'],['qos','頻寬管理']].filter(([k])=>a.x[k]!==b.x[k]).map(x=>x[1]);
 const eqs=(a,b)=>JSON.stringify(a.p.map(p=>p.hi))===JSON.stringify(b.p.map(p=>p.hi));
 async function check(S,prog,stop){
   const R=S.rules.filter(r=>!r.off&&r.p.length),res=new Map,big=[];let t=performance.now();const tick=async k=>{if(performance.now()-t>50){prog&&prog(k);await new Promise(r=>setTimeout(r));t=performance.now()}};
-  for(let j=0;j<R.length;j++){if(stop&&stop())return null;await tick(j/R.length*.8);const B=R[j];let f=null;for(let i=0;i<j;i++)if(covers(R[i],B)){f=R[i];break}
-    if(f){res.set(B,{k:f.ok!==B.ok?'con':eqs(f,B)&&f.p.every(p=>p.lo)?'dup':'red',by:[f],x:xd(f,B)});continue}
-    const L=R.slice(0,j).filter(A=>A.p.some(q=>q.lo&&B.p.some(p=>p.hi.every((h,k)=>hit(h,q.lo[k])))));if(L.length<2)continue;const q=left(B,L);if(q.big){big.push(B);continue}
-    if(q.done){let u=q.used;for(let i=u.length-1;i>=0&&u.length>2;i--){const w=u.filter((_,k)=>k!==i),z=left(B,w);if(z.done)u=w}const s=new Set(u.map(a=>a.ok));res.set(B,{k:s.size>1?'mix':u[0].ok===B.ok?'red':'con',by:u,x:s.size===1&&u[0].ok===B.ok?[...new Set(u.flatMap(a=>xd(a,B)))]:[]})}}
+  for(let j=0;j<R.length;j++){if(stop&&stop())return null;await tick(j/R.length*.8);const B=R[j];let f=null;for(let i=0;i<j;i++)if((!f||R[i].ok===B.ok)&&covers(R[i],B)){f=R[i];if(f.ok===B.ok)break}
+    const L=R.slice(0,j).filter(A=>A.p.some(q=>q.lo&&B.p.some(p=>p.hi.every((h,k)=>hit(h,q.lo[k])))));if(!f&&L.length<2)continue;
+    /* 有一條動作相同、完全包含它：不管前面還有誰先拿走一部分，結論都是多餘 */
+    if(f&&f.ok===B.ok){res.set(B,{k:eqs(f,B)&&f.p.every(p=>p.lo)?'dup':'red',by:[f],x:xd(f,B)});continue}
+    const q=left(B,L);
+    if(q.big){if(f)res.set(B,{k:'con',by:[f],x:[]});else big.push(B);continue}
+    if(!q.done)continue;
+    /* 全部被擋（或放行），但其中一部分其實已經先被動作相同的規則處理：兩邊各是哪些流量都記下來 */
+    let u=[...q.tk.keys()];const acts=new Set(u.map(a=>a.ok)),same=u.filter(a=>a.ok===B.ok);
+    if(f){res.set(B,{k:'con',by:[f],x:[],same,opp:same.length?part(S,B,q.tk,u.filter(a=>a.ok!==B.ok)):''});continue}
+    if(acts.size===1)for(let i=u.length-1;i>=0&&u.length>2;i--){const w=u.filter((_,k)=>k!==i);if(left(B,w,20000).done)u=w}
+    res.set(B,{k:acts.size>1?'mix':u[0].ok===B.ok?'red':'con',by:u,x:acts.size===1&&u[0].ok===B.ok?[...new Set(u.flatMap(a=>xd(a,B)))]:[],opp:acts.size>1&&same.length?part(S,B,q.tk,u.filter(a=>a.ok!==B.ok)):''})}
   const live=R.filter(r=>!res.has(r)),pos=new Map(live.map((r,i)=>[r,i])),rev=new Map;
   /* 前面較小、後面較大，動作和設定都相同，中間沒有相反動作的規則。
      中間那些被遮蔽的規則也要看：刪掉前面這條之後，它們可能變成有效 */

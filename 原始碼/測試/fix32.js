@@ -31,7 +31,7 @@ eq('/30 兩台閘道',P.calc({...S,gwMode:'dual',staticN:'0',rows:[{vid:'10',hos
   for(const x of g){if(!p.sup.some(s=>IP.within(x.net,s))||p.res.some(q=>IP.overlap(q,x.net))||g.some(y=>y!==x&&IP.overlap(x.net,y.net)))bad++;const gw=[x.vip,x.sw1,x.sw2].filter(v=>v!==undefined);if(new Set(gw).size!==gw.length||gw.some(v=>v<x.first||v>x.last||(x.d1!==undefined&&v>=x.d1&&v<=x.d2)))bad++;if(x.d1!==undefined&&(x.d1<x.first||x.d2>x.last))bad++}
   /* 空段和已用的加起來要等於母網段 */
   const tot=p.sup.reduce((n,s)=>n+IP.size(s.len),0),use=g.reduce((n,x)=>n+IP.size(x.net.len),0)+p.res.filter(q=>p.sup.some(s=>IP.within(q,s))).reduce((n,q)=>n+IP.size(q.len),0),fr=p.free.reduce((n,q)=>n+IP.size(q.len),0);if(tot!==use+fr)bad++;
-  if(new Set(p.rows.map(x=>x.vid)).size===p.rows.length)for(const v of['ios','aoss','aoscx','comware']){const b=P.imp(P.gen(v,p,{dhcp:'local',notes:[]})),w=g.map(x=>x.vid+' '+IP.str(x.net)+' '+(x.dhcp&&x.d1!==undefined)).sort(),q=b.rows.map(x=>x.vid+' '+x.fixed+' '+x.dhcp).sort();if(JSON.stringify(w)!==JSON.stringify(q)){bad++;if(bad<3)console.log(v,w,q)}}}
+  if(new Set(p.rows.map(x=>x.vid)).size===p.rows.length)for(const v of['ios','aoss','aoscx','comware']){const b=P.impCfg(P.gen(v,p,{dhcp:'local',notes:[]})),w=g.map(x=>x.vid+' '+IP.str(x.net)+' '+(x.dhcp&&x.d1!==undefined)).sort(),q=b.rows.map(x=>x.vid+' '+x.fixed+' '+x.dhcp).sort();if(JSON.stringify(w)!==JSON.stringify(q)){bad++;if(bad<3)console.log(v,w,q)}}}
  eq('隨機 800 份規劃，設定讀回來一致',bad,0)}
 /* 面板 */
 {const p=t=>{const r=N.parse(t),x=N.place(r,N.fresh(),r.mems[0]??1);return{...x,s:Object.entries(x.ports).map(([i,q])=>i+q.m+q.v+(q.al?'/'+q.al:'')).join(' ')}};
