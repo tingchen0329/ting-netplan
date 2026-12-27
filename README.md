@@ -1,6 +1,18 @@
 # 網路規劃工具
 
-用電腦瀏覽器（Chrome 或 Edge）開啟 `index.html`。不用安裝，不用連網，輸入的內容不會上傳。
+用瀏覽器（建議 Chrome 或 Edge）開啟。不用安裝，輸入的內容只留在你的瀏覽器，不會上傳。
+
+## 線上與離線
+
+| 開啟方式 | 需要網路嗎 | 適合 |
+|---|---|---|
+| 網址 `https://tingchen0329.github.io/ting-netplan/` | 第一次要，之後不用 | 平常使用、手機 |
+| 電腦裡的 `index.html` | 不用 | 不能上網的環境、傳給同事 |
+
+- 網址要先開一次，看到「已經可以離線使用」才算存好。Chrome、Edge 可以按「安裝成 App」；iPhone 用 Safari 的「加入主畫面」。
+- 有新版本時上方會提醒，按「更新」才會換。
+- **兩種開啟方式的資料分開存放**，換地方用要先備份、再還原。清除瀏覽器資料會一起清掉，重要的案子請另存備份檔。
+- 網址只提供程式檔案。網頁不會把你輸入或貼上的內容傳出去。
 
 ## 起案流程
 
@@ -117,7 +129,7 @@ VLAN 規劃表、設備 IP 表、各區域機櫃圖（V4 版面）、設備清�
 
 ## 修改程式
 
-原始碼在 `原始碼`。改完先跑 `測試` 裡的 `unit.js`、`intake.js`、`tools.js`、`fw.js`、`fix32.js`（例如 `node 測試/unit.js`），全部通過再跑 `python build.py`，會重新產生 `index.html`。直接改 `index.html` 會因為安全檢查而無法執行。
+原始碼在 `原始碼`。改完先跑 `測試` 裡的 `unit.js`、`intake.js`、`tools.js`、`fw.js`、`fix32.js`（例如 `node 測試/unit.js`），全部通過再跑 `python build.py`，會重新產生 `index.html` 和離線用的 `sw.js`。直接改 `index.html` 會因為安全檢查而無法執行。
 
 | 檔案 | 內容 |
 |---|---|
@@ -132,6 +144,7 @@ VLAN 規劃表、設備 IP 表、各區域機櫃圖（V4 版面）、設備清�
 | `ipsec.js` | IPsec 設定讀取與比對 |
 | `pcap.js` | 封包檔讀取與分析 |
 | `fwrule.js` | 防火牆規則讀取與比對 |
-| `app.js`、`ui_panel.js`、`ui_tools.js`、`ui_fw.js`、`main.js`、`page.html`、`style.css` | 畫面 |
+| `app.js`、`ui_panel.js`、`ui_tools.js`、`ui_fw.js`、`ui_net.js`、`main.js`、`page.html`、`style.css` | 畫面 |
+| `sw.js` | 離線使用與更新 |
 
 © 2026 TING 版權所有

@@ -180,3 +180,4 @@ ul.fwl li{padding:9px 0 9px 12px}ul.fwl b{display:block}ul.fwl p{margin:2px 0 4p
 .mu{height:36px}
 @media(max-width:980px){#p-acl.no .acl>div:last-child{order:-1}}
 .qs>.small{padding-bottom:8px}
+a.btn{color:var(--ink);text-decoration:none;display:inline-block}
