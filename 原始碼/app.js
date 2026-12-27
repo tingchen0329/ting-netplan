@@ -8,7 +8,7 @@ function save(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}
 async function copy(t,el){try{await navigator.clipboard.writeText(t);toast('已複製')}catch{if(el){el.focus();el.select();if(document.execCommand('copy')){toast('已複製');return}}toast('瀏覽器不允許複製，請自己選取後按 Ctrl+C')}}
 
 /* ---------- 分頁 ---------- */
-const TABS=['in','plan','rack','panel','acl','dopt','vpn','pcap'],TOOL=['acl','dopt','vpn','pcap'];
+const TABS=['in','plan','rack','panel','acl','fw','dopt','vpn','pcap'],TOOL=['acl','fw','dopt','vpn','pcap'];
 function tab(n,foc){for(const t of TABS){const on=t===n;$('t-'+t).setAttribute('aria-selected',on);$('t-'+t).tabIndex=on?0:-1;$('p-'+t).hidden=!on}if(foc)$('t-'+n).focus();$('demo').hidden=!st.demo||TOOL.includes(n);if(n==='acl')drawAcl();if(n==='panel')drawPanel();if(n==='dopt')drawDopt();if(n==='rack')drawRacks();if(n==='in')drawIn()}
 const now=()=>TABS.find(t=>!$('p-'+t).hidden);
 for(const t of TABS){$('t-'+t).onclick=()=>tab(t);$('t-'+t).onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k)tab(TABS[(TABS.indexOf(t)+k+TABS.length)%TABS.length],true)}}

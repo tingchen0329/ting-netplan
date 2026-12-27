@@ -172,3 +172,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 ul.fd li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:8px 0 8px 12px}ul.fd b{display:block}ul.fd p{margin:0;max-width:none}ul.fd .act{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
 details.sec{background:var(--paper);border:1px solid var(--line);margin-bottom:10px}details.sec>summary{padding:10px 14px;cursor:pointer;font-weight:650}details.sec>div{overflow-x:auto;border-top:1px solid var(--line)}
 @media(max-width:600px){ul.fd li{grid-template-columns:minmax(0,1fr)}ul.fd .act{align-items:flex-start}}
+/* 防火牆規則 */
+#w-drop.over{outline:3px dashed var(--key);outline-offset:-8px}#w-drop .bar{margin-bottom:10px}#w-cfg{resize:vertical}
+ul.fwl li{padding:9px 0 9px 12px}ul.fwl b{display:block}ul.fwl p{margin:2px 0 4px;max-width:none}ul.fwl summary{cursor:pointer;color:var(--key)}
+.fsc{overflow-x:auto;margin-top:6px}.frt{min-width:860px;font-size:14px}.frt tr.me td{background:var(--unbg)}.frt tr.offr td{opacity:.6}

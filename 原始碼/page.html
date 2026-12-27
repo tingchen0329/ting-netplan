@@ -1,6 +1,6 @@
 <header>
   <div role="tablist" aria-label="功能" id="tabs">
-    <button class="tab" role="tab" id="t-in" aria-controls="p-in" aria-selected="true">客戶資料</button><button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false" tabindex="-1">IP／VLAN 規劃表</button><button class="tab" role="tab" id="t-rack" aria-controls="p-rack" aria-selected="false" tabindex="-1">機櫃圖</button><button class="tab" role="tab" id="t-panel" aria-controls="p-panel" aria-selected="false" tabindex="-1">交換器面板</button><button class="tab cut" role="tab" id="t-acl" aria-controls="p-acl" aria-selected="false" tabindex="-1">ACL 模擬器</button><button class="tab" role="tab" id="t-dopt" aria-controls="p-dopt" aria-selected="false" tabindex="-1">DHCP Option</button><button class="tab" role="tab" id="t-vpn" aria-controls="p-vpn" aria-selected="false" tabindex="-1">IPsec 檢查</button><button class="tab" role="tab" id="t-pcap" aria-controls="p-pcap" aria-selected="false" tabindex="-1">封包檔摘要</button>
+    <button class="tab" role="tab" id="t-in" aria-controls="p-in" aria-selected="true">客戶資料</button><button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false" tabindex="-1">IP／VLAN 規劃表</button><button class="tab" role="tab" id="t-rack" aria-controls="p-rack" aria-selected="false" tabindex="-1">機櫃圖</button><button class="tab" role="tab" id="t-panel" aria-controls="p-panel" aria-selected="false" tabindex="-1">交換器面板</button><button class="tab cut" role="tab" id="t-acl" aria-controls="p-acl" aria-selected="false" tabindex="-1">ACL 模擬器</button><button class="tab" role="tab" id="t-fw" aria-controls="p-fw" aria-selected="false" tabindex="-1">防火牆規則</button><button class="tab" role="tab" id="t-dopt" aria-controls="p-dopt" aria-selected="false" tabindex="-1">DHCP Option</button><button class="tab" role="tab" id="t-vpn" aria-controls="p-vpn" aria-selected="false" tabindex="-1">IPsec 檢查</button><button class="tab" role="tab" id="t-pcap" aria-controls="p-pcap" aria-selected="false" tabindex="-1">封包檔摘要</button>
   </div>
   <span class="ver">版本 %VER%，© 2026 TING 版權所有</span>
 </header>
@@ -87,6 +87,16 @@
 <section id="p-panel" role="tabpanel" aria-labelledby="t-panel" hidden>
   <div class="bar"><label class="inl">交換器 <select id="q-sw"></select></label><button class="btn main" id="q-auto">依客戶資料排埠</button><button class="btn" id="q-imp">貼上設定匯入</button><button class="btn" id="q-undo">復原</button><span class="gap"></span><button class="btn main" id="q-xlsx">匯出 Excel</button><button class="btn" id="q-png">匯出圖片</button></div>
   <div id="q-body"></div>
+</section>
+
+<section id="p-fw" role="tabpanel" aria-labelledby="t-fw" hidden>
+  <div class="box" id="w-drop"><div class="bar"><button class="btn main" id="w-open">選擇設定檔</button><input type="file" id="w-file" accept=".conf,.txt,.xml,.cfg,.log" hidden><button class="btn" id="w-demo">載入範例</button><button class="btn" id="w-wipe">清除</button><label class="inl" id="w-scw" hidden>檢查範圍 <select id="w-sc"></select></label><span class="mute small" id="w-fn"></span></div>
+    <textarea id="w-cfg" class="mono" rows="7" spellcheck="false" aria-label="貼上防火牆設定" placeholder="貼上防火牆設定，或把檔案拖到這裡。
+
+FortiGate：完整備份檔，或 show firewall policy、address、addrgrp、service custom、service group 的內容
+Palo Alto、Panorama：set 格式，或匯出的 XML"></textarea></div>
+  <div id="w-sum" class="ver-dict" aria-live="polite"></div>
+  <div id="w-res"></div>
 </section>
 
 <section id="p-dopt" role="tabpanel" aria-labelledby="t-dopt" hidden>

@@ -73,6 +73,25 @@ VLAN 規劃表、設備 IP 表、各區域機櫃圖（V4 版面）、設備清�
 - IPv6、第二層 ACL、VLAN access-map、Cisco ASA、FortiGate 和 Palo Alto 的政策。
 - 路由、NAT、PBR、VRF 之間的轉送。結果只代表 ACL，不代表連線一定會通。
 
+## 防火牆規則
+
+1. 選擇設定檔，或貼上設定。有多個 VDOM、虛擬系統或裝置群組時，選要檢查哪一個。
+2. 先看「永遠不會中」裡標紅色的：動作相反，或設了防護卻沒作用到。
+3. 按「匯出 Excel」，得到檢查結果和規則總表。
+
+- FortiGate：完整備份檔最準。只貼部分內容時，至少要有 `firewall policy`、`address`、`addrgrp`、`service custom`、`service group`。
+- Palo Alto、Panorama：set 格式（先執行 `set cli config-output-format set`）或匯出的 XML。Panorama 會依共用前置、裝置群組前置、後置、共用後置的順序檢查，看不到防火牆本機的規則。
+- 會找出：被前面一條或好幾條合起來蓋住的規則、可以省略的規則、可以合併的規則、全部放行的規則、過期的排程、內容相同的物件。
+- 設定只在這台電腦處理，不會儲存。
+
+### 判斷方式
+
+- 只有確定被蓋住才會列出來。FQDN、動態群組、使用者、國家、網際網路服務、應用程式等條件，沒辦法換算成 IP 和埠，只在名稱相同或前面是「全部」時才判斷，所以**可能漏報**。
+- FortiGate 目的是 all 的規則，預設不會比對到 VIP，所以不算蓋住 VIP 規則，除非有設 `match-vip enable`。
+- 停用的規則不列入檢查。
+- 不檢查 NAT 規則、local-in policy、proxy policy、policy-based 模式的應用程式規則。目前不能讀 Cisco ASA。
+- **刪除前請先看命中次數**，先停用一段時間再刪。
+
 ## DHCP Option
 
 - 選用途、填 IP，就會產生十六進位值、每個位元組的意思，和各廠牌的設定指令。選規劃表的 VLAN 會帶入範圍名稱。
@@ -98,7 +117,7 @@ VLAN 規劃表、設備 IP 表、各區域機櫃圖（V4 版面）、設備清�
 
 ## 修改程式
 
-原始碼在 `原始碼`。改完先跑 `測試` 裡的 `unit.js`、`intake.js`、`tools.js`（例如 `node 測試/unit.js`），全部通過再跑 `python build.py`，會重新產生 `index.html`。直接改 `index.html` 會因為安全檢查而無法執行。
+原始碼在 `原始碼`。改完先跑 `測試` 裡的 `unit.js`、`intake.js`、`tools.js`、`fw.js`（例如 `node 測試/unit.js`），全部通過再跑 `python build.py`，會重新產生 `index.html`。直接改 `index.html` 會因為安全檢查而無法執行。
 
 | 檔案 | 內容 |
 |---|---|
@@ -112,6 +131,7 @@ VLAN 規劃表、設備 IP 表、各區域機櫃圖（V4 版面）、設備清�
 | `dhcpopt.js` | DHCP Option 產生與反解 |
 | `ipsec.js` | IPsec 設定讀取與比對 |
 | `pcap.js` | 封包檔讀取與分析 |
-| `app.js`、`ui_panel.js`、`ui_tools.js`、`main.js`、`page.html`、`style.css` | 畫面 |
+| `fwrule.js` | 防火牆規則讀取與比對 |
+| `app.js`、`ui_panel.js`、`ui_tools.js`、`ui_fw.js`、`main.js`、`page.html`、`style.css` | 畫面 |
 
 © 2026 TING 版權所有
