@@ -1,6 +1,6 @@
 <header>
   <div role="tablist" aria-label="功能" id="tabs">
-    <button class="tab" role="tab" id="t-in" aria-controls="p-in" aria-selected="true">客戶資料</button><button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false" tabindex="-1">IP／VLAN 規劃表</button><button class="tab" role="tab" id="t-rack" aria-controls="p-rack" aria-selected="false" tabindex="-1">機櫃圖</button><button class="tab" role="tab" id="t-acl" aria-controls="p-acl" aria-selected="false" tabindex="-1">ACL 模擬器</button>
+    <button class="tab" role="tab" id="t-in" aria-controls="p-in" aria-selected="true">客戶資料</button><button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false" tabindex="-1">IP／VLAN 規劃表</button><button class="tab" role="tab" id="t-rack" aria-controls="p-rack" aria-selected="false" tabindex="-1">機櫃圖</button><button class="tab" role="tab" id="t-panel" aria-controls="p-panel" aria-selected="false" tabindex="-1">交換器面板</button><button class="tab cut" role="tab" id="t-acl" aria-controls="p-acl" aria-selected="false" tabindex="-1">ACL 模擬器</button><button class="tab" role="tab" id="t-dopt" aria-controls="p-dopt" aria-selected="false" tabindex="-1">DHCP Option</button><button class="tab" role="tab" id="t-vpn" aria-controls="p-vpn" aria-selected="false" tabindex="-1">IPsec 檢查</button><button class="tab" role="tab" id="t-pcap" aria-controls="p-pcap" aria-selected="false" tabindex="-1">封包檔摘要</button>
   </div>
   <span class="ver">版本 %VER%，© 2026 TING 版權所有</span>
 </header>
@@ -84,6 +84,34 @@
     </div>
   </div>
 </section>
+<section id="p-panel" role="tabpanel" aria-labelledby="t-panel" hidden>
+  <div class="bar"><label class="inl">交換器 <select id="q-sw"></select></label><button class="btn main" id="q-auto">依客戶資料排埠</button><button class="btn" id="q-imp">貼上設定匯入</button><button class="btn" id="q-undo">復原</button><span class="gap"></span><button class="btn main" id="q-xlsx">匯出 Excel</button><button class="btn" id="q-png">匯出圖片</button></div>
+  <div id="q-body"></div>
+</section>
+
+<section id="p-dopt" role="tabpanel" aria-labelledby="t-dopt" hidden>
+  <div class="acl">
+    <div>
+      <div class="box"><h2>要設定什麼</h2><div class="stk"><label class="f">用途<select id="o-t"></select></label><div id="o-f" class="stk"></div>
+        <label class="f">DHCP 範圍（規劃表的 VLAN）<select id="o-v"></select></label><label class="f">DHCP 伺服器<select id="o-o"></select></label></div></div>
+      <div class="box"><h2>反解十六進位</h2><div class="stk"><label class="f">Option 編號（不知道可以空白）<input type="text" id="o-dc" inputmode="numeric" value="43"></label><label class="f">十六進位內容<textarea id="o-dh" class="mono" rows="3" spellcheck="false" placeholder="f104.0a0a.fe0a 或 0xf1,0x04,0x0a…"></textarea></label></div><div id="o-dr"></div></div>
+    </div>
+    <div id="o-r"></div>
+  </div>
+</section>
+
+<section id="p-vpn" role="tabpanel" aria-labelledby="t-vpn" hidden>
+  <div class="bar"><button class="btn" id="v-demo">載入範例</button><button class="btn" id="v-wipe">清除</button><span class="small mute">可自動讀 FortiGate、Palo Alto（set 格式）、Cisco IOS。其他廠牌（例如 Meraki）直接在下面的表格填。內容只留在這個分頁，關掉就清除。</span></div>
+  <div class="half" id="v-src"></div>
+  <div id="v-sum" class="ver-dict" aria-live="polite"></div>
+  <div class="wrap"><table id="vtab"><thead><tr><th>項目</th><th id="v-ha"></th><th id="v-hb"></th><th>結果</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="p-pcap" role="tabpanel" aria-labelledby="t-pcap" hidden>
+  <div class="box" id="c-drop"><div class="bar nob"><button class="btn main" id="c-open">選擇封包檔</button><input type="file" id="c-file" accept=".pcap,.pcapng,.cap,.gz,.dmp" hidden><label class="inl grow">只看 <input type="text" id="c-flt" placeholder="IP、網段或埠號，例：10.10.99.10 443。空白就是全部" autocomplete="off" spellcheck="false"></label><button class="btn" id="c-go" disabled>重新分析</button><button class="btn" id="c-stop" hidden>停止</button></div>
+    <p class="small mute c-note">支援 pcap、pcapng 和 .gz，也可以把檔案拖到這裡。檔案只在這台電腦分析，不會上傳，也不顯示密碼和內容。</p><div id="c-prog" hidden><i></i></div></div>
+  <div id="c-res"></div>
+</section>
 </main>
 <dialog id="d-imp"><h2>貼上匯入</h2><p class="small mute">可以貼 Excel 複製的表格（第一欄是 VLAN ID，後面放名稱、用途、台數或網段），或交換器的 running config。</p>
 <textarea id="imp" class="mono" spellcheck="false"></textarea><p id="imp-m" class="small"></p>
@@ -96,4 +124,7 @@
 <ul class="iss small" id="g-n"></ul><textarea id="g-out" class="mono" readonly aria-label="產生的設定"></textarea>
 <p class="small mute">只有 VLAN、閘道和 DHCP，沒有實體埠和 trunk。還沒在實機驗證，套用前請逐行確認。</p>
 <div class="bar"><button class="btn main" id="g-copy">複製</button><button class="btn" id="g-dl">下載文字檔</button><button class="btn" data-close>關閉</button></div></dialog>
+<dialog id="d-pi"><h2>貼上設定匯入</h2><p class="small mute">貼這台交換器的 running config，或 Cisco 的 show interfaces status。支援 Cisco IOS、Nexus、AOS-CX、AOS-S、Comware。匯入會取代這台目前的埠資料。</p>
+<textarea id="pi" class="mono" spellcheck="false" aria-label="貼上設定"></textarea><p id="pi-m" class="small"></p><label class="inl" id="pi-w" hidden>堆疊的哪一台 <select id="pi-s"></select></label>
+<div class="bar"><button class="btn main" id="pi-ok">匯入</button><button class="btn" data-close>取消</button></div></dialog>
 <div id="toast" role="status" hidden></div>

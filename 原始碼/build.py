@@ -4,7 +4,7 @@ import base64, hashlib, pathlib, re
 D = pathlib.Path(__file__).resolve().parent
 rd = lambda n: (D / n).read_text("utf-8").replace("\r\n", "\n")
 ver = re.search(r"^## (\S+)", (D.parent / "更新紀錄.md").read_text("utf-8"), re.M).group(1)
-js = "\n".join(re.sub(r"^if\(typeof (module|require)!==.*\n", "", rd(n), flags=re.M) for n in ("ip.js", "plan.js", "rack.js", "xlsx.js", "intake.js", "acl.js", "app.js"))
+js = "\n".join(re.sub(r"^if\(typeof (module|require)!==.*\n", "", rd(n), flags=re.M) for n in ("ip.js", "plan.js", "panel.js", "rack.js", "xlsx.js", "intake.js", "acl.js", "dhcpopt.js", "ipsec.js", "pcap.js", "app.js", "ui_panel.js", "ui_tools.js", "main.js"))
 js = "(()=>{'use strict';\n" + js + "\n})();"
 css = rd("style.css")
 assert "</script" not in js.lower() and "</style" not in css.lower()
