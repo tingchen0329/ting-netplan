@@ -86,7 +86,7 @@ function drawMap(){
   const box=$('map');box.replaceChildren();
   for(const sp of plan.sup.slice(0,8)){
     const unit=Math.min(32,sp.len+8),cells=2**(unit-sp.len),per=Math.min(64,cells),R=cells/per,W=1280,cw=W/per,H=26,us=IP.size(unit);
-    const g=s('svg',{viewBox:`0 0 ${W} ${R*H}`,role:'img','aria-label':IP.str(sp)+' 使用情形'});g.style.aspectRatio=W+'/'+R*H;
+    const g=s('svg',{viewBox:`0 0 ${W} ${R*H}`,preserveAspectRatio:'none',role:'img','aria-label':IP.str(sp)+' 使用情形'});g.style.aspectRatio=W+'/'+R*H;g.style.minHeight=R*20+'px';
     const span=per*us;
     const blk=(c,cls,fillc,i,tip)=>{const lo=Math.max(c.net,sp.net),hi=Math.min(c.end,sp.end);if(lo>hi)return;
       let widest=null;for(let r=Math.floor((lo-sp.net)/span);r<=Math.floor((hi-sp.net)/span);r++){const a=Math.max(lo,sp.net+r*span),b=Math.min(hi,sp.net+(r+1)*span-1),x=(a-sp.net-r*span)/us*cw,w=Math.max(3,(b-a+1)/us*cw),e=s('rect',{x,y:r*H,width:w,height:H,class:cls});if(fillc)e.setAttribute('fill',fillc);if(i!==undefined){e.dataset.i=i;e.onclick=()=>goRow(i)}const t=s('title',{});t.textContent=tip;e.append(t);g.append(e)}};

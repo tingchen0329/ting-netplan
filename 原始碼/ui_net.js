@@ -17,8 +17,8 @@
    W.ready.then(()=>T('已經可以離線使用。沒有網路時，打開同一個網址就好。'));
    W.register('sw.js',{updateViaCache:'none'}).then(r=>{
     const show=()=>{if(!r.waiting||!W.controller)return;$('upd').hidden=false;$('b-upd').onclick=()=>{go=true;r.waiting?.postMessage('skip')}};
-    const watch=w=>w?.addEventListener('statechange',()=>{if(w.state==='installed')show();if(w.state==='redundant'&&!r.active)T('這次沒有存成離線版，請在有網路時重新整理。')});
+    const watch=w=>w?.addEventListener('statechange',()=>{if(w.state==='installed')show();if(w.state==='redundant'&&!r.active)T('還沒有存成離線版。請確認有網路後重新整理；還是不行的話，改用 Chrome 或 Edge，或下載單一檔案版。')});
     show();watch(r.installing);r.addEventListener('updatefound',()=>watch(r.installing));
     let last=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>36e5){last=Date.now();r.update().catch(()=>{})}});
-   }).catch(()=>{if(!W.controller)T('這次沒有存成離線版，請在有網路時重新整理。')})}
+   }).catch(()=>{if(!W.controller)T('還沒有存成離線版。請確認有網路後重新整理；還是不行的話，改用 Chrome 或 Edge，或下載單一檔案版。')})}
  }}
