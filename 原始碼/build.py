@@ -4,7 +4,7 @@ import base64, hashlib, pathlib, re
 D = pathlib.Path(__file__).resolve().parent
 rd = lambda n: (D / n).read_text("utf-8").replace("\r\n", "\n")
 ver = re.search(r"^## (\S+)", (D.parent / "更新紀錄.md").read_text("utf-8"), re.M).group(1)
-js = "\n".join(re.sub(r"^if\(typeof (module|require)!==.*\n", "", rd(n), flags=re.M) for n in ("ip.js", "plan.js", "xlsx.js", "acl.js", "app.js"))
+js = "\n".join(re.sub(r"^if\(typeof (module|require)!==.*\n", "", rd(n), flags=re.M) for n in ("ip.js", "plan.js", "rack.js", "xlsx.js", "intake.js", "acl.js", "app.js"))
 js = "(()=>{'use strict';\n" + js + "\n})();"
 css = rd("style.css")
 assert "</script" not in js.lower() and "</style" not in css.lower()
@@ -17,7 +17,7 @@ html = f"""<!DOCTYPE html>
 <meta http-equiv="Content-Security-Policy" content="{csp}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>網段規劃與 ACL 模擬</title>
+<title>網路規劃</title>
 <style>{css}</style>
 </head>
 <body>
