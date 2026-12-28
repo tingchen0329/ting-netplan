@@ -83,11 +83,13 @@ async function read(buf){
   for(const s of T(X(await z.text('xl/workbook.xml')),'sheet').slice(0,60)){
     const id=[...s.attributes].find(a=>a.localName==='id'&&a.name!=='sheetId'),tg=rel[id&&id.value]||'',f=tg.startsWith('/')?tg.slice(1):'xl/'+tg;if(!z.has(f)||!/worksheets/.test(f))continue;
     const rows=[];
-    T(X(await z.text(f)),'row').slice(0,5000).forEach((r,i)=>{const n=+r.getAttribute('r')||i+1,a=[];let k=0;
+    const doc=X(await z.text(f));T(doc,'row').slice(0,5000).forEach((r,i)=>{const n=+r.getAttribute('r')||i+1,a=[];let k=0;
       for(const c of T(r,'c')){const m=/^([A-Z]+)/.exec(c.getAttribute('r')||'');if(m)k=[...m[1]].reduce((q,h)=>q*26+h.charCodeAt(0)-64,0)-1;if(k>=200)break;const ty=c.getAttribute('t'),vv=T(c,'v')[0]?.textContent;
         a[k++]=ty==='s'?ss[+vv]??'':ty==='inlineStr'?str(c):ty==='e'||vv===undefined?'':ty==='str'?vv:ty==='b'?(vv==='1'?'是':'否'):vv===''?'':Number(vv)}
       if(n<=5000)rows[n-1]=[...a].map(q=>q??'')});
-    out.push({name:s.getAttribute('name'),rows:[...rows].map(r=>r||[])})}
+    /* 直向合併的範圍：[起始列, 欄, 結束列] */
+    const RC=t=>{const m=/^([A-Z]+)(\d+)$/.exec(t||'');return m?[m[2]-1,[...m[1]].reduce((q,h)=>q*26+h.charCodeAt(0)-64,0)-1]:null},merges=[];for(const e of T(doc,'mergeCell').slice(0,5000)){const[a,b]=(e.getAttribute('ref')||'').split(':').map(RC);if(a&&b&&b[0]>a[0])merges.push([a[0],a[1],b[0]])}
+    out.push({name:s.getAttribute('name'),rows:[...rows].map(r=>r||[]),merges})}
   return out}
 return{Sheet,table,racks,book,sheetNames,read,col,wide,MIME}})();
 if(typeof module!=='undefined')module.exports=XLSX;

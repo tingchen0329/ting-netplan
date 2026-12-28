@@ -34,9 +34,9 @@ eq('大網段只寫尾碼',Z(C([{vid:10,fixed:'10.0.8.0/22',ds:'.50'}])).at(-1),
 eq('網段搬動會跟著',Z(C([{vid:10,fixed:'10.7.7.0/24',gw:'+5',ds:'+50',de:'+60'}])).slice(0,5),['10.7.7.5','','','10.7.7.50','10.7.7.60']);
 eq('貼表格，每列欄位不一樣',go('VLAN\t名稱\t台數\n10\tOFFICE\t辦公室\t120\nVLAN 20\t訪客\t10.1.1.0/24').rows.map(B).map(r=>r.slice(0,5)),[['10','OFFICE','辦公室','120',''],['20','','訪客','','10.1.1.0/24']]);
 /* 讀設定：閘道、虛擬 IP、DHCP 範圍都要讀得到 */
-const K=t=>P.impCfg(t).rows.map(r=>[r.vid,r.name,r.fixed,r.gw,r.dhcp,r.ds,r.de]);
+const K=t=>P.impCfg(t).rows.map(r=>[r.vid,r.name,r.fixed,r.gw,r.dhcp,r.ds,r.de,...(r.note?[r.note]:[])]);
 eq('IOS',K('ip dhcp excluded-address 10.9.10.1 10.9.10.50\nip dhcp excluded-address 10.9.10.201 10.9.10.254\nip dhcp pool A\n network 10.9.10.0 255.255.255.0\nvlan 10\n name OA\ninterface Vlan10\n ip address 10.9.10.2 255.255.255.0\n standby 10 ip 10.9.10.254\ninterface Vlan20\n ip address 10.9.20.5 255.255.255.0'),[['10','OA','10.9.10.0/24','last',true,'+51','+200'],['20','','10.9.20.0/24','+5',false,'','']]);
-eq('FortiGate',K('config system interface\n    edit "V10"\n        set vdom "root"\n        set ip 10.9.10.254 255.255.255.0\n        set alias "OA"\n        set vlanid 10\n    next\n    edit "V20"\n        set ip 10.9.20.1 255.255.255.0\n        set dhcp-relay-service enable\n        set vlanid 20\n    next\nend\nconfig system dhcp server\n    edit 1\n        set interface "V10"\n        config ip-range\n            edit 1\n                set start-ip 10.9.10.100\n                set end-ip 10.9.10.150\n            next\n        end\n    next\nend'),[['10','OA','10.9.10.0/24','last',true,'+100','+150'],['20','V20','10.9.20.0/24','first',true,'','']]);
+eq('FortiGate',K('config system interface\n    edit "V10"\n        set vdom "root"\n        set ip 10.9.10.254 255.255.255.0\n        set alias "OA"\n        set vlanid 10\n    next\n    edit "V20"\n        set ip 10.9.20.1 255.255.255.0\n        set dhcp-relay-service enable\n        set vlanid 20\n        set secondary-IP enable\n        config secondaryip\n            edit 1\n                set ip 10.9.21.1 255.255.255.0\n            next\n        end\n    next\nend\nconfig system dhcp server\n    edit 1\n        set interface "V10"\n        config ip-range\n            edit 1\n                set start-ip 10.9.10.100\n                set end-ip 10.9.10.150\n            next\n        end\n    next\nend'),[['10','OA','10.9.10.0/24','last',true,'+100','+150'],['20','V20','10.9.20.0/24','first',true,'','','第二網段 10.9.21.0/24']]);
 /* 隨機指定閘道和 DHCP：算出來不能重疊；五家設定讀回來要一模一樣 */
 {let bad=0;const R=n=>Math.floor(Math.random()*n);for(let t=0;t<1500;t++){const rows=Array.from({length:1+R(6)},(_,i)=>{const a=5+R(200),b=a+R(40);return{vid:String(2+i*7+R(6)),name:'N'+i,hosts:'',fixed:'10.'+t%200+'.'+i*4+'.0/'+(22+R(5)),dhcp:!!R(4),gw:['','','first','last','+'+(1+R(60))][R(5)],ds:R(2)?'+'+a:'',de:R(2)?'+'+b:''}});
   const st={supers:'',reserved:'',mode:'order',minLen:'24',growth:'0',staticN:String(R(20)),gwPos:R(2)?'first':'last',gwMode:R(2)?'single':'dual',rows},p=P.calc(st);
@@ -44,6 +44,24 @@ eq('FortiGate',K('config system interface\n    edit "V10"\n        set vdom "roo
   if(p.issues.some(x=>x.lv==='err'))continue;
   for(const v of['ios','aoss','aoscx','comware','fortios']){const q=P.calc({...st,rows:P.impCfg(P.gen(v,p,{dhcp:'local',notes:[]})).rows}),Z=x=>JSON.stringify(x.rows.map(r=>[r.vid,r.net.net,r.net.len,r.vip,r.dhcp&&r.d1!==undefined?[r.d1,r.d2]:0]).sort((a,b)=>a[0]-b[0]));if(Z(p)!==Z(q)){bad++;if(bad<4)console.log(v,'\n',Z(p),'\n',Z(q))}}}
  eq('隨機 1500 份',bad,0)}
+/* 其他工具匯出的格式、簡體標題、多段、錯誤值、合併儲存格 */
+eq('NetBox',go('prefix,vrf,site,vlan,status,role,description\n10.1.10.0/24,,HQ,10,Active,User,Office LAN').rows.map(B),[['10','','Office LAN','','10.1.10.0/24','',1,'','','']]);
+eq('phpIPAM',go('Section,Subnet,Mask,Description,VLAN,VRF,Requests,Hosts check\nCust,10.1.10.0,24,Office,10,,No,Yes').rows.map(B),[['10','','Office','','10.1.10.0/24','',1,'','','']]);
+eq('Meraki',go('id,name,subnet,applianceIp,dhcpHandling\n10,OA,10.1.10.0/24,10.1.10.1,Run a DHCP server\n20,CAM,10.1.20.0/24,10.1.20.1,Do not respond to DHCP requests').rows.map(B),[['10','OA','','','10.1.10.0/24','first',1,'','',''],['20','CAM','','','10.1.20.0/24','first',0,'','','']]);
+eq('簡體標題',go('VLAN ID,名称,用途,网段,子网掩码,网关,DHCP范围,备注\n10,OA,办公,10.1.10.0,255.255.255.0,10.1.10.254,10.1.10.50-10.1.10.200,abc').rows.map(B),[['10','OA','办公','','10.1.10.0/24','last',1,'+50','+200','abc']]);
+{const r=go('VLAN,名稱,網段,起始IP,結束IP,閘道\n10,OA,10.1.10.0/24,10.1.10.1,10.1.10.254,10.1.10.254');eq('起訖是整段可用範圍',[r.rows.map(B)[0].slice(5,9),r.notes.length],[['last',1,'',''],1])}
+eq('起訖是 DHCP',go('VLAN,網段,起始IP,結束IP,閘道\n10,10.1.10.0/24,10.1.10.50,10.1.10.200,10.1.10.254').rows.map(B)[0].slice(5,9),['last',1,'+50','+200']);
+eq('固定 IP 和 DHCP 兩欄',go('VLAN,網段,閘道,固定IP,DHCP\n10,10.1.10.0/24,10.1.10.254,10.1.10.1-50,10.1.10.51-200\n20,10.1.20.0/24,10.1.20.254,全部,無').rows.map(B).map(r=>r.slice(5,9)),[['last',1,'+51','+200'],['last',0,'','']]);
+{const r=go('VLAN,網段,DHCP\n10,"10.1.10.0/24\n10.1.11.0/24","10.1.10.50-100\n10.1.11.50-100"');eq('一格多段',[r.rows.map(B)[0],r.notes.length],[['10','','','','10.1.10.0/24','',1,'+50','+100','另有網段 10.1.11.0/24；DHCP 另有 10.1.11.50-100'],1])}
+{const r=go('VLAN,名稱,網段,閘道\n10,OA,#REF!,#N/A');eq('錯誤值',[r.rows.map(B)[0].slice(0,6),r.notes],[['10','OA','','','',''],['有 2 格是 Excel 的錯誤值（例如 #REF!），當成空白']])}
+eq('空白對齊',go('VLAN  Name    Subnet          Gateway\n10    OFFICE  10.1.10.0/24    10.1.10.1').rows.map(B),[['10','OFFICE','','','10.1.10.0/24','first',1,'','','']]);
+eq('Markdown',go('| VLAN | Name | Subnet |\n|---|---|---|\n| 10 | OA | 10.1.10.0/24 |').rows.map(B),[['10','OA','','','10.1.10.0/24','',1,'','','']]);
+eq('台數是範圍',go('VLAN,名稱,台數\n10,OA,20~30 台').rows.map(B),[['10','OA','','30','','',1,'','','台數寫 20~30 台']]);
+eq('VLAN 看不懂不會變成名稱',go('VLAN,名稱,網段\n"10,20",OA,10.1.1.0/24').rows.map(B),[['','OA','','','10.1.1.0/24','',1,'','','VLAN：10,20']]);
+eq('合併的樓層',go(S.fill({rows:[['樓層','部門','VLAN','網段'],['3F','業務部',30,'10.1.30.0/24'],['','客服部',31,'10.1.31.0/24']],merges:[[1,0,2]]})).rows.map(r=>r.use),['3F 業務部','3F 客服部']);
+eq('兩層標題，DHCP 寫 -',go([['樓層','VLAN','','DHCP',''],['樓層','ID','網段','起','迄'],['3F',30,'10.8.30.0/24','10.8.30.50','10.8.30.99'],['4F',99,'10.8.99.0/25','-','-']]).rows.map(r=>[r.vid,r.use,r.dhcp,r.ds]),[['30','3F',true,'+50'],['99','4F',false,'']]);
+eq('起點比終點大，格子保留填的值',(r=>[IP.s(r.dA),IP.s(r.dB),r.ng])(C([{vid:10,hosts:5,ds:'+250',de:'+99'}]).rows[0]),['10.0.10.250','10.0.10.99',['ds','de']]);
+eq('填錯的欄位有記下來',C([{vid:10,hosts:50,gw:'10.9.9.9',ds:'+9999'}]).rows[0].ng,['gw','ds']);
 /* ---------- 封包檔：用程式組出封包，情境來自實際擷取檔遇到的誤判 ---------- */
 globalThis.IP=require('../ip.js');const C2=require('../pcap.js'),F=require('../fwrule.js'),PN=require('../panel.js');
 const A4=s=>s.split('.').map(Number),M6=s=>s.split(':').map(x=>parseInt(x,16)),W=(n)=>[n>>8&255,n&255],D=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],TX=s=>[...Buffer.from(s,'utf8')];
@@ -62,11 +80,15 @@ open('198.51.100.7',41000,80,59);get('198.51.100.7',41000,'update.example.com');
 for(let i=0;i<4;i++){open('198.51.100.20',42000+i,80,52);get('198.51.100.20',42000+i,'cdn.example.net');inn('198.51.100.20',tcp(80,42000+i,501,150,20),59)}
 /* 同一組埠重新連線 */
 out('203.0.113.9',tcp(40000,443,7000,0,2));inn('203.0.113.9',tcp(443,40000,9000,7001,18));out('203.0.113.9',tcp(40000,443,7001,9001,16));inn('203.0.113.9',tcp(443,40000,9001,7001,24,TX('again')));
+/* 亂序：ACK 比先送出的資料早到，用 IP 識別碼判斷，不算重送；真的再送一次才算 */
+open('203.0.113.50',45000,9000);{const k=cap.length,S=(q,d)=>inn('203.0.113.50',tcp(9000,45000,q,101,24,d));S(501,TX('aaaa'));S(505,TX('bbbb'));inn('203.0.113.50',tcp(9000,45000,509,101,16));const[a,b,c]=cap.slice(k).map(x=>x[1]);cap[k][1]=c;cap[k+1][1]=a;cap[k+2][1]=b;S(505,TX('bbbb'))}
 /* TLS：close_notify 不是錯誤；不信任發行者要說出憑證是誰發的 */
 const T=(t,v)=>v.length<128?[t,v.length,...v]:[t,0x82,...W(v.length),...v],nm=c=>T(0x30,T(0x31,T(0x30,[...T(6,[0x55,4,3]),...T(12,TX(c))]))),cer=T(0x30,T(0x30,[...T(0xa0,T(2,[2])),...T(2,[1]),...T(0x30,T(6,[0x2a])),...nm('EXAMPLE-CA'),...Array(20).fill(0)])),L3=n=>[n>>16&255,n>>8&255,n&255],hs=(t,b)=>[t,...L3(b.length),...b],rec=(t,b)=>[t,3,3,...W(b.length),...b];
 open('198.51.100.30',43000,443);inn('198.51.100.30',tcp(443,43000,501,101,24,[...rec(22,hs(2,[3,3,...Array(32).fill(1),0,0,47,0])),...rec(22,hs(11,[...L3(cer.length+3),...L3(cer.length),...cer]))]));out('198.51.100.30',tcp(43000,443,101,900,24,rec(21,[2,48])));inn('198.51.100.30',tcp(443,43000,900,108,24,rec(21,[2,0])));
 /* tracert：TTL 到期不是 ping 沒有回應 */
 const echo=(t,id,q)=>[t,0,0,0,...W(id),...W(q),1,2,3,4];['192.168.1.1','172.16.0.1','172.16.0.5'].forEach((h,i)=>{out('198.51.100.99',echo(8,1,i+1),1,i+1);inn(h,[11,0,0,0,0,0,0,0,...ip4(me,'198.51.100.99',1,echo(8,1,i+1),1)],64,1)});out('198.51.100.99',echo(8,1,9),1,9);inn('198.51.100.99',echo(0,1,9),50,1);
+/* 一般 ping（TTL 128）被兩台輪流回報 TTL 到期：是迴圈，不是 tracert */
+for(let i=0;i<4;i++){out('198.51.100.150',echo(8,2,i+1),1,128);inn(i%2?'172.16.9.1':'172.16.9.2',[11,0,0,0,0,0,0,0,...ip4(me,'198.51.100.150',1,echo(8,2,i+1),1)],60,1)}
 /* 別台設備的 DHCP、ARP：回覆看不到，不能說要不到 IP */
 const dh=(mac,x,t,sv)=>{const o=[1,1,6,0,...D(x),...Array(20).fill(0),...M6(mac),...Array(202).fill(0),0x63,0x82,0x53,0x63,53,1,t,...(sv?[54,4,...A4(sv)]:[]),255];eth(BC,mac,0x800,ip4('0.0.0.0','255.255.255.255',17,[...W(68),...W(67),...W(o.length+8),0,0,...o]))};
 for(let i=0;i<3;i++)dh('02:00:00:00:00:77',77,1);dh('02:00:00:00:00:77',77,3,'192.168.1.1');for(let i=0;i<3;i++)dh('02:00:00:00:00:88',88,1);
@@ -125,10 +147,10 @@ config firewall policy
     next
 end`);
 (async()=>{const r=await C2.analyze(new Blob([file]),null),f=s=>r.find.find(x=>x.t.includes(s)),has=s=>!!f(s),fl=(b,s)=>r.flows.filter(x=>x.b===b&&(!s||x.st===s)).length;
- eq('RST 之後的重送不算進重送率',[r.rt,has('TCP 重送')],[0,false]);eq('說明對方還在送',has('對方還一直送資料（30 個封包）'),true);eq('認出阻擋頁',[f('網頁被擋下')?.t,f('網頁被擋下')?.d.includes('Application Control Violation')],['網頁被擋下：update.example.com',true]);
+ eq('RST 之後的重送不算進重送率',[r.flows.find(x=>x.b==='198.51.100.7').rt,has('TCP 重送')],[0,false]);eq('亂序和重送分開',(x=>[x.oo,x.rt])(r.flows.find(x=>x.b==='203.0.113.50')),[2,1]);eq('說明對方還在送',has('對方還一直送資料（30 個封包）'),true);eq('認出阻擋頁',[f('網頁被擋下')?.t,f('網頁被擋下')?.d.includes('Application Control Violation')],['網頁被擋下：update.example.com',true]);
  eq('RST 不是伺服器送的',[f('RST 不像')?.t,f('RST 不像')?.d.includes('cdn.example.net（4 條）')],['4 條連線的 RST 不像是伺服器本人送的',true]);eq('FIN 之後的 RST 是正常結束',fl('203.0.113.9','正常結束'),8);eq('同一組埠重連算兩條',fl('203.0.113.9'),9);
  eq('close_notify 不是錯誤',r.find.filter(x=>x.t.startsWith('TLS 錯誤')).length,1);eq('說出憑證發行者',f('unknown_ca')?.d.includes('「EXAMPLE-CA」'),true);
- eq('tracert',[has('ping'),f('tracert')?.d],[false,'依序經過 192.168.1.1、172.16.0.1、172.16.0.5，共回報 3 次']);eq('別台設備不誤報',[has('要不到 IP'),has('只抓到 192.168.1.50 這台的流量')],[false,true]);eq('自己的 ARP 照報',f('一直被詢問 ARP')?.d.startsWith('192.168.1.201（4 次'),true);
+ eq('迴圈',[f('路由迴圈')?.lv,f('路由迴圈')?.t],['err','TTL 到期，可能有路由迴圈：198.51.100.150']);eq('tracert',[has('ping'),f('做 tracert')?.d],[false,'依序經過 192.168.1.1、172.16.0.1、172.16.0.5，共回報 3 次']);eq('別台設備不誤報',[has('要不到 IP'),has('只抓到 192.168.1.50 這台的流量')],[false,true]);eq('自己的 ARP 照報',f('一直被詢問 ARP')?.d.startsWith('192.168.1.201（4 次'),true);
  /* 改類型後，舊的管理 IP 不能留著 */
  const RK=globalThis.Rack=require('../rack.js'),IN=require('../intake.js'),mp=P.calc({supers:'10.9.0.0/16',reserved:'',mode:'vid3',minLen:'24',growth:'0',staticN:'10',gwPos:'first',gwMode:'single',rows:[{vid:'254',name:'MGMT',use:'設備管理',hosts:'5'}]}),rk=[{area:'',name:'A',size:42,items:[1,2].map(u=>RK.item('sw',{name:'S'+u,u}))}];IN.mgmtIps(mp,rk,[],true);const ip1=rk[0].items[0].ip;rk[0].items[0].type='etc';IN.mgmtIps(mp,rk,[],true);eq('改類型會拿掉管理 IP',[!!ip1,rk[0].items[0].ip],[true,undefined]);
  /* 應用程式清單是安全設定檔，不是比對條件；沒有寫 action 就是拒絕；名稱和內容不符要提醒 */

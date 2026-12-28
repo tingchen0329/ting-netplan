@@ -78,8 +78,8 @@ function calc(){
   for(const x of plan.issues)if(x.row!==undefined&&x.lv==='err')lv[x.row]=1;
   plan.rows.forEach((r,i)=>{const c=tb.rows[i].cells;tb.rows[i].className=lv[i]?'err':'';
     c[7].textContent=r.net?IP.str(r.net):r.blank?'':'放不進去';
-    const[g,a,b]=['gw','ds','de'].map(k=>tb.rows[i].querySelector('input[data-k="'+k+'"]')),q=st.rows[i],put=(e,v,on,off)=>{if(document.activeElement!==e||e.value===e.was||!e.value)e.value=v;e.was=v;e.classList.toggle('own',on);e.disabled=!!off};
-    put(g,r.net?IP.s(r.vip):'',!!q.gw,!r.net);put(a,r.d1!==undefined?IP.s(r.d1):'',r.dhcp&&!!q.ds,!r.net);put(b,r.d2!==undefined?IP.s(r.d2):'',r.dhcp&&!!q.de,!r.net);const sl=g.nextSibling.querySelector('select');sl.value=!q.gw?'':q.gw==='first'||q.gw==='last'?q.gw:'*';sl.disabled=!r.net;
+    const[g,a,b]=['gw','ds','de'].map(k=>tb.rows[i].querySelector('input[data-k="'+k+'"]')),q=st.rows[i],put=(e,v,on,off)=>{const k=e.dataset.k,ng=!!r.ng?.includes(k);if(ng&&q[k])v=q[k][0]==='+'?IP.s(r.net.net+ +q[k].slice(1)):q[k];if(document.activeElement!==e||e.value===e.was||!e.value)e.value=v;e.was=v;e.classList.toggle('own',on);e.classList.toggle('ng',ng);e.setAttribute('aria-invalid',ng);e.disabled=!!off};
+    put(g,r.net?IP.s(r.vip):'',!!q.gw,!r.net);const d1=r.d1??r.dA,d2=r.d2??r.dB;put(a,d1!==undefined?IP.s(d1):'',r.dhcp&&!!q.ds,!r.net);put(b,d2!==undefined?IP.s(d2):'',r.dhcp&&!!q.de,!r.net);const sl=g.nextSibling.querySelector('select');sl.value=!q.gw?'':q.gw==='first'||q.gw==='last'?q.gw:'*';sl.disabled=!r.net;
     g.title=(r.sw1!==undefined?'虛擬 IP '+IP.s(r.vip)+'\n第 1 台 '+IP.s(r.sw1)+'\n第 2 台 '+IP.s(r.sw2)+'\n':'')+(q.gw?'這一列自己指定的，清空就回到統一設定':'可以直接改成別的 IP');a.title=b.title=!r.dhcp?'沒有發 DHCP。填了範圍會自動打開':q.ds||q.de?'這一列自己指定的，清空就回到自動':'可以直接改。貼上「起 - 迄」會自動分成兩格';
     c[10].textContent=r.net?(r.need===null?'':r.need+'／')+r.usable:''});
   drawMap();
@@ -147,7 +147,7 @@ function impShow(){
     if(R.skip.length)M.push('有 '+R.skip.length+' 列不是 VLAN，不會匯入：'+some(R.skip.map(x=>x.t===undefined?'「'+x.slice(0,30)+'」':'第 '+x.i+' 列「'+x.t.slice(0,30)+'」'),3)+'。')}
   $('imp-m').replaceChildren(...M.map(x=>h('li',{},x)));$('imp-add').disabled=$('imp-rep').disabled=!n;
   /* 每一欄當成什麼 */
-  $('imp-c').replaceChildren(...(impT?.g.cols.length?[h('p',{class:'small'},'程式判斷的欄位如下，不對可以改：'),h('div',{class:'wrap'},h('table',{class:'tbl imc'},h('thead',{},h('tr',{},G.cols.map(c=>{const e=h('select',{'aria-label':'第 '+(c.i+1)+' 欄當成什麼'},h('option',{value:''},'不匯入'),Object.entries(SheetIn.FIELD).map(([k,t])=>h('option',{value:k,selected:G.map[c.i]===k},t)));if(G.map[c.i])e.className='set';e.onchange=()=>{const k=e.value;if(k)G.map=G.map.map(x=>x===k?'':x);G.map[c.i]=k;impR=SheetIn.take(impT.t,G);impShow()};return h('th',{},e)}))),
+  $('imp-c').replaceChildren(...(impT?.g.cols.length?[h('p',{class:'small'},'程式判斷的欄位如下，不對可以改：'),h('div',{class:'wrap'},h('table',{class:'tbl imc'},h('thead',{},h('tr',{},G.cols.map(c=>{const e=h('select',{'aria-label':'第 '+(c.i+1)+' 欄當成什麼'},h('option',{value:''},'不匯入'),Object.entries(SheetIn.FIELD).map(([k,t])=>h('option',{value:k,selected:G.map[c.i]===k},t)));if(G.map[c.i])e.className='set';e.onchange=()=>{const k=e.value;if(k&&!SheetIn.MANY.includes(k))G.map=G.map.map(x=>x===k?'':x);G.map[c.i]=k;impR=SheetIn.take(impT.t,G);impShow()};return h('th',{},e)}))),
       h('tbody',{},G.hasHead?h('tr',{class:'hd'},G.cols.map(c=>h('td',{},c.head))):'',[0,1].map(k=>h('tr',{},G.cols.map(c=>h('td',{},c.eg[k]||'')))))))]:[]));
   /* 匯入後的樣子 */
   const P=n?Plan.calc({...st,mode:'compact',supers:st.supers||'10.0.0.0/8',rows:R.rows.slice(0,300)}).rows:[],V=x=>x===undefined?'':IP.s(x);
@@ -159,10 +159,10 @@ function openImp(t){$('imp').value=t||'';readImp();$('d-imp').showModal()}
 async function impFile(f){try{if(f.size>20*1024*1024)throw Error('檔案超過 20 MB，請只留下 VLAN 規劃的分頁');const u=new Uint8Array(await f.arrayBuffer());
     if(u[0]===0xd0&&u[1]===0xcf)throw Error('這是舊版 Excel（.xls）檔，請用 Excel 另存成 .xlsx 或 CSV 再匯入');
     if(u[0]===0x50&&u[1]===0x4b){const S=(await XLSX.read(u.buffer)).filter(s=>s.rows.some(r=>r.some(x=>x!=='')));if(!S.length)throw Error('這個 Excel 檔沒有內容');if(S.some(s=>s.name==='基本資料')&&S.some(s=>s.name==='區域與人數'||/^區域/.test(s.name))){$('d-imp').close();toast('這是客戶需求表，請到「客戶資料」匯入');return}
-      $('imp').value='';impS=S;$('imp-s').hidden=S.length<2;$('imp-sh').replaceChildren(...S.map((s,i)=>h('option',{value:i},s.name)));const b=SheetIn.best(S);$('imp-sh').value=b;$('imp-f').textContent='檔案：'+f.name;setImp(S[b].rows)}
+      $('imp').value='';impS=S;$('imp-s').hidden=S.length<2;$('imp-sh').replaceChildren(...S.map((s,i)=>h('option',{value:i},s.name)));const b=SheetIn.best(S);$('imp-sh').value=b;$('imp-f').textContent='檔案：'+f.name;setImp(SheetIn.fill(S[b]))}
     else{const t=SheetIn.decode(u);if(/\x00/.test(t.slice(0,2000)))throw Error('看不懂這個檔案，請用 .xlsx、.csv 或文字檔');$('imp').value=t.length<200000?t:'';readImp();if(t.length>=200000){if(Plan.isCfg(t)){impT=null;impR=Plan.impCfg(t);impShow()}else setImp(SheetIn.cells(t))}$('imp-f').textContent='檔案：'+f.name}}
   catch(e){toast(e instanceof TypeError||e instanceof RangeError?'讀不了這個檔案，請用 Excel 另存一次再匯入':e.message)}}
-$('b-imp').onclick=()=>openImp('');$('imp').oninput=readImp;$('imp-sh').onchange=()=>setImp(impS[+$('imp-sh').value].rows);
+$('b-imp').onclick=()=>openImp('');$('imp').oninput=readImp;$('imp-sh').onchange=()=>setImp(SheetIn.fill(impS[+$('imp-sh').value]));
 $('imp-o').onclick=()=>$('impfile').click();$('impfile').onchange=()=>{const f=$('impfile').files[0];$('impfile').value='';if(f)impFile(f)};
 {const D=$('d-imp');D.ondragover=e=>{e.preventDefault();D.classList.add('over')};D.ondragleave=()=>D.classList.remove('over');D.ondrop=e=>{e.preventDefault();D.classList.remove('over');const f=e.dataTransfer.files[0];if(f)impFile(f)}}
 const doImp=rep=>{const u=before(),r=impR.rows.map(row);if(st.demo){st.title='';st.supers='';st.reserved='';st.gwMode='single';job=JOB0()}
@@ -248,8 +248,10 @@ function startDrag(e,d,r){if(e.button||r&&e.pointerType==='touch'&&sel!==d.id)re
   el.onpointerup=el.onpointercancel=end}
 /* 拖拉結束時瀏覽器還會送一次 click，要擋掉 */
 function noClick(){const f=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',f,{capture:true,once:true});setTimeout(()=>removeEventListener('click',f,true))}
+/* 按在捲軸上的不算 */
+const onBar=e=>{const t=e.target,b=t.getBoundingClientRect();return e.clientX>=document.documentElement.clientWidth||t.scrollWidth>t.clientWidth&&e.clientY>=b.top+t.clientTop+t.clientHeight};
 /* 按住空白處拖拉可以移動整個畫面 */
-addEventListener('pointerdown',e=>{if(now()!=='rack'||e.button||e.pointerType==='touch'||drag||e.target.closest('button,input,select,textarea,label,a,dialog,header,.note,#rside'))return;
+addEventListener('pointerdown',e=>{if(now()!=='rack'||e.button||e.pointerType==='touch'||drag||e.target.closest('button:not(.rt),input,select,textarea,label,a,dialog,header,.note,#rside')||onBar(e))return;
   let x=e.clientX,y=e.clientY,on=false;const mv=ev=>{if(!(ev.buttons&1)){end();return}if(!on){if(Math.hypot(ev.clientX-x,ev.clientY-y)<5)return;on=true;document.body.classList.add('pan')}$('racks').scrollLeft-=ev.clientX-x;window.scrollBy(0,y-ev.clientY);x=ev.clientX;y=ev.clientY};
   const end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);document.body.classList.remove('pan');if(on)noClick()};addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
 /* 游標不在輸入框時，Delete 刪除選取的設備，Ctrl+Z 復原 */

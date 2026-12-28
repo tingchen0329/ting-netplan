@@ -76,16 +76,16 @@ function calc(st){
     o.mask=IP.s(IP.mask(len));o.wild=IP.s(IP.wild(len));
     o.first=len>=31?net:net+1;o.last=len>=31?end:end-1;
     /* 使用者填的位址：不在網段裡就報錯，改用自動算的 */
-    const own=(t,what)=>{if(!t)return null;const n=spot(o.net,t);if(n>=o.first&&n<=o.last)return n;add('err',what+'「'+(t[0]==='+'?IP.s(net+ +t.slice(1)):t)+'」'+(n===undefined?'請填完整的 IP':n===null?'格式不對':'不在 '+IP.str(o.net)+' 可以用的範圍裡')+'，先用自動算的',o.i);return null};
-    const mine=own(o.gw,'閘道');o.gwSet=mine!==null;o.vip=mine??(st.gwPos==='last'?o.last:o.first);
+    const own=(k,what)=>{const t=o[k];if(!t)return null;const n=spot(o.net,t);if(n>=o.first&&n<=o.last)return n;(o.ng??=[]).push(k);add('err',what+'「'+(t[0]==='+'?IP.s(net+ +t.slice(1)):t)+'」'+(n===undefined?'請填完整的 IP':n===null?'格式不對':'不在 '+IP.str(o.net)+' 可以用的範圍裡')+'，先用自動算的',o.i);return null};
+    const mine=own('gw','閘道');o.gwSet=mine!==null;o.vip=mine??(st.gwPos==='last'?o.last:o.first);
     if(dual&&len<=29){const k=o.vip+2<=o.last?o.vip+1:o.vip-2;o.sw1=k;o.sw2=k+1}
     else{if(dual)add(len>=30?'warn':'info','/'+len+' 太小，放不下兩台閘道加虛擬 IP，只當單台處理',o.i)}
     const g=o.sw1!==undefined?3:1;if(dual&&g===1&&o.need!==null)o.need-=2;
     if(o.dhcp){
       if(len>=31)add('warn','/'+len+' 沒辦法發 DHCP',o.i);
-      else{const gl=Math.min(o.vip,o.sw1??o.vip),gh=Math.max(o.vip,o.sw2??o.vip),A=[o.first+stat,gl-1],B=[Math.max(gh+1,o.first+stat),o.last],s1=own(o.ds,'DHCP 起點'),s2=own(o.de,'DHCP 終點');
+      else{const gl=Math.min(o.vip,o.sw1??o.vip),gh=Math.max(o.vip,o.sw2??o.vip),A=[o.first+stat,gl-1],B=[Math.max(gh+1,o.first+stat),o.last],s1=own('ds','DHCP 起點'),s2=own('de','DHCP 終點');
         let[a,b]=gl===o.first?[gh+1+stat,o.last]:gh===o.last||A[1]-A[0]>B[1]-B[0]?A:B;if(s1!==null){a=s1;if(s2===null&&a>b)b=o.last}if(s2!==null)b=s2;o.dSet=s1!==null||s2!==null;
-        if(a>b)add('err',o.dSet?'DHCP 起點 '+IP.s(a)+' 在終點 '+IP.s(b)+' 後面':'扣掉閘道和保留的 '+stat+' 個固定 IP 後，沒有位址可以發 DHCP',o.i);else{o.d1=a;o.d2=b;const hit=[o.vip,o.sw1,o.sw2].filter(x=>x>=a&&x<=b);if(hit.length)add('err','DHCP 範圍包含閘道 '+hit.map(IP.s).join('、')+'，會和閘道衝突',o.i);if(o.hosts!==null&&b-a+1<o.hosts)add('warn','DHCP 只有 '+(b-a+1)+' 個，少於 '+o.hosts+' 台',o.i)}}}
+        if(a>b)o.dSet&&(o.dA=a,o.dB=b,(o.ng??=[]).push('ds','de')),add('err',o.dSet?'DHCP 起點 '+IP.s(a)+' 在終點 '+IP.s(b)+' 後面':'扣掉閘道和保留的 '+stat+' 個固定 IP 後，沒有位址可以發 DHCP',o.i);else{o.d1=a;o.d2=b;const hit=[o.vip,o.sw1,o.sw2].filter(x=>x>=a&&x<=b);if(hit.length)add('err','DHCP 範圍包含閘道 '+hit.map(IP.s).join('、')+'，會和閘道衝突',o.i);if(o.hosts!==null&&b-a+1<o.hosts)add('warn','DHCP 只有 '+(b-a+1)+' 個，少於 '+o.hosts+' 台',o.i)}}}
     if(o.need!==null&&o.need>o.usable)add('err',IP.str(o.net)+' 只有 '+o.usable+' 個可用 IP，需要 '+o.need+' 個（含閘道、成長、保留）',o.i);
   });
   /* 母網段裡還沒用的空間 */
@@ -168,8 +168,8 @@ function impForti(T){
   for(const raw of T.split('\n')){const s=raw.trim();let k;if((k=/^config (.+)$/.exec(s))){if(!dep){sec=k[1];cur=null}dep++;continue}if(s==='end'){dep=Math.max(0,dep-1);if(!dep)sec='';continue}
     if(sec!=='system interface'&&sec!=='system dhcp server'){if(sec==='vdom'||sec==='global')dep=0;continue}
     if((k=/^edit "?([^"]+)"?$/.exec(s))){if(dep===1){cur={n:k[1]};if(sec==='system interface')ifs.set(k[1],cur);else srv.push(cur)}else rg={};continue}
-    if(!cur||!(k=/^set (\S+) (.+)$/.exec(s)))continue;const v=k[2].replace(/^"|"$/g,'');if(dep===1)cur[k[1]]=v;else if(rg&&/^(start|end)-ip$/.test(k[1])&&!cur[k[1]])cur[k[1]]=v}
-  for(const f of ifs.values()){const id=+f.vlanid;if(!id)continue;const r=NEW(id),c=IP.cidr(f.ip||'');r.name=f.alias&&/^[\x20-\x7e]+$/.test(f.alias)?f.alias:f.n;r.use=(f.description||(r.name!==f.alias&&f.alias)||'').trim();if(c&&IP.n(f.ip.split(' ')[0])){r.fixed=IP.str(c);r.gw=mark(c,IP.n(f.ip.split(' ')[0]));const d=srv.find(x=>x.interface===f.n);if(d){r.dhcp=d.status!=='disable';const a=IP.n(d['start-ip']||''),b=IP.n(d['end-ip']||'');if(a!==null&&b!==null&&IP.has(c,a)&&IP.has(c,b)){r.ds='+'+(a-c.net);r.de='+'+(b-c.net)}}else if(f['dhcp-relay-service']==='enable')r.dhcp=true}rows.push(r)}
+    if(!cur||!(k=/^set (\S+) (.+)$/.exec(s)))continue;const v=k[2].replace(/^"|"$/g,'');if(dep===1)cur[k[1]]=v;else if(sec==='system interface'&&k[1]==='ip')(cur.more??=[]).push(v);else if(rg&&/^(start|end)-ip$/.test(k[1])&&!cur[k[1]])cur[k[1]]=v}
+  for(const f of ifs.values()){const id=+f.vlanid;if(!id)continue;const r=NEW(id),c=IP.cidr(f.ip||'');r.name=f.alias&&/^[\x20-\x7e]+$/.test(f.alias)?f.alias:f.n;r.use=(f.description||(r.name!==f.alias&&f.alias)||'').trim();if(c&&IP.n(f.ip.split(' ')[0])){r.fixed=IP.str(c);r.gw=mark(c,IP.n(f.ip.split(' ')[0]));const d=srv.find(x=>x.interface===f.n);if(d){r.dhcp=d.status!=='disable';const a=IP.n(d['start-ip']||''),b=IP.n(d['end-ip']||'');if(a!==null&&b!==null&&IP.has(c,a)&&IP.has(c,b)){r.ds='+'+(a-c.net);r.de='+'+(b-c.net)}}else if(f['dhcp-relay-service']==='enable')r.dhcp=true}for(const x of f.more||[]){const q=IP.cidr(x);if(q)r.note=(r.note+' 第二網段 '+IP.str(q)).trim()}rows.push(r)}
   rows.sort((a,b)=>a.vid-b.vid);return{rows:rows.filter(r=>r.fixed),noIp:rows.filter(r=>!r.fixed).map(r=>r.vid),skip:[]}}
 function impCfg(T){
   T=T.replace(/\r/g,'');if(/^[ \t]*config system interface/im.test(T))return impForti(T);

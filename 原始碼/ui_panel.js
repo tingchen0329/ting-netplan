@@ -53,7 +53,7 @@ function pEdit(d,p){
   /* 選到的埠都一樣就顯示那個值，不一樣才顯示「各埠不同」。MIX 是不同，NONE 是還沒使用 */
   const MIX='*',NONE='-',cur=k=>{const q=pnOf(d).ports,s=new Set(ids.map(i=>q[i]?q[i][k]:k==='m'?NONE:''));return s.size===1?[...s][0]:MIX};
   /* 改了就套用。只重畫面板和表格，不動正在編輯的欄位 */
-  const put=(k,v)=>{const go=()=>{editPn(d,q=>ids.forEach((i,j)=>{const o={m:'a',v:'',vv:'',al:'',use:'',l:'',...(q.ports[i]||{})};if(k==='m'&&o.m!==v&&v!=='x'&&o.m!=='x')o.v='';o[k]=k==='l'?v.replace(/#+/g,z=>String(j+1).padStart(z.length,'0')):v;if(o.m!=='a')o.vv='';if(o.m!=='t')o.al='';q.ports[i]=o}),true);sync()};pHold?pHold.push(go):go()};
+  const put=(k,v)=>{const go=()=>{editPn(d,q=>ids.forEach((i,j)=>{const o={m:'a',v:'',vv:'',al:'',use:'',l:'',...(q.ports[i]||{})};if(k==='m'&&o.m!==v&&v!=='x'&&o.m!=='x')o.v='';o[k]=k==='l'?v.replace(/#+/g,z=>String(j+1).padStart(z.length,'0')):v;if(o.m!=='a')o.vv='';if(o.m!=='t')o.al='';q.ports[i]=o}),ids.length===pSel.size&&ids.every(i=>pSel.has(i)));if(box.isConnected)sync()};pHold?pHold.push(go):go()};
   const pick1=(k,L)=>{const e=E[k]=h('select',{});e.L=L;e.onchange=()=>put(k,e.value);return e},text=(k,ph,max=200)=>{const e=E[k]=h('input',{type:'text',maxlength:max});e.ph=ph;e.onchange=()=>{const v=e.value.trim();if(v!==e.was)put(k,v)};e.onkeydown=ev=>{if(ev.key==='Enter')e.onchange()};return e};
   const vlans=none=>()=>[['',none],...plan.rows.filter(r=>r.vid!==null).map(r=>[String(r.vid),r.vid+' '+(r.name||r.use)])];
   const F=(l,e)=>h('label',{class:'f'},l,e),tV=h('span',{},''),wV=F('語音 VLAN',pick1('vv',vlans('沒有'))),wA=F('允許的 VLAN',text('al','空白就是全部，例：10,20,30')),wM=F('模式',pick1('m',()=>Object.entries(Panel.MODE))),wN=F(tV,pick1('v',vlans('沒有設定')));

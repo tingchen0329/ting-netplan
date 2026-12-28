@@ -87,7 +87,7 @@ class An{
     if(pr===6&&h+20<=e){if(F)this.tcp(F,dir,h,e,end,id)}
     else if(pr===17&&h+8<=e)this.udp(s,d,sp,dp,h+8,Math.min(e,end));
     else if(pr===1&&h+8<=e)this.ic(s,d,h,Math.min(e,end))}
-  zero(){return{pk:[0,0],by:[0,0],t0:this.T,t1:this.T,d:[{},{}],rt:0,rd:[0,0],seg:0,dup:0,zw:0,gap:0,ar:0,vlan:this.vlan}}
+  zero(){return{pk:[0,0],by:[0,0],t0:this.T,t1:this.T,d:[{},{}],rt:0,rd:[0,0],oo:0,od:[0,0],seg:0,dup:0,zw:0,gap:0,ar:0,vlan:this.vlan}}
   host(ip,i,len){let x=this.ho.get(ip);if(!x){if(this.ho.size>=LIM)return;this.ho.set(ip,x=[0,0,0,0])}x[i]+=len;x[i+2]++}
   srv(sp,dp){const a=SVC[sp]&&sp<49152,b=SVC[dp]&&dp<49152;return a&&!b?1:!a&&b?0:sp<1024&&dp>=1024?1:0}
   tcp(F,dir,h,e,end,id){const b=this.B,fg=b[h+13],seq=n4(b,h+4),hl=(b[h+12]>>4)*4,win=b2(b,h+14),D=F.d[dir],pl=Math.max(0,end-h-hl),t=this.T;
@@ -99,11 +99,15 @@ class An{
     if(D.t0===undefined||this.tt<D.t0)D.t0=this.tt;if(D.t1===undefined||this.tt>D.t1)D.t1=this.tt;
     if(fg&1)F.fin=true;
     if(D.ids===undefined)D.ids=[];if(pl>0){F.seg++;D.data=(D.data||0)+1}
-    if(D.nx===undefined)D.nx=(seq+pl)>>>0;else{const df=(seq-D.nx)|0,en=(seq+pl)>>>0;if(pl>0&&df<0){if(pl===1&&df===-1){}else if(D.ids.some(x=>x[0]===seq&&x[1]===id&&id))F.dup++;else{F.rt++;F.rd[dir]++}}else if(df>0&&pl>0)F.gap++;if(((en-D.nx)|0)>0)D.nx=en}
+    if(D.nx===undefined)D.nx=(seq+pl)>>>0;else{const df=(seq-D.nx)|0,en=(seq+pl)>>>0;if(pl>0&&df<0){if(pl===1&&df===-1){}else if(D.ids.some(x=>x[0]===seq&&x[1]===id&&id))F.dup++;else if(this.late(D,seq,en,id,t)){F.oo++;F.od[dir]++}else{F.rt++;F.rd[dir]++}}
+      else if(df>0){if(pl>0)F.gap++;if(df<1e8){(D.ho=D.ho||[]).push([D.nx,seq,id,t]);if(D.ho.length>64)D.ho.shift()}}if(((en-D.nx)|0)>0)D.nx=en}
     if(pl>0){D.ids.push([seq,id]);if(D.ids.length>32)D.ids.shift()}
     if(win===0&&!(fg&5))F.zw++;
     if(pl>5&&h+hl+6<=e)this.app(F,dir,h+hl,Math.min(e,end))}
-  flip(F){[F.a,F.b]=[F.b,F.a];[F.ap,F.bp]=[F.bp,F.ap];F.pk.reverse();F.by.reverse();F.d.reverse();F.rd.reverse();const k=F.a+'|'+F.ap+'|'+F.b+'|'+F.bp+'|'+F.p,o=F.b+'|'+F.bp+'|'+F.a+'|'+F.ap+'|'+F.p;this.fl.delete(o);this.fl.set(k,F)}
+  /* 序號比較小的資料段：如果是第一次收到，而且比「先到的那個封包」更早送出，就只是順序亂掉，不是重送。
+     用 IP 識別碼判斷誰先送出；沒有識別碼就看時間差，3 毫秒內算亂序（和 Wireshark 一樣） */
+  late(D,seq,en,id,t){const i=(D.ho||[]).findIndex(q=>((seq-q[0])|0)>=0&&((q[1]-seq)|0)>0);if(i<0)return false;const[lo,hi,hid,ht]=D.ho[i],n=[];if(((seq-lo)|0)>0)n.push([lo,seq,hid,ht]);if(((hi-en)|0)>0)n.push([en,hi,hid,ht]);D.ho.splice(i,1,...n);const d=(hid-id)&65535;return t-ht<=.003||!!(hid&&id)&&d>0&&d<4096&&t-ht<1}
+  flip(F){[F.a,F.b]=[F.b,F.a];[F.ap,F.bp]=[F.bp,F.ap];F.pk.reverse();F.by.reverse();F.d.reverse();F.rd.reverse();F.od.reverse();const k=F.a+'|'+F.ap+'|'+F.b+'|'+F.bp+'|'+F.p,o=F.b+'|'+F.bp+'|'+F.a+'|'+F.ap+'|'+F.p;this.fl.delete(o);this.fl.set(k,F)}
   /* HTTP 錯誤頁的標題，用來認出防火牆的阻擋頁 */
   title(F,o,e){const b=this.B;F.hb=(F.hb||0)+e-o;if(F.hb>131072)return;for(let i=o;i+8<e;i++)if(b[i]===60&&(b[i+1]|32)===116&&/^<title>$/i.test(txt(b,i,7))){let j=i+7;while(j<e&&b[j]!==60&&j-i<127)j++;const s=u8(b,i+7,j-i-7);if(s){F.ti=s;return}}}
   cert(F,o,e){const b=this.B;while(o+11<=e&&b[o]===22&&b[o+1]===3){const z=o+5+b2(b,o+3);let p=o+5;while(p+4<=e&&p<z){const l=b[p+1]*65536+b2(b,p+2);if(b[p]===11){F.is=issuer(b,p+10,e)||'';return}p+=4+l}o=z}}
@@ -128,7 +132,7 @@ class An{
     if((dp===161||dp===162||sp===161)&&b[o]===0x30){let p=o+2;if(b[o+1]&128)p+=b[o+1]&127;if(b[p]===2&&b[p+1]===1&&b[p+2]<2)this.clear('SNMP v'+(b[p+2]?'2c':'1'),sp===161?s:d)}
     else if(dp===69)this.clear('TFTP',d)}
   ic(s,d,h,e){const b=this.B,ty=b[h],c=b[h+1];if(ty===8||ty===0){const id=n4(b,h+4),k=ty===8?s+'|'+d+'|'+id:d+'|'+s+'|'+id;if(ty===8){if(this.ping.size<LIM)this.ping.set(k,{s,d,t:this.T,l:this.tt})}else{const x=this.ping.get(k);if(x)x.ok=true}return}
-    if([3,5,11,12].includes(ty)){let to='',po=0,pg=null;if(h+28<=e&&b[h+8]>>4===4){const p=b[h+17],hl=(b[h+8]&15)*4,q=h+8+hl;if((p===6||p===17)&&q+4<=e)po=b2(b,q+2);if(p===1&&q+8<=e&&b[q]===8)pg=this.ping.get(n4(b,h+20)+'|'+n4(b,h+24)+'|'+n4(b,q+4));if(pg)pg.er={ty,c,s};to=IP.s(n4(b,h+24))+((p===6||p===17)&&h+8+hl+4<=e?' '+IPP[p]+' '+b2(b,h+8+hl+2):'')}const k=ty+'|'+c+'|'+s+'|'+to,x=this.icmp.get(k)||{ty,c,s,to,po,pg:0,t:this.T,self:to===IP.s(typeof s==='number'?s:0)||to.startsWith(IP.s(typeof s==='number'?s:0)+' '),n:0,h:new Set,mtu:ty===3&&c===4?b2(b,h+6):0};x.n++;if(pg)x.pg++;if(x.h.size<50)x.h.add(d);if(this.icmp.size<LIM)this.icmp.set(k,x)}}
+    if([3,5,11,12].includes(ty)){let to='',po=0,pg=null;if(h+28<=e&&b[h+8]>>4===4){const p=b[h+17],hl=(b[h+8]&15)*4,q=h+8+hl;if((p===6||p===17)&&q+4<=e)po=b2(b,q+2);if(p===1&&q+8<=e&&b[q]===8)pg=this.ping.get(n4(b,h+20)+'|'+n4(b,h+24)+'|'+n4(b,q+4));if(pg)pg.er={ty,c,s};to=IP.s(n4(b,h+24))+((p===6||p===17)&&h+8+hl+4<=e?' '+IPP[p]+' '+b2(b,h+8+hl+2):'')}const k=ty+'|'+c+'|'+s+'|'+to,x=this.icmp.get(k)||{ty,c,s,to,po,pg:0,t:this.T,self:to===IP.s(typeof s==='number'?s:0)||to.startsWith(IP.s(typeof s==='number'?s:0)+' '),n:0,h:new Set,mtu:ty===3&&c===4?b2(b,h+6):0};x.n++;if(pg)x.pg++;if(pg?pg.l<=32:po>=33434&&po<=33534)x.lo=(x.lo||0)+1;if(x.h.size<50)x.h.add(d);if(this.icmp.size<LIM)this.icmp.set(k,x)}}
   /* ---------- 整理成結果 ---------- */
   done(rd){const ip=x=>typeof x==='number'?IP.s(x):x,F=[],add=(lv,t,d,f)=>F.push({lv,t,d,f}),end=this.t1,dur=Math.max(0,this.t1-this.t0),S=(m,n)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,n),fa=x=>(String(ip(x)).includes(':')?'ipv6':'ip')+'.addr=='+ip(x);
     const more=(l,n)=>l.length>n?' 等 '+l.length+' 個':'',fl=[...this.fl.values()],tcp=fl.filter(f=>f.p===6),grp=(L,k)=>{const m=new Map;for(const x of L){const q=k(x);m.has(q)?m.get(q).push(x):m.set(q,[x])}return[...m.values()].sort((a,b)=>b.length-a.length)};
@@ -136,12 +140,15 @@ class An{
     for(const f of tcp)f.st=st(f);
     for(const g of grp(tcp.filter(f=>f.st==='沒有回應'&&(f.sr||end-f.syn>3)),f=>f.b+'|'+f.bp).slice(0,20)){const f=g[0],c=[...new Set(g.map(x=>ip(x.a)))];add('err',`${ip(f.b)} 的 TCP ${f.bp}${SVC[f.bp]?'（'+SVC[f.bp]+'）':' '}沒有回應`,`${g.length} 次連線送出 SYN 都沒有收到回覆，來自 ${c.slice(0,4).join('、')}${more(c,4)}。可能被防火牆丟棄、主機沒開、路由不通，或回程走了別條路`,`${fa(f.b)} && tcp.port==${f.bp} && tcp.flags.syn==1`)}
     for(const g of grp(tcp.filter(f=>f.st==='被拒絕'),f=>f.b+'|'+f.bp).slice(0,20)){const f=g[0];add('err',`${ip(f.b)} 的 TCP ${f.bp}${SVC[f.bp]?'（'+SVC[f.bp]+'）':' '}拒絕連線`,`${g.length} 次連線一開始就收到 RST。通常是服務沒有啟動，或防火牆設定成主動拒絕`,`${fa(f.b)} && tcp.port==${f.bp} && tcp.flags.reset==1`)}
-    const seg=tcp.reduce((n,f)=>n+f.seg,0),rt=tcp.reduce((n,f)=>n+f.rt,0),dup=tcp.reduce((n,f)=>n+f.dup,0),rr=seg?rt/seg*100:0;
+    /* 被防火牆擋下的連線，重送的是阻擋頁，不能代表線路品質 */
+    const good=tcp.filter(f=>f.st!=='被擋下'),seg=good.reduce((n,f)=>n+f.seg,0),rt=good.reduce((n,f)=>n+f.rt,0),oo=good.reduce((n,f)=>n+f.oo,0),dup=tcp.reduce((n,f)=>n+f.dup,0),rr=seg?rt/seg*100:0;
     const af=tcp.filter(f=>f.ar>3).sort((a,b)=>b.ar-a.ar),an=af.reduce((n,f)=>n+f.ar,0);if(an>20)add('warn',`連線已經中斷，對方還一直送資料（${an.toLocaleString()} 個封包）`,`${af.length} 條連線在一方送出 RST 之後，另一方還繼續重送。最多的是 ${top(af,f=>f.b+'|'+f.bp).map(g=>ip(g[0].b)+':'+g[0].bp+(nm(g[0])?'（'+nm(g[0])+'）':'')+' '+g.reduce((n,f)=>n+f.ar,0).toLocaleString()+' 個').join('、')}。這不是線路掉封包，沒有算進重送率；常見於防火牆送出的阻擋頁`,'tcp.analysis.spurious_retransmission');
     /* 防火牆的阻擋頁，和 TTL 對不上的 RST */
     const who=f=>nm(f)||ip(f.b)+':'+f.bp;for(const g of grp(tcp.filter(f=>f.st==='被擋下'),f=>f.ti).slice(0,8)){const f=g[0],W=grp(g,who);add('err',`網頁被擋下：${who(W[0][0])}${more(W,1)}`,`${g.length} 條連線收到的不是網站內容，是標題為「${f.ti}」的頁面（HTTP ${f.hc}）：${W.slice(0,6).map(w=>who(w[0])+'（'+w.length+' 條）').join('、')}${more(W,6)}。這是防火牆或代理伺服器的阻擋頁，請查它的應用程式控管或網頁過濾紀錄`,'http.response.code=='+f.hc)}
     const fk=tcp.filter(f=>f.rst===1&&f.d[1].t0!==undefined&&(f.rl>f.d[1].t1+2||f.rl<f.d[1].t0-2));if(fk.length>=3){const x=[...new Set(fk.map(f=>f.rl))].sort((a,b)=>a-b),y=fk.flatMap(f=>[f.d[1].t0,f.d[1].t1]);add('warn',`${fk.length} 條連線的 RST 不像是伺服器本人送的`,`RST 的 TTL 是 ${x.slice(0,4).join('、')}，同一台伺服器的其他封包是 ${Math.min(...y)}${Math.max(...y)>Math.min(...y)?' 到 '+Math.max(...y):''}，多半是中間的防火牆把連線切斷（應用程式控管、IPS、網頁過濾）。最多的是 ${top(fk,who,5).map(g=>who(g[0])+'（'+g.length+' 條）').join('、')}`,'tcp.flags.reset==1 && ip.ttl=='+x[0])}
-    if(rt>=5&&rr>=1){const w=tcp.flatMap(f=>[[f.rd[0],ip(f.a)+' 送給 '+ip(f.b)+':'+f.bp],[f.rd[1],ip(f.b)+':'+f.bp+' 送給 '+ip(f.a)]]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,3);add(rr>=5?'err':'warn',`TCP 重送或亂序 ${rr.toFixed(1)}%`,`${seg.toLocaleString()} 個資料段中有 ${rt.toLocaleString()} 個。最多的是 ${w.map(x=>x[1]+'（'+x[0]+' 個）').join('、')}。常見原因是線路或無線掉封包、介面雙工不合、頻寬滿載`,'tcp.analysis.retransmission || tcp.analysis.out_of_order')}
+    const most=k=>good.flatMap(f=>[[f[k][0],ip(f.a)+' 送給 '+ip(f.b)+':'+f.bp],[f[k][1],ip(f.b)+':'+f.bp+' 送給 '+ip(f.a)]]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]+'（'+x[0]+' 個）').join('、');
+    if(rt>=5&&rr>=1)add(rr>=5?'err':'warn',`TCP 重送 ${rr.toFixed(1)}%`,`${seg.toLocaleString()} 個資料段中有 ${rt.toLocaleString()} 個。最多的是 ${most('rd')}。常見原因是線路或無線掉封包、介面雙工不合、頻寬滿載${good.length<tcp.length?'。沒有算進被防火牆擋下的連線':''}`,'tcp.analysis.retransmission');
+    if(oo>=20&&oo/seg>=.01)add(oo/seg>=.05?'warn':'info',`封包到達的順序亂掉 ${(oo/seg*100).toFixed(1)}%`,`${oo.toLocaleString()} 個資料段比較早送出卻比較晚到，資料沒有遺失。最多的是 ${most('od')}。常見於路徑上有兩條以上線路分擔流量、無線重傳，或 QoS 讓小封包先走。Wireshark 會把其中一部分標成重送`,'tcp.analysis.out_of_order || tcp.analysis.retransmission');
     if(dup>20&&seg&&dup/seg>.05)add('info','同一個封包抓到兩次',`有 ${dup.toLocaleString()} 個資料段重複出現而且 IP 識別碼相同，應該是鏡像埠同時抓了進和出，或鏡像了多個埠。這些沒有算進重送`,'');
     const zw=tcp.filter(f=>f.zw>2).sort((a,b)=>b.zw-a.zw);if(zw.length)add('warn','接收端來不及處理（視窗歸零）',`${zw.length} 條連線出現過，最多的是 ${ip(zw[0].a)} 和 ${ip(zw[0].b)}:${zw[0].bp}（${zw[0].zw} 次）。通常是主機或應用程式太慢，不是網路問題`,'tcp.analysis.zero_window');
     const rs=tcp.filter(f=>f.st==='被重設');if(rs.length>=5&&rs.length/tcp.length>.1){const g=grp(rs,f=>f.b+'|'+f.bp)[0],q=g[0];add('warn',`${rs.length} 條連線建立後被 RST 中斷`,`用戶端送的 ${rs.filter(f=>f.rst===0).length} 條，伺服器端送的 ${rs.filter(f=>f.rst===1).length} 條。最多的是 ${ip(q.b)}:${q.bp}（${g.length} 條）。有些程式會用 RST 結束連線，要搭配使用者的狀況判斷`,'tcp.flags.reset==1')}
@@ -162,8 +169,8 @@ class An{
     /* ICMP */
     const ic=[...this.icmp.values()].filter(x=>x.ty!==3||x.pg<x.n).sort((a,b)=>b.n-a.n),late=ic.filter(x=>x.ty===3&&x.c===3&&x.self&&x.po>=49152),ttl=ic.filter(x=>x.ty===11&&!x.c),alive=new Set(ttl.map(x=>x.s));
     for(const g of grp(late,x=>x.s).slice(0,5))add('info',`${ip(g[0].s)} 收到太晚到的回應`,`${g.reduce((n,x)=>n+x.n,0)} 次。程式已經不等了，回應才到，所以回報埠無法到達。常見於 DNS 重試，對連線沒有影響`,`icmp.type==3 && icmp.code==3 && ${fa(g[0].s)}`);
-    /* TTL 到期：多台輪流回報是 tracert，同一兩台一直回報才像迴圈 */
-    for(const g of grp(ttl,x=>x.to).slice(0,8)){const n=g.reduce((n,x)=>n+x.n,0),R=[...new Set(g.sort((a,b)=>a.t-b.t).map(x=>ip(x.s)))],tr=R.length>2||n<=6||g.every(x=>x.pg===x.n);add(tr?'info':'warn',(tr?'有人在做 tracert：':'TTL 到期，可能有路由迴圈：')+(g[0].to||'未知目的'),`${R.length>1?'依序經過 ':''}${R.slice(0,12).join('、')}${more(R,12)}，共回報 ${n} 次`,'icmp.type==11 && icmp.code==0')}
+    /* TTL 到期：原本的封包 TTL 就很小，或好幾台輪流回報，是 tracert；一般封包被同一兩台回報，才是迴圈 */
+    for(const g of grp(ttl,x=>x.to).slice(0,8)){const n=g.reduce((n,x)=>n+x.n,0),R=[...new Set(g.sort((a,b)=>a.t-b.t).map(x=>ip(x.s)))],tr=R.length>2||g.every(x=>x.lo===x.n);add(tr?'info':'err',(tr?'有人在做 tracert：':'TTL 到期，可能有路由迴圈：')+(g[0].to||'未知目的'),tr?`${R.length>1?'依序經過 ':''}${R.slice(0,12).join('、')}${more(R,12)}，共回報 ${n} 次`:`一般封包繞到 TTL 用完還沒到目的地，由 ${R.join('、')} 回報 ${n} 次。請到這幾台查往目的地的路由，看是不是互相指來指去`,'icmp.type==11 && icmp.code==0')}
     for(const x of ic.filter(x=>!late.includes(x)&&!ttl.includes(x)).slice(0,15)){const who=ip(x.s);if(x.ty===3){const bad=[0,1,4,9,10,13].includes(x.c)&&x.po!==137;add(bad?'err':'info',(UNR[x.c]||'無法到達（代碼 '+x.c+'）')+'：'+(x.to||'未知目的'),`${who} 回報 ${x.n} 次`+(x.c===4&&x.mtu?`，它的 MTU 是 ${x.mtu}`:'')+(x.po===137?'。UDP 137 是 Windows 查詢電腦名稱用的，通常不影響連線':''),`icmp.type==3 && icmp.code==${x.c}`)}else if(x.ty===11)add('warn','分段重組逾時',`${who} 回報 ${x.n} 次`,'icmp.type==11 && icmp.code==1');else if(x.ty===5)add('warn','收到 ICMP 轉向',`${who} 告訴主機改走別的閘道，${x.n} 次。檢查閘道和路由設定`,'icmp.type==5')}
     /* ping：TTL 到期的是 tracert 送的，不算沒有回應 */
     const pa=[...this.ping.values()].filter(x=>!(x.er&&x.er.ty===11)),pg=pa.filter(x=>!x.ok&&(x.er||end-x.t>2));for(const g of grp(pg,x=>x.s+'|'+x.d).slice(0,8)){const al=pa.filter(x=>x.s===g[0].s&&x.d===g[0].d).length,un=grp(g.filter(x=>x.er),x=>x.er.c+'|'+x.er.s),lv=g.length===al&&alive.has(g[0].d);
@@ -193,10 +200,10 @@ class An{
     const opts={};for(const x of dh)for(const c in x.opt){const k=c+'|'+x.opt[c];(opts[k]=opts[k]||{code:+c,hex:x.opt[c],n:0,srv:[...x.srv].join('、')}).n++}
     return{n:this.n,bytes:this.by,t0:this.t0,t1:this.t1,dur,find:F,proto:[...this.pr].map(([k,v])=>[k,v[0],v[1]]).sort((a,b)=>b[2]-a[2]),
       hosts:[...this.ho].map(([k,v])=>({ip:ip(k),tx:v[0],rx:v[1],pk:v[2]+v[3]})).sort((a,b)=>b.tx+b.rx-a.tx-a.rx),
-      flows:fl.map(f=>({a:ip(f.a),ap:f.ap,b:ip(f.b),bp:f.bp,p:IPP[f.p]||String(f.p),svc:SVC[f.bp]||'',pk:f.pk,by:f.by,dur:f.t1-f.t0,st:f.st||'',rt:f.rt,rtt:f.rtt,sni:nm(f),vlan:f.vlan})).sort((a,b)=>b.by[0]+b.by[1]-a.by[0]-a.by[1]),
+      flows:fl.map(f=>({a:ip(f.a),ap:f.ap,b:ip(f.b),bp:f.bp,p:IPP[f.p]||String(f.p),svc:SVC[f.bp]||'',pk:f.pk,by:f.by,dur:f.t1-f.t0,st:f.st||'',rt:f.rt,oo:f.oo,rtt:f.rtt,sni:nm(f),vlan:f.vlan})).sort((a,b)=>b.by[0]+b.by[1]-a.by[0]-a.by[1]),
       vlans:S(this.vl,200),vnis:[...this.vni],dns:{n:this.dn,avg:this.dc?this.ds/this.dc:null},sni:S(this.sni,200),
       dhcp:dh.map(x=>({mac:x.mac,host:x.host||'',vend:x.vend||'',ip:x.ip||'',srv:[...x.srv].join('、'),ty:x.ty.map(t=>DT[t]||t).join(' → ')})),dopt:Object.values(opts),
-      bins:Array.from(this.bin,x=>x||[0,0]),w:this.w,rt:rr,tcp:tcp.length}}}
+      bins:Array.from(this.bin,x=>x||[0,0]),w:this.w,rt:rr,oo:seg?oo/seg*100:0,tcp:tcp.length}}}
 function dname(b,s,o,e){const a=[];let p=o,ret=0,g=0;while(p<e&&g++<60){const n=b[p];if(n===0){return[a.join('.')||'.',ret||p+1]}if(n>=192){if(p+1>=e)return null;if(!ret)ret=p+2;p=s+((n&63)<<8|b[p+1]);continue}if(n>63||p+1+n>e)return null;a.push(txt(b,p+1,n));p+=1+n}return null}
 
 /* 過濾：IP、網段、埠，可以一起寫 */

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6kUHOjQ0DE+JX8b65aAIEe9EmVWV3jZYCym+lQpZAmo='; style-src 'sha256-EX6PQRcKCDiUAZELxSV0PgUrNGjq/TIO/E7SUGXMOJ8='; img-src data: 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GI2hBHLRgcE2EhA++B08RsSnNb2NURmxLdp2PJR+VqM='; style-src 'sha256-3edjL16CaEoHnjhRUTvB0SsRWA/sLiMmE9FsnIKB+TI='; img-src data: 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14506b">
 <meta name="referrer" content="no-referrer">
@@ -113,8 +113,8 @@ ul.iss li.err{border-color:var(--no)}ul.iss li.warn{border-color:var(--un)}
 dialog{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:18px 20px;width:min(920px,94vw);max-height:92vh}
 dialog::backdrop{background:rgba(10,25,32,.55)}
 dialog .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
-dialog.over{outline:3px dashed var(--key)}dialog textarea.short{height:110px}.imm{margin:10px 0;padding-left:18px}.imc select{font-size:13px;padding:3px 4px;min-width:96px}.imc select.set{border-color:var(--key);font-weight:600}.imc .hd td{color:var(--mute)}.imc td{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#d-imp .wrap{margin-bottom:10px}#imp-p td,#imp-p th{white-space:nowrap}#d-imp .foot{position:sticky;bottom:-18px;background:var(--paper);padding:10px 0;margin:0}
-.cb{display:inline-flex;align-items:center;gap:3px}.pk1{position:relative;width:20px;text-align:center;color:var(--mute);align-self:stretch;display:grid;place-items:center}.pk1:hover,.pk1:focus-within{color:var(--ink);background:var(--soft)}.pk1:focus-within{outline:2px solid var(--key)}.pk1 select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#ptab input.own{font-weight:700;border-bottom:2px solid var(--key)}
+dialog.over{outline:3px dashed var(--key)}dialog textarea.short{height:110px}.imm{margin:10px 0;padding-left:18px}.imc select{font-size:13px;padding:0 4px;height:32px;min-width:96px}.imc select.set{border-color:var(--key);font-weight:600}.imc .hd td{color:var(--mute)}.imc td{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#d-imp .wrap{margin-bottom:10px}#imp-p td,#imp-p th{white-space:nowrap}#d-imp .foot{position:sticky;bottom:-18px;background:var(--paper);padding:10px 0;margin:0}
+.cb{display:inline-flex;align-items:center;gap:3px}.pk1{position:relative;width:20px;text-align:center;color:var(--mute);align-self:stretch;display:grid;place-items:center}.pk1:hover,.pk1:focus-within{color:var(--ink);background:var(--soft)}.pk1:focus-within{outline:2px solid var(--key)}.pk1 select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#ptab input.ng{color:var(--no);border-bottom-color:var(--no)!important}#ptab input.own{font-weight:700;border-bottom:2px solid var(--key)}
 dialog textarea{height:min(46vh,460px);white-space:pre;overflow:auto;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:3px;max-width:90vw;z-index:9}
 /* 客戶資料 */
@@ -204,7 +204,7 @@ a.btn{color:var(--ink);text-decoration:none;display:inline-block}
   <div role="tablist" aria-label="功能" id="tabs">
     <button class="tab" role="tab" id="t-in" aria-controls="p-in" aria-selected="true">客戶資料</button><button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false" tabindex="-1">IP／VLAN 規劃表</button><button class="tab" role="tab" id="t-rack" aria-controls="p-rack" aria-selected="false" tabindex="-1">機櫃圖</button><button class="tab" role="tab" id="t-panel" aria-controls="p-panel" aria-selected="false" tabindex="-1">交換器面板</button><button class="tab cut" role="tab" id="t-acl" aria-controls="p-acl" aria-selected="false" tabindex="-1">ACL 模擬器</button><button class="tab" role="tab" id="t-fw" aria-controls="p-fw" aria-selected="false" tabindex="-1">防火牆規則</button><button class="tab" role="tab" id="t-dopt" aria-controls="p-dopt" aria-selected="false" tabindex="-1">DHCP Option</button><button class="tab" role="tab" id="t-vpn" aria-controls="p-vpn" aria-selected="false" tabindex="-1">IPsec 檢查</button><button class="tab" role="tab" id="t-pcap" aria-controls="p-pcap" aria-selected="false" tabindex="-1">封包檔摘要</button>
   </div>
-  <span class="ver">版本 3.4，© 2026 TING 版權所有</span>
+  <span class="ver">版本 3.4.1，© 2026 TING 版權所有</span>
 </header>
 <main>
 <div class="note" id="upd" hidden><span>有新版本。更新後會重新整理，規劃資料會保留，貼上的設定要重新貼。</span><button class="btn" id="b-upd">更新</button></div>
@@ -216,7 +216,7 @@ a.btn{color:var(--ink);text-decoration:none;display:inline-block}
       <div class="box" id="drop"><h2>2. 匯入客戶填好的檔案</h2><p>匯入後會直接產生規劃表和機櫃圖。也可以把檔案拖到這裡。</p><button class="btn main" id="b-in">匯入需求表</button><input type="file" id="infile" accept=".xlsx" hidden></div>
       <div class="box"><h2>3. 調整估算方式</h2><div class="pk"><label class="f full">交換器每台埠數<select id="o-swPorts"><option value="48">48 埠</option><option value="24">24 埠</option></select></label><label class="f full">跳線面板每片埠數<select id="o-panelPorts"><option value="24">24 埠</option><option value="48">48 埠</option></select></label><label class="f full">埠數多留 %<input type="number" id="o-spare" min="0" max="200"></label><button class="btn full" id="b-re">用這個設定重新產生</button></div></div>
       <div class="box"><h2>備份與還原</h2><p>內容會自動存在這個瀏覽器。換電腦或給同事，要用備份檔。</p><div class="bar nob"><button class="btn" id="b-save2">備份整個案子</button><button class="btn" id="b-load2">還原</button><button class="btn" id="b-newjob">開新案，清空全部</button></div></div>
-      <div class="box"><h2>線上與離線</h2><p id="n-t"></p><p id="n-sep" hidden>網址版和電腦檔案版的資料分開存放，要用備份檔搬過去。</p><p id="n-ios" hidden>iPhone、iPad：在 Safari 按「分享」，再選「加入主畫面」。</p><div class="bar nob"><button class="btn" id="n-app" hidden>安裝成 App</button><a class="btn" id="n-dl" href="index.html" data-v="3.4" hidden>下載單一檔案版</a></div></div>
+      <div class="box"><h2>線上與離線</h2><p id="n-t"></p><p id="n-sep" hidden>網址版和電腦檔案版的資料分開存放，要用備份檔搬過去。</p><p id="n-ios" hidden>iPhone、iPad：在 Safari 按「分享」，再選「加入主畫面」。</p><div class="bar nob"><button class="btn" id="n-app" hidden>安裝成 App</button><a class="btn" id="n-dl" href="index.html" data-v="3.4.1" hidden>下載單一檔案版</a></div></div>
     </div>
     <div id="inres"></div>
   </div>
@@ -451,16 +451,16 @@ function calc(st){
     o.mask=IP.s(IP.mask(len));o.wild=IP.s(IP.wild(len));
     o.first=len>=31?net:net+1;o.last=len>=31?end:end-1;
     /* 使用者填的位址：不在網段裡就報錯，改用自動算的 */
-    const own=(t,what)=>{if(!t)return null;const n=spot(o.net,t);if(n>=o.first&&n<=o.last)return n;add('err',what+'「'+(t[0]==='+'?IP.s(net+ +t.slice(1)):t)+'」'+(n===undefined?'請填完整的 IP':n===null?'格式不對':'不在 '+IP.str(o.net)+' 可以用的範圍裡')+'，先用自動算的',o.i);return null};
-    const mine=own(o.gw,'閘道');o.gwSet=mine!==null;o.vip=mine??(st.gwPos==='last'?o.last:o.first);
+    const own=(k,what)=>{const t=o[k];if(!t)return null;const n=spot(o.net,t);if(n>=o.first&&n<=o.last)return n;(o.ng??=[]).push(k);add('err',what+'「'+(t[0]==='+'?IP.s(net+ +t.slice(1)):t)+'」'+(n===undefined?'請填完整的 IP':n===null?'格式不對':'不在 '+IP.str(o.net)+' 可以用的範圍裡')+'，先用自動算的',o.i);return null};
+    const mine=own('gw','閘道');o.gwSet=mine!==null;o.vip=mine??(st.gwPos==='last'?o.last:o.first);
     if(dual&&len<=29){const k=o.vip+2<=o.last?o.vip+1:o.vip-2;o.sw1=k;o.sw2=k+1}
     else{if(dual)add(len>=30?'warn':'info','/'+len+' 太小，放不下兩台閘道加虛擬 IP，只當單台處理',o.i)}
     const g=o.sw1!==undefined?3:1;if(dual&&g===1&&o.need!==null)o.need-=2;
     if(o.dhcp){
       if(len>=31)add('warn','/'+len+' 沒辦法發 DHCP',o.i);
-      else{const gl=Math.min(o.vip,o.sw1??o.vip),gh=Math.max(o.vip,o.sw2??o.vip),A=[o.first+stat,gl-1],B=[Math.max(gh+1,o.first+stat),o.last],s1=own(o.ds,'DHCP 起點'),s2=own(o.de,'DHCP 終點');
+      else{const gl=Math.min(o.vip,o.sw1??o.vip),gh=Math.max(o.vip,o.sw2??o.vip),A=[o.first+stat,gl-1],B=[Math.max(gh+1,o.first+stat),o.last],s1=own('ds','DHCP 起點'),s2=own('de','DHCP 終點');
         let[a,b]=gl===o.first?[gh+1+stat,o.last]:gh===o.last||A[1]-A[0]>B[1]-B[0]?A:B;if(s1!==null){a=s1;if(s2===null&&a>b)b=o.last}if(s2!==null)b=s2;o.dSet=s1!==null||s2!==null;
-        if(a>b)add('err',o.dSet?'DHCP 起點 '+IP.s(a)+' 在終點 '+IP.s(b)+' 後面':'扣掉閘道和保留的 '+stat+' 個固定 IP 後，沒有位址可以發 DHCP',o.i);else{o.d1=a;o.d2=b;const hit=[o.vip,o.sw1,o.sw2].filter(x=>x>=a&&x<=b);if(hit.length)add('err','DHCP 範圍包含閘道 '+hit.map(IP.s).join('、')+'，會和閘道衝突',o.i);if(o.hosts!==null&&b-a+1<o.hosts)add('warn','DHCP 只有 '+(b-a+1)+' 個，少於 '+o.hosts+' 台',o.i)}}}
+        if(a>b)o.dSet&&(o.dA=a,o.dB=b,(o.ng??=[]).push('ds','de')),add('err',o.dSet?'DHCP 起點 '+IP.s(a)+' 在終點 '+IP.s(b)+' 後面':'扣掉閘道和保留的 '+stat+' 個固定 IP 後，沒有位址可以發 DHCP',o.i);else{o.d1=a;o.d2=b;const hit=[o.vip,o.sw1,o.sw2].filter(x=>x>=a&&x<=b);if(hit.length)add('err','DHCP 範圍包含閘道 '+hit.map(IP.s).join('、')+'，會和閘道衝突',o.i);if(o.hosts!==null&&b-a+1<o.hosts)add('warn','DHCP 只有 '+(b-a+1)+' 個，少於 '+o.hosts+' 台',o.i)}}}
     if(o.need!==null&&o.need>o.usable)add('err',IP.str(o.net)+' 只有 '+o.usable+' 個可用 IP，需要 '+o.need+' 個（含閘道、成長、保留）',o.i);
   });
   /* 母網段裡還沒用的空間 */
@@ -543,8 +543,8 @@ function impForti(T){
   for(const raw of T.split('\n')){const s=raw.trim();let k;if((k=/^config (.+)$/.exec(s))){if(!dep){sec=k[1];cur=null}dep++;continue}if(s==='end'){dep=Math.max(0,dep-1);if(!dep)sec='';continue}
     if(sec!=='system interface'&&sec!=='system dhcp server'){if(sec==='vdom'||sec==='global')dep=0;continue}
     if((k=/^edit "?([^"]+)"?$/.exec(s))){if(dep===1){cur={n:k[1]};if(sec==='system interface')ifs.set(k[1],cur);else srv.push(cur)}else rg={};continue}
-    if(!cur||!(k=/^set (\S+) (.+)$/.exec(s)))continue;const v=k[2].replace(/^"|"$/g,'');if(dep===1)cur[k[1]]=v;else if(rg&&/^(start|end)-ip$/.test(k[1])&&!cur[k[1]])cur[k[1]]=v}
-  for(const f of ifs.values()){const id=+f.vlanid;if(!id)continue;const r=NEW(id),c=IP.cidr(f.ip||'');r.name=f.alias&&/^[\x20-\x7e]+$/.test(f.alias)?f.alias:f.n;r.use=(f.description||(r.name!==f.alias&&f.alias)||'').trim();if(c&&IP.n(f.ip.split(' ')[0])){r.fixed=IP.str(c);r.gw=mark(c,IP.n(f.ip.split(' ')[0]));const d=srv.find(x=>x.interface===f.n);if(d){r.dhcp=d.status!=='disable';const a=IP.n(d['start-ip']||''),b=IP.n(d['end-ip']||'');if(a!==null&&b!==null&&IP.has(c,a)&&IP.has(c,b)){r.ds='+'+(a-c.net);r.de='+'+(b-c.net)}}else if(f['dhcp-relay-service']==='enable')r.dhcp=true}rows.push(r)}
+    if(!cur||!(k=/^set (\S+) (.+)$/.exec(s)))continue;const v=k[2].replace(/^"|"$/g,'');if(dep===1)cur[k[1]]=v;else if(sec==='system interface'&&k[1]==='ip')(cur.more??=[]).push(v);else if(rg&&/^(start|end)-ip$/.test(k[1])&&!cur[k[1]])cur[k[1]]=v}
+  for(const f of ifs.values()){const id=+f.vlanid;if(!id)continue;const r=NEW(id),c=IP.cidr(f.ip||'');r.name=f.alias&&/^[\x20-\x7e]+$/.test(f.alias)?f.alias:f.n;r.use=(f.description||(r.name!==f.alias&&f.alias)||'').trim();if(c&&IP.n(f.ip.split(' ')[0])){r.fixed=IP.str(c);r.gw=mark(c,IP.n(f.ip.split(' ')[0]));const d=srv.find(x=>x.interface===f.n);if(d){r.dhcp=d.status!=='disable';const a=IP.n(d['start-ip']||''),b=IP.n(d['end-ip']||'');if(a!==null&&b!==null&&IP.has(c,a)&&IP.has(c,b)){r.ds='+'+(a-c.net);r.de='+'+(b-c.net)}}else if(f['dhcp-relay-service']==='enable')r.dhcp=true}for(const x of f.more||[]){const q=IP.cidr(x);if(q)r.note=(r.note+' 第二網段 '+IP.str(q)).trim()}rows.push(r)}
   rows.sort((a,b)=>a.vid-b.vid);return{rows:rows.filter(r=>r.fixed),noIp:rows.filter(r=>!r.fixed).map(r=>r.vid),skip:[]}}
 function impCfg(T){
   T=T.replace(/\r/g,'');if(/^[ \t]*config system interface/im.test(T))return impForti(T);
@@ -582,23 +582,29 @@ return{calc,gen,isCfg,impCfg,names,spot,mark}})();
 /* 把別人的 Excel、CSV 或貼上的表格轉成規劃表的列。先看標題判斷每一欄是什麼，沒有標題就看內容；使用者可以再改 */
 const SheetIn=(()=>{
 const FIELD={vid:'VLAN ID',name:'名稱',use:'用途',hosts:'台數',net:'網段',mask:'遮罩',gw:'閘道',dhcp:'DHCP（有或沒有）',dr:'DHCP 範圍',ds:'DHCP 起',de:'DHCP 迄',note:'備註'};
-const nz=s=>String(s??'').normalize('NFKC').replace(/\s+/g,' ').trim(),low=s=>nz(s).toLowerCase();
+/* #REF! 這類 Excel 錯誤值當成空白 */
+const BADV=/^#(?:REF!|N\/A|VALUE!|NAME\?|DIV\/0!|NULL!|NUM!)$/i,nz=s=>{const t=String(s??'').normalize('NFKC').replace(/\s+/g,' ').trim();return BADV.test(t)?'':t};
+/* 簡體標題換成繁體再比對；default_gateway、dhcpStart 這種寫法拆成單字 */
+const S2T=Object.fromEntries([...'网網关關码碼备備称稱门門说說范範围圍数數区區结結终終启啟无無动動态態单單线線楼樓层層'.matchAll(/(.)(.)/gu)].map(m=>[m[1],m[2]])),tw=s=>nz(s).replace(/[\u4e00-\u9fff]/g,c=>S2T[c]||c);
+const low=s=>tw(s).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([A-Z]{2,})([A-Z][a-z]{2,})/g,'$1 $2').replace(/[_-]+/g,' ').toLowerCase().trim();
 /* 標題的判斷，前面的先比對。SKIP 是看起來像、但不是要的欄位 */
-const SKIP=/反向|wildcard|可用|usable|available|broadcast|廣播|含成長|第 ?\d ?台|dns|domain|網域|序號|項次|^no\.?$|^#$|mac|lease|租約|租期/;
+const SKIP=/反向|wildcard|可用|usable|available|broadcast|廣播|含成長|第 ?\d ?台|dns|domain|網域|序號|項次|^no\.?$|^#$|\bmac\b|lease|租約|租期|check|status|狀態|^section$|^vrf$|tenant|^master|^parent|固定 ?ip|static/;
 const HEAD=[
  ['dhcp',/dhcp.*(server|伺服器|relay|轉送)|helper/],
- ['ds',/dhcp.*(起|始|start|from|begin|first)|^(起始|開始)|start ?(ip|addr)|(發放|配發|動態).*(起|始)/],
- ['de',/dhcp.*(迄|訖|止|末|end|\bto\b|stop|last)|^(結束|終止)|end ?(ip|addr)|(發放|配發|動態).*(迄|訖|止|末)/],
+ ['ds',/dhcp.*(起|始|start|from|begin|first)|^(起始|開始)|^起 ?(ip)?$|start ?(ip|addr)|^(first|from) ?ip|(發放|配發|動態).*(起|始)/],
+ ['de',/dhcp.*(迄|訖|止|末|end|\bto\b|stop|last)|^(結束|終止)|^[迄訖] ?(ip)?$|end ?(ip|addr)|^(last|to) ?ip|(發放|配發|動態).*(迄|訖|止|末)/],
  ['dr',/dhcp.*(範圍|range|pool|scope|區間|配發|發放|ip)|(動態|浮動|配發|發放).*(範圍|ip|區間|位址)|^(ip ?)?pool$|scope/],
  ['dhcp',/dhcp|自動取得/],
- ['gw',/閘道|gateway|\bgw\b|svi|default route|\bvip\b|虛擬 ?ip|(vlan|interface|介面|l3) ?ip/],
- ['mask',/遮罩|mask|prefix|首碼/],
- ['name',/vlan ?(name|名稱|名$|描述)|^(網段|網路|英文)?名稱|^name$|ssid|代號/],
+ ['gw',/閘道|網關|gateway|appliance ?ip|\bgw\b|svi|default route|\bvip\b|虛擬 ?ip|(vlan|interface|介面|l3) ?ip/],
+ ['mask',/遮罩|掩碼|mask|prefix|首碼/],
+ ['name',/vlan ?(name|名稱|名$|描述|desc)|^(網段|網路|英文)?名稱|^((display|subnet|network|segment) )?name$|ssid|代號/],
  ['vid',/vlan|^vid$|^id$|^tag$/],
  ['hosts',/台數|數量|人數|點數|設備數|主機數|hosts?\b|clients?\b|users?\b|(需求|所需|使用).*數|qty/],
- ['net',/網段|子網|subnet|network|cidr|ip ?(range|段|位址|address|範圍)|^ip$|address|segment/],
+ ['net',/網段|子網|subnet|network|cidr|ip ?(range|段|位址|地址|address|範圍)|^ip$|address|segment/],
  ['use',/用途|說明|描述|部門|單位|區域|使用者|對象|地點|樓層|description|purpose|department|usage|zone|location/],
- ['note',/備註|備考|註記|註解|remark|notes?\b|comment|memo/]];
+ ['note',/備註|備注|備考|註記|註解|remark|notes?\b|comment|memo/]];
+/* 可以好幾欄合在一起的欄位 */
+const MANY=['use','note'];
 const field=t=>{t=low(t);if(!t||t.length>40||SKIP.test(t))return'';for(const[k,r]of HEAD)if(r.test(t))return k;return''};
 
 /* ---------- 檔案 ---------- */
@@ -606,7 +612,10 @@ const field=t=>{t=low(t);if(!t||t.length>40||SKIP.test(t))return'';for(const[k,r
 function decode(u){if(u[0]===0xff&&u[1]===0xfe)return new TextDecoder('utf-16le').decode(u);if(u[0]===0xfe&&u[1]===0xff)return new TextDecoder('utf-16be').decode(u);try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch{return new TextDecoder('big5').decode(u)}}
 /* 分隔符號看前幾行出現最多的；雙引號裡的逗號和換行算同一格 */
 function cells(t){t=String(t).replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');const m=/^sep=(.)\n/i.exec(t);if(m)t=t.slice(m[0].length);
-  const top=t.split('\n').slice(0,20).join('\n').replace(/"[^"]*"/g,''),n=c=>top.split(c).length-1,D=m?m[1]:n('\t')?'\t':n(';')>n(',')?';':n(',')+n('，')?',':n('|')>1?'|':',',out=[];let r=[],c='',q=false;
+  const top=t.split('\n').slice(0,20).join('\n').replace(/"[^"]*"/g,''),n=c=>top.split(c).length-1,D=m?m[1]:n('\t')?'\t':n(';')>n(',')?';':n(',')+n('，')?',':n('|')>1?'|':',',out=[];
+  /* 沒有分隔符號，用兩個以上空白對齊的文字 */
+  if(D===','&&!m&&!n(',')&&!n('，')&&/\S {2,}\S/.test(top))return t.split('\n').map(l=>l.trim().split(/ {2,}/));
+  let r=[],c='',q=false;
   for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"'&&!c.trim()){q=true;c=''}else if(x===D||D===','&&x==='，'){r.push(c);c=''}else if(x==='\n'){r.push(c);out.push(r);r=[];c=''}else c+=x}
   r.push(c);out.push(r);return out.map(r=>r.map(x=>x.trim()))}
 
@@ -615,9 +624,9 @@ const O4='\\d{1,3}(?:\\.\\d{1,3}){3}',FULL=new RegExp('^'+O4+'$');
 const vidOf=v=>{const m=/^(?:vlan[\s_-]*(?:id)?[\s:#_-]*)?(\d{1,4})(?:\.0)?(?:\s*[\s_\-:.、(\/]+\s*(\D.*?)\s*\)?)?$/i.exec(nz(v));return m&&+m[1]>=1&&+m[1]<=4094?{v:String(+m[1]),x:m[2]||''}:null};
 const lenOf=v=>{const s=nz(v);let m=/^\/?(\d{1,2})$/.exec(s);if(m)return +m[1]>=8&&+m[1]<=32?+m[1]:null;if(!FULL.test(s))return null;const c=IP.cidr('0.0.0.0 '+s);return c?c.len:null};
 const hostsOf=v=>{const m=/^(?:約|大約|~)?\s*(\d{1,3}(?:,\d{3})+|\d{1,6})\s*(?:台|臺|人|個|點|部|支|hosts?|ip|users?|clients?)?$/i.exec(nz(v));return m?String(+m[1].replace(/,/g,'')):null};
-const YES=/^(y|yes|是|有|v|✓|✔|☑|○|o|on|enabled?|啟用|開|開啟|true|1|server|local|relay|dhcp|dhcp relay|動態|自動)$/i,NO=/^(n|no|否|無|沒有|x|✗|✕|×|off|disabled?|停用|關|關閉|false|0|static|固定|固定 ?ip|手動|none|n\/a|na|-|－|—)$/i,NONE=/^(無|沒有|none|n\/a|na|x|-|－|—|待定|tbd)?$/i;
+const YES=/^(y|yes|是|有|v|✓|✔|☑|○|o|on|enabled?|啟用|開|開啟|true|1|server|local|relay|dhcp|dhcp relay|run .*|動態|自動)$/i,NO=/^(n|no|否|無|沒有|x|✗|✕|×|off|disabled?|停用|關|關閉|false|0|static|固定|固定 ?ip|手動|none|n\/a|na|-|－|—|(do )?not .*|不.*|未.*)$/i,NONE=/^(無|沒有|none|n\/a|na|x|-|－|—|待定|tbd)?$/i;
 /* 「a - b」：後面可以只寫最後幾碼，前面也可以只寫 .31 */
-function range(v){const s=nz(v).replace(/[（(].*?[)）]/g,' ').split(/[,;、\n]| 和 |以及/)[0].trim(),m=/^(\.?\d{1,3}(?:\.\d{1,3}){0,3})\s*(?:-|~|–|—|到|至|to|\.\.)\s*(\.?\d{1,3}(?:\.\d{1,3}){0,3})$/i.exec(s);if(!m)return null;const a=m[1].replace(/^\./,''),b=m[2].replace(/^\./,'');if(!FULL.test(a)||FULL.test(b))return[a,b];const A=a.split('.'),B=b.split('.');return[a,[...A.slice(0,4-B.length),...B].join('.')]}
+function range(v){const s=nz(String(v??'').replace(/[（(].*?[)）]/g,' ').split(/[,，;；、\n]| 和 |以及/)[0]),m=/^(\.?\d{1,3}(?:\.\d{1,3}){0,3})\s*(?:-|~|–|—|到|至|to|\.\.)\s*(\.?\d{1,3}(?:\.\d{1,3}){0,3})$/i.exec(s);if(!m)return null;const a=m[1].replace(/^\./,''),b=m[2].replace(/^\./,'');if(!FULL.test(a)||FULL.test(b))return[a,b];const A=a.split('.'),B=b.split('.');return[a,[...A.slice(0,4-B.length),...B].join('.')]}
 /* 網段：CIDR、IP 加遮罩、10.1.1.x、10.1.1.0~255、只寫 /24 */
 function netOf(v){const s=nz(v).replace(/\s*\/\s*/g,'/');if(!s)return null;let m;
   if(/^\/\d{1,2}$/.test(s))return lenOf(s)?{size:s}:null;
@@ -627,55 +636,74 @@ function netOf(v){const s=nz(v).replace(/\s*\/\s*/g,'/');if(!s)return null;let m
   if(FULL.test(s)&&IP.n(s)!==null)return{ip:IP.n(s),bare:true};return null}
 
 /* ---------- 判斷欄位 ---------- */
-const blank=r=>!r||r.every(x=>!nz(x)),isData=x=>/^\d+$/.test(nz(x))||/\d{1,3}\.\d{1,3}\.\d{1,3}/.test(nz(x))||YES.test(nz(x))||NO.test(nz(x));
+const blank=r=>!r||r.every(x=>!nz(x)),isData=x=>/^\d+$/.test(nz(x))||/\d{1,3}\.\d{1,3}\.\d{1,3}/.test(nz(x))||!field(x)&&!SKIP.test(low(x))&&(YES.test(tw(x))||NO.test(tw(x)));
 function byHead(T){let best=null;const W=Math.max(0,...T.slice(0,60).map(r=>r?r.length:0));
-  const score=(L,at,two)=>{const map=[],seen=new Set;for(let i=0;i<W;i++){const k=field(L[i]);map[i]=k&&!seen.has(k)?k:'';if(k)seen.add(k)}const n=seen.size;if(n<2||!(seen.has('vid')||seen.has('net')||seen.has('gw')))return;const s=n*10-(two?5:0);if(!best||s>best.s)best={s,at,two,map,head:L.map(nz)}};
-  T.slice(0,40).forEach((r,i)=>{if(blank(r)||r.filter(x=>isData(x)).length>1)return;score(r,i,false);
+  const score=(L,at,two)=>{const map=[],seen=new Set;for(let i=0;i<W;i++){let k=field(L[i]);if(k==='name'&&seen.has(k))k='use';map[i]=k&&(!seen.has(k)||MANY.includes(k))?k:'';if(k)seen.add(k)}const n=seen.size;if(n<2||!(seen.has('vid')||seen.has('net')||seen.has('gw')))return;const s=n*10+(two?two>1?1:-5:0);if(!best||s>best.s)best={s,at,two,map,head:L.map(nz)}};
+  T.slice(0,40).forEach((r,i)=>{if(blank(r)||r.filter(x=>isData(x)).length>1)return;score(r,i,0);
     /* 兩層標題：上層是合併儲存格，往右補滿後和下層接起來 */
-    const b=T[i+1];if(b&&!blank(b)&&!b.some(isData)){let u='';const top=[];for(let k=0;k<W;k++){if(nz(r[k]))u=r[k];top[k]=nz(b[k])?u:nz(r[k])}score(top.map((x,k)=>nz(x+' '+(b[k]??''))),i,true)}});
+    const b=T[i+1];if(b&&!blank(b)&&!b.some(isData)){let u='';const top=[];for(let k=0;k<W;k++){if(nz(r[k]))u=r[k];top[k]=nz(b[k])?u:nz(r[k])}score(top.map((x,k)=>nz(x)===nz(b[k])?nz(x):nz(x+' '+(b[k]??''))),i,r.filter(x=>nz(x)).length>1&&r.some(x=>field(x))?2:1)}});
   return best}
 function byBody(T){const R=T.filter(r=>!blank(r)).slice(0,200),W=Math.max(0,...R.map(r=>r.length)),map=Array(W).fill(''),used=new Set,col=i=>R.map(r=>nz(r[i])).filter(Boolean),pc=(L,f)=>L.length?L.filter(f).length/L.length:0,set=(i,k)=>{if(!used.has(k)&&!map[i]){map[i]=k;used.add(k)}},each=f=>{for(let i=0;i<W;i++)if(!map[i]){const L=col(i);if(L.length)f(L,i)}};
   each((L,i)=>{if(pc(L,x=>{const n=netOf(x);return n&&n.c})>.6)set(i,'net')});each((L,i)=>{if(pc(L,x=>FULL.test(x)&&/^255\./.test(x)||/^\/\d+$/.test(x))>.6)set(i,'mask')});
   each((L,i)=>{if(pc(L,x=>range(x))>.6)set(i,'dr')});each((L,i)=>{if(pc(L,x=>FULL.test(x))>.6)set(i,!used.has('net')&&pc(L,x=>/\.0$/.test(x))>.6?'net':'gw')});
   each((L,i)=>{if(pc(L,x=>vidOf(x))>.7&&new Set(L).size>L.length*.6)set(i,'vid')});each((L,i)=>{if(pc(L,x=>hostsOf(x)!==null)>.6)set(i,'hosts')});each((L,i)=>{if(pc(L,x=>YES.test(x)||NO.test(x))>.8)set(i,'dhcp')});
   each((L,i)=>{if(pc(L,x=>/^[\x21-\x7e][\x20-\x7e]*$/.test(x))>.6)set(i,'name')});each((L,i)=>set(i,'use'));each((L,i)=>set(i,'note'));return{at:-1,map,head:[]}}
-function guess(T){const g=byHead(T)||byBody(T),start=g.at+1+(g.two?1:0),W=Math.max(0,...T.slice(0,500).map(r=>r?r.length:0));for(let i=0;i<W;i++)g.map[i]=g.map[i]||'';
+/* 「CIDR」「Prefix」有人寫網段、有人只寫長度；網段和遮罩的標題都用內容再確認一次 */
+function recheck(T,g,start){const R=T.slice(start,start+200),pc=(i,f)=>{const L=R.map(r=>nz(r?.[i])).filter(Boolean);return L.length?L.filter(f).length/L.length:0},isN=x=>{const n=netOf(x);return!!(n&&(n.c||n.r||n.bare&&!/^255\./.test(x)))},isM=x=>lenOf(x)!==null;
+  const C=g.head.map((h,i)=>i).filter(i=>/^(net|mask)$/.test(field(g.head[i])));if(!C.some(i=>pc(i,isN)>.5||pc(i,isM)>.5))return;for(const i of C)g.map[i]='';
+  const n=[...C.filter(i=>field(g.head[i])==='net'),...C].find(i=>pc(i,isN)>.5),m=[...C.filter(i=>field(g.head[i])==='mask'),...C].find(i=>i!==n&&pc(i,isM)>.5);if(n!==undefined)g.map[n]='net';if(m!==undefined)g.map[m]='mask'}
+function guess(T){const g=byHead(T)||byBody(T),start=g.at+1+(g.two?1:0),W=Math.max(0,...T.slice(0,500).map(r=>r?r.length:0));if(g.at>=0)recheck(T,g,start);for(let i=0;i<W;i++)g.map[i]=g.map[i]||'';
+  const txt=r=>(r||[]).map(nz).join('|').replace(/\|+$/,'');
   /* 完全空白的欄不用列出來 */
   const cols=[];for(let i=0;i<W;i++){const s=[];for(let k=start;k<T.length&&s.length<3;k++)if(nz(T[k]?.[i]))s.push(nz(T[k][i]));if(s.length||g.head[i])cols.push({i,head:g.head[i]||'',eg:s})}
-  return{start,map:g.map,head:g.head,cols,hasHead:g.at>=0,n:g.map.filter(Boolean).length}}
+  return{start,map:g.map,head:g.head,rep:g.at>=0?new Set(T.slice(g.at,start).map(txt)):new Set,cols,hasHead:g.at>=0,n:g.map.filter(Boolean).length}}
 
 /* ---------- 轉成規劃表的列 ---------- */
-function take(T,g){const rows=[],skip=[],notes=[],at=k=>g.map.indexOf(k),noMask=[],odd=[],hasD=['dhcp','dr','ds','de'].some(k=>at(k)>=0);
-  for(let i=g.start;i<T.length;i++){const R=T[i];if(blank(R))continue;const L=R.map(nz),o={vid:'',name:'',use:'',hosts:'',fixed:'',dhcp:!hasD,note:'',gw:'',ds:'',de:''},left=[],V=k=>at(k)>=0?L[at(k)]||'':'',extra=[];
-    if(g.hasHead&&L.filter(Boolean).length>1&&L.every((x,k)=>!x||x===g.head[k]))continue; /* 換頁重複的標題 */
-    let v=V('vid');const q=v?vidOf(v):null;if(q){o.vid=q.v;if(q.x)left.push(q.x)}else if(v)left.push(v);
-    let n=netOf(V('net')),mk=lenOf(V('mask')),gwT=V('gw'),gm=gwT?new RegExp('^('+O4+')(?:\\s*/\\s*|\\s+)('+O4+'|\\d{1,2})$').exec(gwT):null;if(V('net')&&!n)left.push(V('net'));if(V('mask')&&mk===null&&!NONE.test(V('mask')))left.push(V('mask'));
+function take(T,g){
+  const rows=[],skip=[],notes=[],at=k=>g.map.indexOf(k),noMask=[],odd=[],wide=[],many=[],lab=k=>g.head[at(k)]||FIELD[k];let bad=0;
+  /* 標題只寫「起始 IP、結束 IP」時，可能是整段可用範圍，不一定是 DHCP */
+  const loose=at('ds')>=0&&!/dhcp|發放|配發|動態/i.test(tw(g.head[at('ds')]||'')),hasD=['dhcp','dr'].some(k=>at(k)>=0)||!loose&&(at('ds')>=0||at('de')>=0);
+  for(let i=g.start;i<T.length;i++){const R=T[i];if(blank(R)||R.every(x=>/^[-=:+|\s]*$/.test(String(x??''))))continue;const L=R.map(nz);for(const x of R)if(BADV.test(String(x??'').trim()))bad++;
+    if(g.rep.has(L.join('|').replace(/\|+$/,'')))continue; /* 換頁重複的標題 */
+    const o={vid:'',name:'',use:'',hosts:'',fixed:'',dhcp:!hasD,note:'',gw:'',ds:'',de:''},left=[],extra=[],id=()=>o.vid||'第 '+(i+1)+' 列';
+    const V=k=>at(k)>=0?L[at(k)]||'':'',raw=k=>at(k)>=0?String(R[at(k)]??''):'',all=(k,j)=>[...new Set(g.map.map((q,c)=>q===k?L[c]||'':'').filter(x=>x&&!/^(無|n\/a|-|－|—)$/i.test(x)))].join(j);
+    let v=V('vid');const q=v?vidOf(v):null;if(q){o.vid=q.v;if(q.x)left.push(q.x)}else if(v&&!NONE.test(v))g.hasHead?extra.push('VLAN：'+v):left.push(v);
+    let n=netOf(raw('net').split(/[\n;；]/).find(x=>netOf(x))??V('net')),mk=lenOf(V('mask')),gwT=V('gw'),gm=gwT?new RegExp('^('+O4+')(?:\\s*/\\s*|\\s+)('+O4+'|\\d{1,2})$').exec(gwT):null;
+    if(V('net')&&!n&&!NONE.test(V('net')))left.push(V('net'));if(V('mask')&&mk===null&&!NONE.test(V('mask')))left.push(V('mask'));
+    const two=V('net').match(new RegExp(O4+' ?/ ?\\d{1,2}','g'))||[];if(two.length>1){extra.push('另有網段 '+two.slice(1).join('、'));many.push(id())}
     if(gm){gwT=gm[1];mk=mk??lenOf(gm[2])}
-    v=V('hosts');if(v){const x=hostsOf(v);x!==null?o.hosts=x:NONE.test(v)||left.push(v)}o.name=V('name');o.use=V('use');if(V('note'))extra.push(V('note'));
+    v=V('hosts');if(v&&!NONE.test(v)){const x=hostsOf(v),m=/(\d+)\s*(?:-|~|到|至)\s*(\d+)/.exec(v);if(x!==null)o.hosts=x;else if(m){o.hosts=String(Math.max(+m[1],+m[2]));extra.push('台數寫 '+v)}else if(/\d/.test(v)&&!netOf(v))extra.push('台數：'+v);else if(!YES.test(v)&&!NO.test(v))left.push(v)}
+    o.name=V('name');if(NONE.test(o.name))o.name='';o.use=all('use',' ');if(all('note','；'))extra.push(all('note','；'));
     /* 標題空白、或格子內容和欄位不合的，看內容再放一次 */
     L.forEach((x,k)=>{if(x&&!g.map[k]&&!g.head[k])left.push(x)});
     for(const x of left){const c=netOf(x),h=hostsOf(x);if(!o.vid&&vidOf(x)&&!g.map.includes('vid'))o.vid=vidOf(x).v;else if(!n&&c&&(c.c||c.size||c.bare))n=c;else if(!o.hosts&&h!==null)o.hosts=h;else if(!NONE.test(x)){if(!o.name&&/^[\x20-\x7e]+$/.test(x))o.name=x;else if(!o.use)o.use=x;else extra.push(x)}}
     if(o.name&&!o.use&&/[^\x20-\x7e]/.test(o.name)){o.use=o.name;o.name=''}if(o.use===o.name)o.use='';
     if(!o.vid&&!n&&!gm){skip.push({i:i+1,t:L.filter(Boolean).join(' ')});continue}
     /* 網段 */
-    let c=null;const gn=IP.n(gwT);if(n){if(n.c)c=n.c;else if(n.size)o.fixed=n.size;else{let l=mk;if(l==null&&n.bare){l=24;noMask.push(o.vid||'第 '+(i+1)+' 列')}if(n.r){const a=n.r[0];c=IP.cidr(IP.s(a)+'/24');if(!IP.has(c,n.r[1]))c=null;else odd.push(o.vid||'第 '+(i+1)+' 列')}else c=IP.cidr(IP.s(n.ip)+'/'+l)}}
+    let c=null;const gn=IP.n(gwT);if(n){if(n.c)c=n.c;else if(n.size)o.fixed=n.size;else{let l=mk;if(l==null&&n.bare){l=24;noMask.push(id())}if(n.r){const a=n.r[0];c=IP.cidr(IP.s(a)+'/'+(mk??24));if(!IP.has(c,n.r[1])){c=null;extra.push('網段：'+V('net'))}else if(mk==null)odd.push(id())}else c=IP.cidr(IP.s(n.ip)+'/'+l)}}
     else if(gn!==null&&mk!=null)c=IP.cidr(gwT+'/'+mk);else if(mk!=null)o.fixed='/'+mk;
     if(c)o.fixed=IP.str(c);
     /* 閘道：直接寫在網段欄的主機 IP（例如 10.1.1.254/24）也算 */
     const rel=t=>{const m=/^\.?(\d{1,3})$/.exec(t);return m?m[1]==='1'?'first':m[1]==='254'?'last':'+'+ +m[1]:t},pos=t=>{if(!c)return rel(t);const x=Plan.spot(c,t);return x!==null&&x!==undefined&&IP.has(c,x)?Plan.mark(c,x):t};
     if(gwT&&!NONE.test(gwT)){if(gn!==null||/^\.?\d{1,3}(\.\d{1,3}){0,2}$/.test(gwT))o.gw=pos(gwT);else extra.push('閘道：'+gwT)}else if(c&&n&&n.ip&&!n.bare&&n.ip!==c.net&&n.ip!==c.end)o.gw=pos(IP.s(n.ip));
-    /* DHCP */
-    let y=null;const d=V('dhcp');if(d){const r=range(d);if(r)y=r;else if(YES.test(d))o.dhcp=true;else if(!NO.test(d)){o.dhcp=true;extra.push('DHCP：'+d)}}
-    const dr=V('dr');if(dr&&!NONE.test(dr)){const r=range(dr);if(r)y=r;else if(YES.test(dr))o.dhcp=true;else if(!NO.test(dr))extra.push('DHCP 範圍：'+dr);const more=dr.split(/[,;、\n]/).slice(1).join('、').trim();if(r&&more)extra.push('DHCP 另有 '+more)}
-    const s=V('ds'),e=V('de');if(s&&!NONE.test(s)||e&&!NONE.test(e))y=[NONE.test(s)?'':s,NONE.test(e)?'':e];
+    /* DHCP。一格寫好幾段時只用第一段，其他的寫進備註 */
+    let y=null;const seg=k=>{const t=raw(k),r=range(t);if(!r)return null;const m=t.split(/[,，;；、\n]/).slice(1).map(nz).filter(Boolean).join('、');if(m){extra.push('DHCP 另有 '+m);many.push(id())}return r};
+    const d=tw(V('dhcp'));if(d){if((y=seg('dhcp')));else if(YES.test(d))o.dhcp=true;else if(!NO.test(d)){o.dhcp=true;extra.push('DHCP：'+V('dhcp'))}}
+    const dr=tw(V('dr'));if(dr&&!NONE.test(dr)){const r=seg('dr');if(r)y=r;else if(YES.test(dr))o.dhcp=true;else if(!NO.test(dr))extra.push('DHCP 範圍：'+V('dr'))}
+    const s=V('ds'),e=V('de');if(s&&!NONE.test(s)||e&&!NONE.test(e)){y=[NONE.test(s)?'':s,NONE.test(e)?'':e];
+      if(loose&&c){const a=Plan.spot(c,y[0]),b=Plan.spot(c,y[1]),z=o.gw?Plan.spot(c,o.gw):null;if(a!=null&&b!=null&&(a<=c.net+1&&b>=c.end-1||z!=null&&z>=a&&z<=b)){y=null;wide.push(id())}}}else if(loose&&s&&e)o.dhcp=false;
     if(y){o.dhcp=true;const off=t=>{if(!t)return'';const p=pos(t);return p==='first'?'+1':p==='last'&&c?'+'+(c.end-1-c.net):p};o.ds=off(y[0]);o.de=off(y[1])}
     o.note=extra.join('；');rows.push(o)}
-  const some=l=>l.slice(0,8).join('、')+(l.length>8?' 等 '+l.length+' 個':'');
+  const some=l=>[...new Set(l)].slice(0,8).join('、')+(new Set(l).size>8?' 等 '+new Set(l).size+' 個':'');
   if(noMask.length)notes.push('沒有寫遮罩，先當成 /24：VLAN '+some(noMask));if(odd.length)notes.push('網段寫的是一段 IP，先當成 /24：VLAN '+some(odd));
+  if(wide.length)notes.push('「'+lab('ds')+'」到「'+lab('de')+'」包含閘道，當成整段可用範圍，不是 DHCP 範圍：VLAN '+some(wide));
+  if(many.length)notes.push('一格裡有好幾段，只用第一段，其他的寫在備註：VLAN '+some(many));if(bad)notes.push('有 '+bad+' 格是 Excel 的錯誤值（例如 #REF!），當成空白');
   return{rows,skip,notes}}
+/* 直向合併的儲存格（例如一個樓層跨好幾列），每一列都補上同樣的內容 */
+function fill(s){const T=s.rows.map(r=>[...r]);for(const[r1,c1,r2]of s.merges||[]){const v=T[r1]?.[c1];if(v===undefined||v==='')continue;for(let r=r1+1;r<=r2&&r<T.length;r++){while(T[r].length<=c1)T[r].push('');if(T[r][c1]==='')T[r][c1]=v}}return T}
 /* 挑最像規劃表的分頁 */
 const best=S=>S.map((s,i)=>{const g=guess(s.rows),r=take(s.rows,g);return{i,k:r.rows.filter(x=>x.vid).length*(g.hasHead?4:1)+g.n}}).sort((a,b)=>b.k-a.k||a.i-b.i)[0]?.i??0;
-return{FIELD,decode,cells,guess,take,best,range,netOf,vidOf,field}})();
+return{FIELD,MANY,fill,decode,cells,guess,take,best,range,netOf,vidOf,field}})();
 
 // © 2026 TING 版權所有
 /* 交換器面板：每個埠的 VLAN、用途、標示。資料放在機櫃設備的 pn 欄位，跟著機櫃一起備份 */
@@ -889,11 +917,13 @@ async function read(buf){
   for(const s of T(X(await z.text('xl/workbook.xml')),'sheet').slice(0,60)){
     const id=[...s.attributes].find(a=>a.localName==='id'&&a.name!=='sheetId'),tg=rel[id&&id.value]||'',f=tg.startsWith('/')?tg.slice(1):'xl/'+tg;if(!z.has(f)||!/worksheets/.test(f))continue;
     const rows=[];
-    T(X(await z.text(f)),'row').slice(0,5000).forEach((r,i)=>{const n=+r.getAttribute('r')||i+1,a=[];let k=0;
+    const doc=X(await z.text(f));T(doc,'row').slice(0,5000).forEach((r,i)=>{const n=+r.getAttribute('r')||i+1,a=[];let k=0;
       for(const c of T(r,'c')){const m=/^([A-Z]+)/.exec(c.getAttribute('r')||'');if(m)k=[...m[1]].reduce((q,h)=>q*26+h.charCodeAt(0)-64,0)-1;if(k>=200)break;const ty=c.getAttribute('t'),vv=T(c,'v')[0]?.textContent;
         a[k++]=ty==='s'?ss[+vv]??'':ty==='inlineStr'?str(c):ty==='e'||vv===undefined?'':ty==='str'?vv:ty==='b'?(vv==='1'?'是':'否'):vv===''?'':Number(vv)}
       if(n<=5000)rows[n-1]=[...a].map(q=>q??'')});
-    out.push({name:s.getAttribute('name'),rows:[...rows].map(r=>r||[])})}
+    /* 直向合併的範圍：[起始列, 欄, 結束列] */
+    const RC=t=>{const m=/^([A-Z]+)(\d+)$/.exec(t||'');return m?[m[2]-1,[...m[1]].reduce((q,h)=>q*26+h.charCodeAt(0)-64,0)-1]:null},merges=[];for(const e of T(doc,'mergeCell').slice(0,5000)){const[a,b]=(e.getAttribute('ref')||'').split(':').map(RC);if(a&&b&&b[0]>a[0])merges.push([a[0],a[1],b[0]])}
+    out.push({name:s.getAttribute('name'),rows:[...rows].map(r=>r||[]),merges})}
   return out}
 return{Sheet,table,racks,book,sheetNames,read,col,wide,MIME}})();
 
@@ -1762,7 +1792,7 @@ class An{
     if(pr===6&&h+20<=e){if(F)this.tcp(F,dir,h,e,end,id)}
     else if(pr===17&&h+8<=e)this.udp(s,d,sp,dp,h+8,Math.min(e,end));
     else if(pr===1&&h+8<=e)this.ic(s,d,h,Math.min(e,end))}
-  zero(){return{pk:[0,0],by:[0,0],t0:this.T,t1:this.T,d:[{},{}],rt:0,rd:[0,0],seg:0,dup:0,zw:0,gap:0,ar:0,vlan:this.vlan}}
+  zero(){return{pk:[0,0],by:[0,0],t0:this.T,t1:this.T,d:[{},{}],rt:0,rd:[0,0],oo:0,od:[0,0],seg:0,dup:0,zw:0,gap:0,ar:0,vlan:this.vlan}}
   host(ip,i,len){let x=this.ho.get(ip);if(!x){if(this.ho.size>=LIM)return;this.ho.set(ip,x=[0,0,0,0])}x[i]+=len;x[i+2]++}
   srv(sp,dp){const a=SVC[sp]&&sp<49152,b=SVC[dp]&&dp<49152;return a&&!b?1:!a&&b?0:sp<1024&&dp>=1024?1:0}
   tcp(F,dir,h,e,end,id){const b=this.B,fg=b[h+13],seq=n4(b,h+4),hl=(b[h+12]>>4)*4,win=b2(b,h+14),D=F.d[dir],pl=Math.max(0,end-h-hl),t=this.T;
@@ -1774,11 +1804,15 @@ class An{
     if(D.t0===undefined||this.tt<D.t0)D.t0=this.tt;if(D.t1===undefined||this.tt>D.t1)D.t1=this.tt;
     if(fg&1)F.fin=true;
     if(D.ids===undefined)D.ids=[];if(pl>0){F.seg++;D.data=(D.data||0)+1}
-    if(D.nx===undefined)D.nx=(seq+pl)>>>0;else{const df=(seq-D.nx)|0,en=(seq+pl)>>>0;if(pl>0&&df<0){if(pl===1&&df===-1){}else if(D.ids.some(x=>x[0]===seq&&x[1]===id&&id))F.dup++;else{F.rt++;F.rd[dir]++}}else if(df>0&&pl>0)F.gap++;if(((en-D.nx)|0)>0)D.nx=en}
+    if(D.nx===undefined)D.nx=(seq+pl)>>>0;else{const df=(seq-D.nx)|0,en=(seq+pl)>>>0;if(pl>0&&df<0){if(pl===1&&df===-1){}else if(D.ids.some(x=>x[0]===seq&&x[1]===id&&id))F.dup++;else if(this.late(D,seq,en,id,t)){F.oo++;F.od[dir]++}else{F.rt++;F.rd[dir]++}}
+      else if(df>0){if(pl>0)F.gap++;if(df<1e8){(D.ho=D.ho||[]).push([D.nx,seq,id,t]);if(D.ho.length>64)D.ho.shift()}}if(((en-D.nx)|0)>0)D.nx=en}
     if(pl>0){D.ids.push([seq,id]);if(D.ids.length>32)D.ids.shift()}
     if(win===0&&!(fg&5))F.zw++;
     if(pl>5&&h+hl+6<=e)this.app(F,dir,h+hl,Math.min(e,end))}
-  flip(F){[F.a,F.b]=[F.b,F.a];[F.ap,F.bp]=[F.bp,F.ap];F.pk.reverse();F.by.reverse();F.d.reverse();F.rd.reverse();const k=F.a+'|'+F.ap+'|'+F.b+'|'+F.bp+'|'+F.p,o=F.b+'|'+F.bp+'|'+F.a+'|'+F.ap+'|'+F.p;this.fl.delete(o);this.fl.set(k,F)}
+  /* 序號比較小的資料段：如果是第一次收到，而且比「先到的那個封包」更早送出，就只是順序亂掉，不是重送。
+     用 IP 識別碼判斷誰先送出；沒有識別碼就看時間差，3 毫秒內算亂序（和 Wireshark 一樣） */
+  late(D,seq,en,id,t){const i=(D.ho||[]).findIndex(q=>((seq-q[0])|0)>=0&&((q[1]-seq)|0)>0);if(i<0)return false;const[lo,hi,hid,ht]=D.ho[i],n=[];if(((seq-lo)|0)>0)n.push([lo,seq,hid,ht]);if(((hi-en)|0)>0)n.push([en,hi,hid,ht]);D.ho.splice(i,1,...n);const d=(hid-id)&65535;return t-ht<=.003||!!(hid&&id)&&d>0&&d<4096&&t-ht<1}
+  flip(F){[F.a,F.b]=[F.b,F.a];[F.ap,F.bp]=[F.bp,F.ap];F.pk.reverse();F.by.reverse();F.d.reverse();F.rd.reverse();F.od.reverse();const k=F.a+'|'+F.ap+'|'+F.b+'|'+F.bp+'|'+F.p,o=F.b+'|'+F.bp+'|'+F.a+'|'+F.ap+'|'+F.p;this.fl.delete(o);this.fl.set(k,F)}
   /* HTTP 錯誤頁的標題，用來認出防火牆的阻擋頁 */
   title(F,o,e){const b=this.B;F.hb=(F.hb||0)+e-o;if(F.hb>131072)return;for(let i=o;i+8<e;i++)if(b[i]===60&&(b[i+1]|32)===116&&/^<title>$/i.test(txt(b,i,7))){let j=i+7;while(j<e&&b[j]!==60&&j-i<127)j++;const s=u8(b,i+7,j-i-7);if(s){F.ti=s;return}}}
   cert(F,o,e){const b=this.B;while(o+11<=e&&b[o]===22&&b[o+1]===3){const z=o+5+b2(b,o+3);let p=o+5;while(p+4<=e&&p<z){const l=b[p+1]*65536+b2(b,p+2);if(b[p]===11){F.is=issuer(b,p+10,e)||'';return}p+=4+l}o=z}}
@@ -1803,7 +1837,7 @@ class An{
     if((dp===161||dp===162||sp===161)&&b[o]===0x30){let p=o+2;if(b[o+1]&128)p+=b[o+1]&127;if(b[p]===2&&b[p+1]===1&&b[p+2]<2)this.clear('SNMP v'+(b[p+2]?'2c':'1'),sp===161?s:d)}
     else if(dp===69)this.clear('TFTP',d)}
   ic(s,d,h,e){const b=this.B,ty=b[h],c=b[h+1];if(ty===8||ty===0){const id=n4(b,h+4),k=ty===8?s+'|'+d+'|'+id:d+'|'+s+'|'+id;if(ty===8){if(this.ping.size<LIM)this.ping.set(k,{s,d,t:this.T,l:this.tt})}else{const x=this.ping.get(k);if(x)x.ok=true}return}
-    if([3,5,11,12].includes(ty)){let to='',po=0,pg=null;if(h+28<=e&&b[h+8]>>4===4){const p=b[h+17],hl=(b[h+8]&15)*4,q=h+8+hl;if((p===6||p===17)&&q+4<=e)po=b2(b,q+2);if(p===1&&q+8<=e&&b[q]===8)pg=this.ping.get(n4(b,h+20)+'|'+n4(b,h+24)+'|'+n4(b,q+4));if(pg)pg.er={ty,c,s};to=IP.s(n4(b,h+24))+((p===6||p===17)&&h+8+hl+4<=e?' '+IPP[p]+' '+b2(b,h+8+hl+2):'')}const k=ty+'|'+c+'|'+s+'|'+to,x=this.icmp.get(k)||{ty,c,s,to,po,pg:0,t:this.T,self:to===IP.s(typeof s==='number'?s:0)||to.startsWith(IP.s(typeof s==='number'?s:0)+' '),n:0,h:new Set,mtu:ty===3&&c===4?b2(b,h+6):0};x.n++;if(pg)x.pg++;if(x.h.size<50)x.h.add(d);if(this.icmp.size<LIM)this.icmp.set(k,x)}}
+    if([3,5,11,12].includes(ty)){let to='',po=0,pg=null;if(h+28<=e&&b[h+8]>>4===4){const p=b[h+17],hl=(b[h+8]&15)*4,q=h+8+hl;if((p===6||p===17)&&q+4<=e)po=b2(b,q+2);if(p===1&&q+8<=e&&b[q]===8)pg=this.ping.get(n4(b,h+20)+'|'+n4(b,h+24)+'|'+n4(b,q+4));if(pg)pg.er={ty,c,s};to=IP.s(n4(b,h+24))+((p===6||p===17)&&h+8+hl+4<=e?' '+IPP[p]+' '+b2(b,h+8+hl+2):'')}const k=ty+'|'+c+'|'+s+'|'+to,x=this.icmp.get(k)||{ty,c,s,to,po,pg:0,t:this.T,self:to===IP.s(typeof s==='number'?s:0)||to.startsWith(IP.s(typeof s==='number'?s:0)+' '),n:0,h:new Set,mtu:ty===3&&c===4?b2(b,h+6):0};x.n++;if(pg)x.pg++;if(pg?pg.l<=32:po>=33434&&po<=33534)x.lo=(x.lo||0)+1;if(x.h.size<50)x.h.add(d);if(this.icmp.size<LIM)this.icmp.set(k,x)}}
   /* ---------- 整理成結果 ---------- */
   done(rd){const ip=x=>typeof x==='number'?IP.s(x):x,F=[],add=(lv,t,d,f)=>F.push({lv,t,d,f}),end=this.t1,dur=Math.max(0,this.t1-this.t0),S=(m,n)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,n),fa=x=>(String(ip(x)).includes(':')?'ipv6':'ip')+'.addr=='+ip(x);
     const more=(l,n)=>l.length>n?' 等 '+l.length+' 個':'',fl=[...this.fl.values()],tcp=fl.filter(f=>f.p===6),grp=(L,k)=>{const m=new Map;for(const x of L){const q=k(x);m.has(q)?m.get(q).push(x):m.set(q,[x])}return[...m.values()].sort((a,b)=>b.length-a.length)};
@@ -1811,12 +1845,15 @@ class An{
     for(const f of tcp)f.st=st(f);
     for(const g of grp(tcp.filter(f=>f.st==='沒有回應'&&(f.sr||end-f.syn>3)),f=>f.b+'|'+f.bp).slice(0,20)){const f=g[0],c=[...new Set(g.map(x=>ip(x.a)))];add('err',`${ip(f.b)} 的 TCP ${f.bp}${SVC[f.bp]?'（'+SVC[f.bp]+'）':' '}沒有回應`,`${g.length} 次連線送出 SYN 都沒有收到回覆，來自 ${c.slice(0,4).join('、')}${more(c,4)}。可能被防火牆丟棄、主機沒開、路由不通，或回程走了別條路`,`${fa(f.b)} && tcp.port==${f.bp} && tcp.flags.syn==1`)}
     for(const g of grp(tcp.filter(f=>f.st==='被拒絕'),f=>f.b+'|'+f.bp).slice(0,20)){const f=g[0];add('err',`${ip(f.b)} 的 TCP ${f.bp}${SVC[f.bp]?'（'+SVC[f.bp]+'）':' '}拒絕連線`,`${g.length} 次連線一開始就收到 RST。通常是服務沒有啟動，或防火牆設定成主動拒絕`,`${fa(f.b)} && tcp.port==${f.bp} && tcp.flags.reset==1`)}
-    const seg=tcp.reduce((n,f)=>n+f.seg,0),rt=tcp.reduce((n,f)=>n+f.rt,0),dup=tcp.reduce((n,f)=>n+f.dup,0),rr=seg?rt/seg*100:0;
+    /* 被防火牆擋下的連線，重送的是阻擋頁，不能代表線路品質 */
+    const good=tcp.filter(f=>f.st!=='被擋下'),seg=good.reduce((n,f)=>n+f.seg,0),rt=good.reduce((n,f)=>n+f.rt,0),oo=good.reduce((n,f)=>n+f.oo,0),dup=tcp.reduce((n,f)=>n+f.dup,0),rr=seg?rt/seg*100:0;
     const af=tcp.filter(f=>f.ar>3).sort((a,b)=>b.ar-a.ar),an=af.reduce((n,f)=>n+f.ar,0);if(an>20)add('warn',`連線已經中斷，對方還一直送資料（${an.toLocaleString()} 個封包）`,`${af.length} 條連線在一方送出 RST 之後，另一方還繼續重送。最多的是 ${top(af,f=>f.b+'|'+f.bp).map(g=>ip(g[0].b)+':'+g[0].bp+(nm(g[0])?'（'+nm(g[0])+'）':'')+' '+g.reduce((n,f)=>n+f.ar,0).toLocaleString()+' 個').join('、')}。這不是線路掉封包，沒有算進重送率；常見於防火牆送出的阻擋頁`,'tcp.analysis.spurious_retransmission');
     /* 防火牆的阻擋頁，和 TTL 對不上的 RST */
     const who=f=>nm(f)||ip(f.b)+':'+f.bp;for(const g of grp(tcp.filter(f=>f.st==='被擋下'),f=>f.ti).slice(0,8)){const f=g[0],W=grp(g,who);add('err',`網頁被擋下：${who(W[0][0])}${more(W,1)}`,`${g.length} 條連線收到的不是網站內容，是標題為「${f.ti}」的頁面（HTTP ${f.hc}）：${W.slice(0,6).map(w=>who(w[0])+'（'+w.length+' 條）').join('、')}${more(W,6)}。這是防火牆或代理伺服器的阻擋頁，請查它的應用程式控管或網頁過濾紀錄`,'http.response.code=='+f.hc)}
     const fk=tcp.filter(f=>f.rst===1&&f.d[1].t0!==undefined&&(f.rl>f.d[1].t1+2||f.rl<f.d[1].t0-2));if(fk.length>=3){const x=[...new Set(fk.map(f=>f.rl))].sort((a,b)=>a-b),y=fk.flatMap(f=>[f.d[1].t0,f.d[1].t1]);add('warn',`${fk.length} 條連線的 RST 不像是伺服器本人送的`,`RST 的 TTL 是 ${x.slice(0,4).join('、')}，同一台伺服器的其他封包是 ${Math.min(...y)}${Math.max(...y)>Math.min(...y)?' 到 '+Math.max(...y):''}，多半是中間的防火牆把連線切斷（應用程式控管、IPS、網頁過濾）。最多的是 ${top(fk,who,5).map(g=>who(g[0])+'（'+g.length+' 條）').join('、')}`,'tcp.flags.reset==1 && ip.ttl=='+x[0])}
-    if(rt>=5&&rr>=1){const w=tcp.flatMap(f=>[[f.rd[0],ip(f.a)+' 送給 '+ip(f.b)+':'+f.bp],[f.rd[1],ip(f.b)+':'+f.bp+' 送給 '+ip(f.a)]]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,3);add(rr>=5?'err':'warn',`TCP 重送或亂序 ${rr.toFixed(1)}%`,`${seg.toLocaleString()} 個資料段中有 ${rt.toLocaleString()} 個。最多的是 ${w.map(x=>x[1]+'（'+x[0]+' 個）').join('、')}。常見原因是線路或無線掉封包、介面雙工不合、頻寬滿載`,'tcp.analysis.retransmission || tcp.analysis.out_of_order')}
+    const most=k=>good.flatMap(f=>[[f[k][0],ip(f.a)+' 送給 '+ip(f.b)+':'+f.bp],[f[k][1],ip(f.b)+':'+f.bp+' 送給 '+ip(f.a)]]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]+'（'+x[0]+' 個）').join('、');
+    if(rt>=5&&rr>=1)add(rr>=5?'err':'warn',`TCP 重送 ${rr.toFixed(1)}%`,`${seg.toLocaleString()} 個資料段中有 ${rt.toLocaleString()} 個。最多的是 ${most('rd')}。常見原因是線路或無線掉封包、介面雙工不合、頻寬滿載${good.length<tcp.length?'。沒有算進被防火牆擋下的連線':''}`,'tcp.analysis.retransmission');
+    if(oo>=20&&oo/seg>=.01)add(oo/seg>=.05?'warn':'info',`封包到達的順序亂掉 ${(oo/seg*100).toFixed(1)}%`,`${oo.toLocaleString()} 個資料段比較早送出卻比較晚到，資料沒有遺失。最多的是 ${most('od')}。常見於路徑上有兩條以上線路分擔流量、無線重傳，或 QoS 讓小封包先走。Wireshark 會把其中一部分標成重送`,'tcp.analysis.out_of_order || tcp.analysis.retransmission');
     if(dup>20&&seg&&dup/seg>.05)add('info','同一個封包抓到兩次',`有 ${dup.toLocaleString()} 個資料段重複出現而且 IP 識別碼相同，應該是鏡像埠同時抓了進和出，或鏡像了多個埠。這些沒有算進重送`,'');
     const zw=tcp.filter(f=>f.zw>2).sort((a,b)=>b.zw-a.zw);if(zw.length)add('warn','接收端來不及處理（視窗歸零）',`${zw.length} 條連線出現過，最多的是 ${ip(zw[0].a)} 和 ${ip(zw[0].b)}:${zw[0].bp}（${zw[0].zw} 次）。通常是主機或應用程式太慢，不是網路問題`,'tcp.analysis.zero_window');
     const rs=tcp.filter(f=>f.st==='被重設');if(rs.length>=5&&rs.length/tcp.length>.1){const g=grp(rs,f=>f.b+'|'+f.bp)[0],q=g[0];add('warn',`${rs.length} 條連線建立後被 RST 中斷`,`用戶端送的 ${rs.filter(f=>f.rst===0).length} 條，伺服器端送的 ${rs.filter(f=>f.rst===1).length} 條。最多的是 ${ip(q.b)}:${q.bp}（${g.length} 條）。有些程式會用 RST 結束連線，要搭配使用者的狀況判斷`,'tcp.flags.reset==1')}
@@ -1837,8 +1874,8 @@ class An{
     /* ICMP */
     const ic=[...this.icmp.values()].filter(x=>x.ty!==3||x.pg<x.n).sort((a,b)=>b.n-a.n),late=ic.filter(x=>x.ty===3&&x.c===3&&x.self&&x.po>=49152),ttl=ic.filter(x=>x.ty===11&&!x.c),alive=new Set(ttl.map(x=>x.s));
     for(const g of grp(late,x=>x.s).slice(0,5))add('info',`${ip(g[0].s)} 收到太晚到的回應`,`${g.reduce((n,x)=>n+x.n,0)} 次。程式已經不等了，回應才到，所以回報埠無法到達。常見於 DNS 重試，對連線沒有影響`,`icmp.type==3 && icmp.code==3 && ${fa(g[0].s)}`);
-    /* TTL 到期：多台輪流回報是 tracert，同一兩台一直回報才像迴圈 */
-    for(const g of grp(ttl,x=>x.to).slice(0,8)){const n=g.reduce((n,x)=>n+x.n,0),R=[...new Set(g.sort((a,b)=>a.t-b.t).map(x=>ip(x.s)))],tr=R.length>2||n<=6||g.every(x=>x.pg===x.n);add(tr?'info':'warn',(tr?'有人在做 tracert：':'TTL 到期，可能有路由迴圈：')+(g[0].to||'未知目的'),`${R.length>1?'依序經過 ':''}${R.slice(0,12).join('、')}${more(R,12)}，共回報 ${n} 次`,'icmp.type==11 && icmp.code==0')}
+    /* TTL 到期：原本的封包 TTL 就很小，或好幾台輪流回報，是 tracert；一般封包被同一兩台回報，才是迴圈 */
+    for(const g of grp(ttl,x=>x.to).slice(0,8)){const n=g.reduce((n,x)=>n+x.n,0),R=[...new Set(g.sort((a,b)=>a.t-b.t).map(x=>ip(x.s)))],tr=R.length>2||g.every(x=>x.lo===x.n);add(tr?'info':'err',(tr?'有人在做 tracert：':'TTL 到期，可能有路由迴圈：')+(g[0].to||'未知目的'),tr?`${R.length>1?'依序經過 ':''}${R.slice(0,12).join('、')}${more(R,12)}，共回報 ${n} 次`:`一般封包繞到 TTL 用完還沒到目的地，由 ${R.join('、')} 回報 ${n} 次。請到這幾台查往目的地的路由，看是不是互相指來指去`,'icmp.type==11 && icmp.code==0')}
     for(const x of ic.filter(x=>!late.includes(x)&&!ttl.includes(x)).slice(0,15)){const who=ip(x.s);if(x.ty===3){const bad=[0,1,4,9,10,13].includes(x.c)&&x.po!==137;add(bad?'err':'info',(UNR[x.c]||'無法到達（代碼 '+x.c+'）')+'：'+(x.to||'未知目的'),`${who} 回報 ${x.n} 次`+(x.c===4&&x.mtu?`，它的 MTU 是 ${x.mtu}`:'')+(x.po===137?'。UDP 137 是 Windows 查詢電腦名稱用的，通常不影響連線':''),`icmp.type==3 && icmp.code==${x.c}`)}else if(x.ty===11)add('warn','分段重組逾時',`${who} 回報 ${x.n} 次`,'icmp.type==11 && icmp.code==1');else if(x.ty===5)add('warn','收到 ICMP 轉向',`${who} 告訴主機改走別的閘道，${x.n} 次。檢查閘道和路由設定`,'icmp.type==5')}
     /* ping：TTL 到期的是 tracert 送的，不算沒有回應 */
     const pa=[...this.ping.values()].filter(x=>!(x.er&&x.er.ty===11)),pg=pa.filter(x=>!x.ok&&(x.er||end-x.t>2));for(const g of grp(pg,x=>x.s+'|'+x.d).slice(0,8)){const al=pa.filter(x=>x.s===g[0].s&&x.d===g[0].d).length,un=grp(g.filter(x=>x.er),x=>x.er.c+'|'+x.er.s),lv=g.length===al&&alive.has(g[0].d);
@@ -1868,10 +1905,10 @@ class An{
     const opts={};for(const x of dh)for(const c in x.opt){const k=c+'|'+x.opt[c];(opts[k]=opts[k]||{code:+c,hex:x.opt[c],n:0,srv:[...x.srv].join('、')}).n++}
     return{n:this.n,bytes:this.by,t0:this.t0,t1:this.t1,dur,find:F,proto:[...this.pr].map(([k,v])=>[k,v[0],v[1]]).sort((a,b)=>b[2]-a[2]),
       hosts:[...this.ho].map(([k,v])=>({ip:ip(k),tx:v[0],rx:v[1],pk:v[2]+v[3]})).sort((a,b)=>b.tx+b.rx-a.tx-a.rx),
-      flows:fl.map(f=>({a:ip(f.a),ap:f.ap,b:ip(f.b),bp:f.bp,p:IPP[f.p]||String(f.p),svc:SVC[f.bp]||'',pk:f.pk,by:f.by,dur:f.t1-f.t0,st:f.st||'',rt:f.rt,rtt:f.rtt,sni:nm(f),vlan:f.vlan})).sort((a,b)=>b.by[0]+b.by[1]-a.by[0]-a.by[1]),
+      flows:fl.map(f=>({a:ip(f.a),ap:f.ap,b:ip(f.b),bp:f.bp,p:IPP[f.p]||String(f.p),svc:SVC[f.bp]||'',pk:f.pk,by:f.by,dur:f.t1-f.t0,st:f.st||'',rt:f.rt,oo:f.oo,rtt:f.rtt,sni:nm(f),vlan:f.vlan})).sort((a,b)=>b.by[0]+b.by[1]-a.by[0]-a.by[1]),
       vlans:S(this.vl,200),vnis:[...this.vni],dns:{n:this.dn,avg:this.dc?this.ds/this.dc:null},sni:S(this.sni,200),
       dhcp:dh.map(x=>({mac:x.mac,host:x.host||'',vend:x.vend||'',ip:x.ip||'',srv:[...x.srv].join('、'),ty:x.ty.map(t=>DT[t]||t).join(' → ')})),dopt:Object.values(opts),
-      bins:Array.from(this.bin,x=>x||[0,0]),w:this.w,rt:rr,tcp:tcp.length}}}
+      bins:Array.from(this.bin,x=>x||[0,0]),w:this.w,rt:rr,oo:seg?oo/seg*100:0,tcp:tcp.length}}}
 function dname(b,s,o,e){const a=[];let p=o,ret=0,g=0;while(p<e&&g++<60){const n=b[p];if(n===0){return[a.join('.')||'.',ret||p+1]}if(n>=192){if(p+1>=e)return null;if(!ret)ret=p+2;p=s+((n&63)<<8|b[p+1]);continue}if(n>63||p+1+n>e)return null;a.push(txt(b,p+1,n));p+=1+n}return null}
 
 /* 過濾：IP、網段、埠，可以一起寫 */
@@ -2176,8 +2213,8 @@ function calc(){
   for(const x of plan.issues)if(x.row!==undefined&&x.lv==='err')lv[x.row]=1;
   plan.rows.forEach((r,i)=>{const c=tb.rows[i].cells;tb.rows[i].className=lv[i]?'err':'';
     c[7].textContent=r.net?IP.str(r.net):r.blank?'':'放不進去';
-    const[g,a,b]=['gw','ds','de'].map(k=>tb.rows[i].querySelector('input[data-k="'+k+'"]')),q=st.rows[i],put=(e,v,on,off)=>{if(document.activeElement!==e||e.value===e.was||!e.value)e.value=v;e.was=v;e.classList.toggle('own',on);e.disabled=!!off};
-    put(g,r.net?IP.s(r.vip):'',!!q.gw,!r.net);put(a,r.d1!==undefined?IP.s(r.d1):'',r.dhcp&&!!q.ds,!r.net);put(b,r.d2!==undefined?IP.s(r.d2):'',r.dhcp&&!!q.de,!r.net);const sl=g.nextSibling.querySelector('select');sl.value=!q.gw?'':q.gw==='first'||q.gw==='last'?q.gw:'*';sl.disabled=!r.net;
+    const[g,a,b]=['gw','ds','de'].map(k=>tb.rows[i].querySelector('input[data-k="'+k+'"]')),q=st.rows[i],put=(e,v,on,off)=>{const k=e.dataset.k,ng=!!r.ng?.includes(k);if(ng&&q[k])v=q[k][0]==='+'?IP.s(r.net.net+ +q[k].slice(1)):q[k];if(document.activeElement!==e||e.value===e.was||!e.value)e.value=v;e.was=v;e.classList.toggle('own',on);e.classList.toggle('ng',ng);e.setAttribute('aria-invalid',ng);e.disabled=!!off};
+    put(g,r.net?IP.s(r.vip):'',!!q.gw,!r.net);const d1=r.d1??r.dA,d2=r.d2??r.dB;put(a,d1!==undefined?IP.s(d1):'',r.dhcp&&!!q.ds,!r.net);put(b,d2!==undefined?IP.s(d2):'',r.dhcp&&!!q.de,!r.net);const sl=g.nextSibling.querySelector('select');sl.value=!q.gw?'':q.gw==='first'||q.gw==='last'?q.gw:'*';sl.disabled=!r.net;
     g.title=(r.sw1!==undefined?'虛擬 IP '+IP.s(r.vip)+'\n第 1 台 '+IP.s(r.sw1)+'\n第 2 台 '+IP.s(r.sw2)+'\n':'')+(q.gw?'這一列自己指定的，清空就回到統一設定':'可以直接改成別的 IP');a.title=b.title=!r.dhcp?'沒有發 DHCP。填了範圍會自動打開':q.ds||q.de?'這一列自己指定的，清空就回到自動':'可以直接改。貼上「起 - 迄」會自動分成兩格';
     c[10].textContent=r.net?(r.need===null?'':r.need+'／')+r.usable:''});
   drawMap();
@@ -2245,7 +2282,7 @@ function impShow(){
     if(R.skip.length)M.push('有 '+R.skip.length+' 列不是 VLAN，不會匯入：'+some(R.skip.map(x=>x.t===undefined?'「'+x.slice(0,30)+'」':'第 '+x.i+' 列「'+x.t.slice(0,30)+'」'),3)+'。')}
   $('imp-m').replaceChildren(...M.map(x=>h('li',{},x)));$('imp-add').disabled=$('imp-rep').disabled=!n;
   /* 每一欄當成什麼 */
-  $('imp-c').replaceChildren(...(impT?.g.cols.length?[h('p',{class:'small'},'程式判斷的欄位如下，不對可以改：'),h('div',{class:'wrap'},h('table',{class:'tbl imc'},h('thead',{},h('tr',{},G.cols.map(c=>{const e=h('select',{'aria-label':'第 '+(c.i+1)+' 欄當成什麼'},h('option',{value:''},'不匯入'),Object.entries(SheetIn.FIELD).map(([k,t])=>h('option',{value:k,selected:G.map[c.i]===k},t)));if(G.map[c.i])e.className='set';e.onchange=()=>{const k=e.value;if(k)G.map=G.map.map(x=>x===k?'':x);G.map[c.i]=k;impR=SheetIn.take(impT.t,G);impShow()};return h('th',{},e)}))),
+  $('imp-c').replaceChildren(...(impT?.g.cols.length?[h('p',{class:'small'},'程式判斷的欄位如下，不對可以改：'),h('div',{class:'wrap'},h('table',{class:'tbl imc'},h('thead',{},h('tr',{},G.cols.map(c=>{const e=h('select',{'aria-label':'第 '+(c.i+1)+' 欄當成什麼'},h('option',{value:''},'不匯入'),Object.entries(SheetIn.FIELD).map(([k,t])=>h('option',{value:k,selected:G.map[c.i]===k},t)));if(G.map[c.i])e.className='set';e.onchange=()=>{const k=e.value;if(k&&!SheetIn.MANY.includes(k))G.map=G.map.map(x=>x===k?'':x);G.map[c.i]=k;impR=SheetIn.take(impT.t,G);impShow()};return h('th',{},e)}))),
       h('tbody',{},G.hasHead?h('tr',{class:'hd'},G.cols.map(c=>h('td',{},c.head))):'',[0,1].map(k=>h('tr',{},G.cols.map(c=>h('td',{},c.eg[k]||'')))))))]:[]));
   /* 匯入後的樣子 */
   const P=n?Plan.calc({...st,mode:'compact',supers:st.supers||'10.0.0.0/8',rows:R.rows.slice(0,300)}).rows:[],V=x=>x===undefined?'':IP.s(x);
@@ -2257,10 +2294,10 @@ function openImp(t){$('imp').value=t||'';readImp();$('d-imp').showModal()}
 async function impFile(f){try{if(f.size>20*1024*1024)throw Error('檔案超過 20 MB，請只留下 VLAN 規劃的分頁');const u=new Uint8Array(await f.arrayBuffer());
     if(u[0]===0xd0&&u[1]===0xcf)throw Error('這是舊版 Excel（.xls）檔，請用 Excel 另存成 .xlsx 或 CSV 再匯入');
     if(u[0]===0x50&&u[1]===0x4b){const S=(await XLSX.read(u.buffer)).filter(s=>s.rows.some(r=>r.some(x=>x!=='')));if(!S.length)throw Error('這個 Excel 檔沒有內容');if(S.some(s=>s.name==='基本資料')&&S.some(s=>s.name==='區域與人數'||/^區域/.test(s.name))){$('d-imp').close();toast('這是客戶需求表，請到「客戶資料」匯入');return}
-      $('imp').value='';impS=S;$('imp-s').hidden=S.length<2;$('imp-sh').replaceChildren(...S.map((s,i)=>h('option',{value:i},s.name)));const b=SheetIn.best(S);$('imp-sh').value=b;$('imp-f').textContent='檔案：'+f.name;setImp(S[b].rows)}
+      $('imp').value='';impS=S;$('imp-s').hidden=S.length<2;$('imp-sh').replaceChildren(...S.map((s,i)=>h('option',{value:i},s.name)));const b=SheetIn.best(S);$('imp-sh').value=b;$('imp-f').textContent='檔案：'+f.name;setImp(SheetIn.fill(S[b]))}
     else{const t=SheetIn.decode(u);if(/\x00/.test(t.slice(0,2000)))throw Error('看不懂這個檔案，請用 .xlsx、.csv 或文字檔');$('imp').value=t.length<200000?t:'';readImp();if(t.length>=200000){if(Plan.isCfg(t)){impT=null;impR=Plan.impCfg(t);impShow()}else setImp(SheetIn.cells(t))}$('imp-f').textContent='檔案：'+f.name}}
   catch(e){toast(e instanceof TypeError||e instanceof RangeError?'讀不了這個檔案，請用 Excel 另存一次再匯入':e.message)}}
-$('b-imp').onclick=()=>openImp('');$('imp').oninput=readImp;$('imp-sh').onchange=()=>setImp(impS[+$('imp-sh').value].rows);
+$('b-imp').onclick=()=>openImp('');$('imp').oninput=readImp;$('imp-sh').onchange=()=>setImp(SheetIn.fill(impS[+$('imp-sh').value]));
 $('imp-o').onclick=()=>$('impfile').click();$('impfile').onchange=()=>{const f=$('impfile').files[0];$('impfile').value='';if(f)impFile(f)};
 {const D=$('d-imp');D.ondragover=e=>{e.preventDefault();D.classList.add('over')};D.ondragleave=()=>D.classList.remove('over');D.ondrop=e=>{e.preventDefault();D.classList.remove('over');const f=e.dataTransfer.files[0];if(f)impFile(f)}}
 const doImp=rep=>{const u=before(),r=impR.rows.map(row);if(st.demo){st.title='';st.supers='';st.reserved='';st.gwMode='single';job=JOB0()}
@@ -2346,8 +2383,10 @@ function startDrag(e,d,r){if(e.button||r&&e.pointerType==='touch'&&sel!==d.id)re
   el.onpointerup=el.onpointercancel=end}
 /* 拖拉結束時瀏覽器還會送一次 click，要擋掉 */
 function noClick(){const f=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',f,{capture:true,once:true});setTimeout(()=>removeEventListener('click',f,true))}
+/* 按在捲軸上的不算 */
+const onBar=e=>{const t=e.target,b=t.getBoundingClientRect();return e.clientX>=document.documentElement.clientWidth||t.scrollWidth>t.clientWidth&&e.clientY>=b.top+t.clientTop+t.clientHeight};
 /* 按住空白處拖拉可以移動整個畫面 */
-addEventListener('pointerdown',e=>{if(now()!=='rack'||e.button||e.pointerType==='touch'||drag||e.target.closest('button,input,select,textarea,label,a,dialog,header,.note,#rside'))return;
+addEventListener('pointerdown',e=>{if(now()!=='rack'||e.button||e.pointerType==='touch'||drag||e.target.closest('button:not(.rt),input,select,textarea,label,a,dialog,header,.note,#rside')||onBar(e))return;
   let x=e.clientX,y=e.clientY,on=false;const mv=ev=>{if(!(ev.buttons&1)){end();return}if(!on){if(Math.hypot(ev.clientX-x,ev.clientY-y)<5)return;on=true;document.body.classList.add('pan')}$('racks').scrollLeft-=ev.clientX-x;window.scrollBy(0,y-ev.clientY);x=ev.clientX;y=ev.clientY};
   const end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);document.body.classList.remove('pan');if(on)noClick()};addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
 /* 游標不在輸入框時，Delete 刪除選取的設備，Ctrl+Z 復原 */
@@ -2557,7 +2596,7 @@ function pEdit(d,p){
   /* 選到的埠都一樣就顯示那個值，不一樣才顯示「各埠不同」。MIX 是不同，NONE 是還沒使用 */
   const MIX='*',NONE='-',cur=k=>{const q=pnOf(d).ports,s=new Set(ids.map(i=>q[i]?q[i][k]:k==='m'?NONE:''));return s.size===1?[...s][0]:MIX};
   /* 改了就套用。只重畫面板和表格，不動正在編輯的欄位 */
-  const put=(k,v)=>{const go=()=>{editPn(d,q=>ids.forEach((i,j)=>{const o={m:'a',v:'',vv:'',al:'',use:'',l:'',...(q.ports[i]||{})};if(k==='m'&&o.m!==v&&v!=='x'&&o.m!=='x')o.v='';o[k]=k==='l'?v.replace(/#+/g,z=>String(j+1).padStart(z.length,'0')):v;if(o.m!=='a')o.vv='';if(o.m!=='t')o.al='';q.ports[i]=o}),true);sync()};pHold?pHold.push(go):go()};
+  const put=(k,v)=>{const go=()=>{editPn(d,q=>ids.forEach((i,j)=>{const o={m:'a',v:'',vv:'',al:'',use:'',l:'',...(q.ports[i]||{})};if(k==='m'&&o.m!==v&&v!=='x'&&o.m!=='x')o.v='';o[k]=k==='l'?v.replace(/#+/g,z=>String(j+1).padStart(z.length,'0')):v;if(o.m!=='a')o.vv='';if(o.m!=='t')o.al='';q.ports[i]=o}),ids.length===pSel.size&&ids.every(i=>pSel.has(i)));if(box.isConnected)sync()};pHold?pHold.push(go):go()};
   const pick1=(k,L)=>{const e=E[k]=h('select',{});e.L=L;e.onchange=()=>put(k,e.value);return e},text=(k,ph,max=200)=>{const e=E[k]=h('input',{type:'text',maxlength:max});e.ph=ph;e.onchange=()=>{const v=e.value.trim();if(v!==e.was)put(k,v)};e.onkeydown=ev=>{if(ev.key==='Enter')e.onchange()};return e};
   const vlans=none=>()=>[['',none],...plan.rows.filter(r=>r.vid!==null).map(r=>[String(r.vid),r.vid+' '+(r.name||r.use)])];
   const F=(l,e)=>h('label',{class:'f'},l,e),tV=h('span',{},''),wV=F('語音 VLAN',pick1('vv',vlans('沒有'))),wA=F('允許的 VLAN',text('al','空白就是全部，例：10,20,30')),wM=F('模式',pick1('m',()=>Object.entries(Panel.MODE))),wN=F(tV,pick1('v',vlans('沒有設定')));
@@ -2701,7 +2740,7 @@ function drawCap(){const R=cR,B=$('c-res');if(!R.n){B.replaceChildren(h('div',{c
   /* 流量時間圖 */
   const mx=Math.max(1,...R.bins.map(b=>b[1])),n=Math.max(1,R.bins.length),W=1200,H=92,g=s('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'none',role:'img','aria-label':'流量隨時間變化'}),bw=W/n;R.bins.forEach((b,i)=>{const e=s('g',{}),y=b[1]/mx*(H-2),t=s('title',{});t.textContent='第 '+sec(i*R.w)+' 起：'+sz(b[1]*8/R.w).replace(/B$/,'bps')+'，'+b[0]+' 個封包';e.append(s('rect',{class:'hit',x:i*bw,y:0,width:bw,height:H}),s('rect',{class:'bar1',x:i*bw+(bw>6?1:0),y:H-y,width:Math.max(.8,bw-(bw>6?2:0)),height:y}),t);g.append(e)});
   B.replaceChildren(h('div',{class:'box'},h('div',{class:'bar'},h('h2',{class:'nom big2'},R.file),h('span',{class:'gap'}),h('button',{class:'btn',onclick:()=>copy(capText())},'複製摘要'),h('button',{class:'btn main',onclick:capXlsx},'匯出 Excel')),R.flt?h('p',{class:'unknown-t'},'只看：'+R.flt):'',
-      h('div',{class:'facts'},[['封包數',R.n.toLocaleString()],['資料量',sz(R.bytes)],['長度',sec(R.dur)],['平均速率',R.dur?sz(R.bytes*8/R.dur).replace(/B$/,'bps'):'－'],['TCP 重送或亂序',R.rt.toFixed(2)+'%'],['DNS 平均回應',R.dns.avg===null?'－':Math.round(R.dns.avg)+' 毫秒']].map(([a,b])=>h('div',{},h('span',{class:'mute small'},a),h('b',{},b)))),
+      h('div',{class:'facts'},[['封包數',R.n.toLocaleString()],['資料量',sz(R.bytes)],['長度',sec(R.dur)],['平均速率',R.dur?sz(R.bytes*8/R.dur).replace(/B$/,'bps'):'－'],['TCP 重送',R.rt.toFixed(2)+'%'],['DNS 平均回應',R.dns.avg===null?'－':Math.round(R.dns.avg)+' 毫秒']].map(([a,b])=>h('div',{},h('span',{class:'mute small'},a),h('b',{},b)))),
       h('div',{class:'tl'},h('div',{class:'mute small'},'流量，最高 '+sz(mx*8/R.w).replace(/B$/,'bps')),g,h('div',{class:'ax mute small'},h('span',{},clk(R.t0)),h('span',{},clk(R.t1))))),
     h('div',{class:'box'},h('h2',{},R.find.length?`發現 ${cnt('err')} 個問題、${cnt('warn')} 個要注意`:'沒有發現明顯的問題'),R.find.length?h('ul',{class:'iss fd'},R.find.slice(0,80).map(f=>h('li',{class:f.lv},h('div',{},h('b',{},h('span',{class:FL_[f.lv][0]},FL_[f.lv][1]),'　'+f.t),h('p',{class:'small'},f.d+'。')),h('div',{class:'act'},f.f?h('button',{class:'link small',title:f.f,onclick:()=>copy(f.f)},'複製 Wireshark 過濾條件'):'',/^IPsec/.test(f.t)?h('button',{class:'link small',onclick:()=>tab('vpn')},'開 IPsec 檢查'):'')))):h('p',{},'沒有看到連線失敗、DNS 或 DHCP 錯誤。這只代表這份擷取檔裡沒有。'),R.find.length>80?h('p',{class:'small mute'},'只列出前 80 項。'):''),
     D('連線'+top(R.flows,200),R.flows.length,T(['用戶端','伺服器','服務','狀態','送出','收到','時間','重送','建立時間','網站名稱'],R.flows.slice(0,200).map(f=>[ipc(f.a),[f.b+(f.bp?':'+f.bp:''),vof(f.b)?h('span',{class:'mute small blk2'},vof(f.b)):''],f.svc||f.p,f.st,sz(f.by[0]),sz(f.by[1]),sec(f.dur),f.rt||'',f.rtt===undefined?'':Math.round(f.rtt*1e3)+' 毫秒',f.sni]),[4,5,6,7,8]),true),
