@@ -136,9 +136,30 @@ VLAN 規劃表、設備 IP 表、各區域機櫃圖（V4 版面）、設備清�
 - 「只看」可以填 IP、網段或埠號，縮小範圍再分析一次。
 - 不能看：無線空中擷取（802.11）、加密的內容。沒列出問題只代表這份檔案裡沒看到。
 
+## 指令與設定轉換
+
+**設定轉換**：貼上 `show running-config`、`display current-configuration` 或整份終端機 Log，轉成其他廠牌並排比較。
+
+| 系統 | 可以讀取 | 可以轉成 |
+|---|---|---|
+| Cisco IOS-XE、Aruba AOS-S、Aruba AOS-CX、HPE Comware 7 | 可以 | 可以 |
+| FortiOS、PAN-OS | 不行 | 只有三層和系統設定 |
+| Nexus、ASA、IOS-XR、Arista、Brocade／Ruckus、Huawei | 會認出來並擋下 | 不行 |
+
+1. 貼上設定，選一到三種要轉成的廠牌，按「轉換並比較」。
+2. 先看「待處理」：標紅色的一定要先處理，否則套用後可能斷線或放行錯誤。
+3. 新設備的埠號不同時，在「埠號對應」修改。
+4. 在「完整設定」複製或下載。
+
+- 不會轉換：帳號密碼、802.1X、埠安全、RADIUS 與 TACACS、QoS、VRF、BGP、EIGRP、RIP、策略路由、NAT、VPN、DHCP 伺服器、堆疊、VXLAN、IPv6。這些會逐行列出原因，不會消失。
+- 畫面上會遮住密碼和金鑰，**複製和下載的內容是完整的**。貼上的設定不會儲存。
+- **轉出來的設定還沒有在實機驗證過。** 先在測試機或維護時段套用，並保留 console 連線。
+
+**指令查詢**：61 個工作項目，對照六種系統的指令，點一下就複製。沒有逐項在實機測過，會影響服務的請先在測試環境確認。
+
 ## 修改程式
 
-原始碼在 `原始碼`。改完先跑 `測試` 裡的 `unit.js`、`intake.js`、`tools.js`、`fw.js`、`fix32.js`、`fix34.js`（例如 `node 測試/unit.js`），全部通過再跑 `python build.py`，會重新產生 `index.html` 和離線用的 `sw.js`。直接改 `index.html` 會因為安全檢查而無法執行。
+原始碼在 `原始碼`。改完先跑 `測試` 裡的 `unit.js`、`intake.js`、`tools.js`、`fw.js`、`fix32.js`、`fix34.js`、`conv.js`（例如 `node 測試/unit.js`），全部通過再跑 `python build.py`，會重新產生 `index.html` 和離線用的 `sw.js`。直接改 `index.html` 會因為安全檢查而無法執行。
 
 | 檔案 | 內容 |
 |---|---|
@@ -154,6 +175,7 @@ VLAN 規劃表、設備 IP 表、各區域機櫃圖（V4 版面）、設備清�
 | `ipsec.js` | IPsec 設定讀取與比對 |
 | `pcap.js` | 封包檔讀取與分析 |
 | `fwrule.js` | 防火牆規則讀取與比對 |
+| `cmdmap` 資料夾 | 指令查詢與設定轉換，獨立一包。改過 `conv.js` 要再跑 `cmdmap/測試` 裡的 `unit.js`、`cases.js`、`silent.js`、`fuzz.js`、`crash.js` |
 | `app.js`、`ui_panel.js`、`ui_tools.js`、`ui_fw.js`、`ui_net.js`、`main.js`、`page.html`、`style.css` | 畫面 |
 | `sw.js` | 離線使用與更新 |
 

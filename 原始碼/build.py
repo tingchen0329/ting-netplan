@@ -1,10 +1,11 @@
 # © 2026 TING 版權所有
 """把 page.html、style.css、*.js 合成上一層的 index.html，並產生離線用的 sw.js。改完原始碼後執行：python build.py"""
-import base64, hashlib, pathlib, re
+import base64, hashlib, pathlib, re, runpy
 D = pathlib.Path(__file__).resolve().parent
 rd = lambda n: (D / n).read_text("utf-8").replace("\r\n", "\n")
 ver = re.search(r"^## ([\d.]+)", (D.parent / "更新紀錄.md").read_text("utf-8"), re.M).group(1)
-js = "\n".join(re.sub(r"^if\(typeof (module|require)!==.*\n", "", rd(n), flags=re.M) for n in ("ip.js", "plan.js", "sheetin.js", "panel.js", "rack.js", "xlsx.js", "intake.js", "acl.js", "dhcpopt.js", "ipsec.js", "pcap.js", "fwrule.js", "app.js", "ui_panel.js", "ui_tools.js", "ui_fw.js", "ui_net.js", "main.js"))
+CMDMAP = runpy.run_path(str(D / "cmdmap" / "make_embed.py"))["out"]  # 指令查詢與設定轉換，獨立一包，和其他檔案的名稱不會互相影響
+js = CMDMAP + "\n" + "\n".join(re.sub(r"^if\(typeof (module|require)!==.*\n", "", rd(n), flags=re.M) for n in ("ip.js", "plan.js", "sheetin.js", "panel.js", "rack.js", "xlsx.js", "intake.js", "acl.js", "dhcpopt.js", "ipsec.js", "pcap.js", "fwrule.js", "app.js", "ui_panel.js", "ui_tools.js", "ui_fw.js", "ui_net.js", "main.js"))
 js = "(()=>{'use strict';\n" + js + "\n})();"
 css = rd("style.css")
 assert "</script" not in js.lower() and "</style" not in css.lower()

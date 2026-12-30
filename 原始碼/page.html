@@ -1,6 +1,6 @@
 <header>
   <div role="tablist" aria-label="功能" id="tabs">
-    <button class="tab" role="tab" id="t-in" aria-controls="p-in" aria-selected="true">客戶資料</button><button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false" tabindex="-1">IP／VLAN 規劃表</button><button class="tab" role="tab" id="t-rack" aria-controls="p-rack" aria-selected="false" tabindex="-1">機櫃圖</button><button class="tab" role="tab" id="t-panel" aria-controls="p-panel" aria-selected="false" tabindex="-1">交換器面板</button><button class="tab cut" role="tab" id="t-acl" aria-controls="p-acl" aria-selected="false" tabindex="-1">ACL 模擬器</button><button class="tab" role="tab" id="t-fw" aria-controls="p-fw" aria-selected="false" tabindex="-1">防火牆規則</button><button class="tab" role="tab" id="t-dopt" aria-controls="p-dopt" aria-selected="false" tabindex="-1">DHCP Option</button><button class="tab" role="tab" id="t-vpn" aria-controls="p-vpn" aria-selected="false" tabindex="-1">IPsec 檢查</button><button class="tab" role="tab" id="t-pcap" aria-controls="p-pcap" aria-selected="false" tabindex="-1">封包檔摘要</button>
+    <button class="tab" role="tab" id="t-in" aria-controls="p-in" aria-selected="true">客戶資料</button><button class="tab" role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false" tabindex="-1">IP／VLAN 規劃表</button><button class="tab" role="tab" id="t-rack" aria-controls="p-rack" aria-selected="false" tabindex="-1">機櫃圖</button><button class="tab" role="tab" id="t-panel" aria-controls="p-panel" aria-selected="false" tabindex="-1">交換器面板</button><button class="tab cut" role="tab" id="t-acl" aria-controls="p-acl" aria-selected="false" tabindex="-1">ACL 模擬器</button><button class="tab" role="tab" id="t-fw" aria-controls="p-fw" aria-selected="false" tabindex="-1">防火牆規則</button><button class="tab" role="tab" id="t-dopt" aria-controls="p-dopt" aria-selected="false" tabindex="-1">DHCP Option</button><button class="tab" role="tab" id="t-vpn" aria-controls="p-vpn" aria-selected="false" tabindex="-1">IPsec 檢查</button><button class="tab" role="tab" id="t-pcap" aria-controls="p-pcap" aria-selected="false" tabindex="-1">封包檔摘要</button><button class="tab" role="tab" id="t-conv" aria-controls="p-conv" aria-selected="false" tabindex="-1">指令與設定轉換</button>
   </div>
   <span class="ver">版本 %VER%，© 2026 TING 版權所有</span>
 </header>
@@ -124,6 +124,8 @@ Palo Alto、Panorama：set 格式，或匯出的 XML"></textarea></div>
     <p class="small mute c-note">支援 pcap、pcapng 和 .gz，也可以把檔案拖到這裡。檔案只在這台電腦分析，不會上傳，也不顯示密碼和內容。</p><div id="c-prog" hidden><i></i></div></div>
   <div id="c-res"><div class="box empty">分析後會列出連線失敗、TCP 重送、DNS 和 DHCP 錯誤、IP 衝突、VPN 協商失敗等問題，還有連線、主機和流量統計。</div></div>
 </section>
+
+<section id="p-conv" role="tabpanel" aria-labelledby="t-conv" hidden><div id="cm"></div></section>
 </main>
 <dialog id="d-imp"><h2>匯入規劃表</h2><div class="bar nob"><button class="btn main" id="imp-o">選擇 Excel 或 CSV 檔</button><input type="file" id="impfile" accept=".xlsx,.xlsm,.csv,.tsv,.txt,.conf,.cfg,.log,.xls" hidden><span class="small mute" id="imp-f"></span><label class="inl" id="imp-s" hidden>分頁 <select id="imp-sh"></select></label></div>
 <p class="small mute">也可以把檔案拖進來，或在下面貼上 Excel 複製的表格、交換器的 running config、FortiGate 設定。</p>

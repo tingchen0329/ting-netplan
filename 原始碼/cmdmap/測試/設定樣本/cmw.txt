@@ -1,0 +1,192 @@
+#
+ version 7.1.070, Release 3506P10
+#
+ sysname HPE5130-01
+#
+ clock timezone Taipei add 08:00:00
+ clock protocol ntp
+#
+ irf mac-address persistent timer
+ irf auto-update enable
+ irf member 1 priority 32
+#
+ dhcp enable
+ dhcp snooping enable
+#
+ lldp global enable
+#
+ password-recovery enable
+#
+vlan 1
+#
+vlan 10
+ name OA
+ description office
+#
+vlan 20
+ name VOICE
+#
+vlan 30 to 32
+#
+vlan 99
+ name MGMT
+#
+irf-port 1/2
+ port group interface Ten-GigabitEthernet1/0/49
+#
+ stp instance 0 root primary
+ stp bpdu-protection
+ stp global enable
+#
+stp region-configuration
+ region-name CORP
+ revision-level 1
+ instance 1 vlan 10 20
+ active region-configuration
+#
+interface Bridge-Aggregation1
+ description to core
+ port link-type trunk
+ undo port trunk permit vlan 1
+ port trunk permit vlan 10 20 30 to 32 99
+ link-aggregation mode dynamic
+ dhcp snooping trust
+#
+interface Route-Aggregation2
+ ip address 10.0.0.1 255.255.255.252
+ link-aggregation mode dynamic
+ ospf network-type p2p
+#
+interface NULL0
+#
+interface LoopBack0
+ ip address 10.0.255.1 255.255.255.255
+#
+interface Vlan-interface10
+ ip address 10.10.0.2 255.255.255.0
+ vrrp vrid 10 virtual-ip 10.10.0.1
+ vrrp vrid 10 priority 120
+ vrrp vrid 10 track 1 priority reduced 30
+ packet-filter 3000 inbound
+ dhcp select relay
+ dhcp relay server-address 10.1.1.67
+ ospf cost 5
+#
+interface Vlan-interface99
+ ip address 10.99.0.11 255.255.255.0
+#
+interface GigabitEthernet1/0/1
+ port link-mode bridge
+ description user
+ port link-type hybrid
+ undo port hybrid vlan 1
+ port hybrid vlan 20 tagged
+ port hybrid vlan 10 untagged
+ port hybrid pvid vlan 10
+ undo voice-vlan mode auto
+ voice-vlan 20 enable
+ packet-filter name USERS inbound
+ poe enable
+ stp edged-port
+ loopback-detection enable vlan all
+#
+interface GigabitEthernet1/0/2
+ port link-mode bridge
+ port access vlan 30
+ shutdown
+#
+interface GigabitEthernet1/0/3
+ port link-mode bridge
+ broadcast-suppression pps 3000
+ port link-type trunk
+ port trunk permit vlan all
+ port trunk pvid vlan 99
+#
+interface GigabitEthernet1/0/20
+ port link-mode route
+ ip address 10.0.0.5 255.255.255.252
+#
+interface GigabitEthernet1/0/21
+ port link-mode route
+ port link-aggregation group 2
+#
+interface GigabitEthernet1/0/22
+ port link-mode route
+ port link-aggregation group 2
+#
+interface Ten-GigabitEthernet1/0/49
+#
+interface Ten-GigabitEthernet1/0/50
+ port link-mode bridge
+ port link-type trunk
+ undo port trunk permit vlan 1
+ port trunk permit vlan 10 20 30 to 32 99
+ port link-aggregation group 1
+#
+ scheduler logfile size 16
+#
+line class aux
+ user-role network-admin
+#
+line vty 0 63
+ acl 2000 inbound
+ authentication-mode scheme
+ user-role network-operator
+ protocol inbound ssh
+#
+ ip route-static 0.0.0.0 0 10.0.0.2
+ ip route-static 10.50.0.0 16 NULL0
+ ip route-static 10.60.0.0 16 10.0.0.6 preference 200 description TO-DR
+#
+ospf 1 router-id 10.0.255.1
+ import-route static cost 10
+ silent-interface Vlan-interface10
+ area 0.0.0.0
+  network 10.0.0.0 0.0.0.255
+  network 10.0.255.1 0.0.0.0
+ area 0.0.0.10
+  network 10.10.0.0 0.0.0.255
+  stub no-summary
+#
+ info-center loghost 10.1.1.20 facility local5
+ info-center loghost source Vlan-interface99
+#
+ snmp-agent
+ snmp-agent local-engineid 800063A280
+ snmp-agent community read public acl 2000
+ snmp-agent community write private
+ snmp-agent sys-info contact ting
+ snmp-agent sys-info version v2c v3
+ snmp-agent target-host trap address udp-domain 10.1.1.20 params securityname public v2c
+ snmp-agent trap enable
+#
+ ssh server enable
+ sftp server enable
+#
+ ntp-service enable
+ ntp-service unicast-server 10.1.1.123
+#
+acl basic 2000
+ description MGMT
+ rule 0 permit source 10.99.0.0 0.0.0.255
+#
+acl advanced 3000
+ rule 0 deny tcp destination-port eq 445
+ rule 5 permit ip
+ rule 5 comment allow all
+#
+acl advanced name USERS
+ rule 0 permit udp source 10.10.0.0 0.0.0.255 destination 10.1.1.53 0 destination-port eq dns
+ rule 5 permit ip time-range WORK
+#
+radius scheme system
+ user-name-format without-domain
+#
+domain system
+#
+local-user admin class manage
+ password hash $h$6$xxx
+ service-type ssh terminal https
+ authorization-attribute user-role network-admin
+#
+return

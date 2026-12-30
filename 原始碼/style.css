@@ -139,6 +139,8 @@ label.inl{display:flex;gap:8px;align-items:center;white-space:nowrap}
 @media(max-width:600px){header .tab{padding:12px 11px 10px;font-size:15px}}
 /* 工具分頁 */
 header .tab{padding-left:15px;padding-right:15px}
+/* 筆電寬度：分頁收窄，標題列維持一行 */
+@media(min-width:601px) and (max-width:1480px){header{gap:0}header .tab{padding-left:10px;padding-right:10px;font-size:16px}header .ver{font-size:12px}}
 header .cut{margin-left:14px;position:relative}
 header .cut::before{content:"";position:absolute;left:-8px;top:14px;bottom:14px;width:1px;background:currentColor;opacity:.5}
 .stk{display:grid;gap:10px}
@@ -188,3 +190,6 @@ ul.fwl li{padding:9px 0 9px 12px}ul.fwl b{display:block}ul.fwl p{margin:2px 0 4p
 .qs>.small{padding-bottom:8px}
 a.btn{color:var(--ink);text-decoration:none;display:inline-block}
 .map .lab span{flex:1;display:flex;align-items:center;justify-content:flex-end}
+/* 指令與設定轉換：內容在隔離的區塊裡，只能用變數換顏色。變數名稱相同的要先另存，不然會自己指向自己 */
+#p-conv{--o-line:var(--line);--o-ink:var(--ink);--o-ok:var(--ok);margin:-16px -20px 0}
+#cm{--jacket:var(--key);--on-jacket:var(--onkey);--rack:var(--bg);--panel:var(--paper);--line:var(--o-line);--ink:var(--o-ink);--ink2:var(--mute);--code:var(--soft);--bad:var(--no);--ok:var(--o-ok);--amber:var(--un)}

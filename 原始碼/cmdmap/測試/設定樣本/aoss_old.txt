@@ -1,0 +1,27 @@
+Running configuration:
+; J4903A Configuration Editor; Created on release #I.08.98
+hostname "SITE-B"
+trunk 2-3 Trk1 Trunk
+ip default-gateway 192.168.1.254
+sntp server 192.168.1.5
+ip routing
+timesync sntp
+sntp unicast
+snmp-server community "public" Unrestricted
+snmp-server host 192.168.1.58 "public"
+vlan 1
+name "DEFAULT_VLAN"
+no untagged 4-22
+untagged 1,23-24,Trk1
+ip address 192.168.1.240 255.255.255.0
+exit
+vlan 50
+name "West VLAN"
+ip address 192.168.5.1 255.255.255.0
+ip helper-address 192.168.1.6
+tagged 24
+untagged 4-22
+exit
+ip authorized-managers 192.168.1.0 255.255.255.0
+spanning-tree Trk1 priority 4
+password manager

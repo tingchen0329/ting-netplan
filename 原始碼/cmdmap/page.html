@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><!--CSP--><title>指令對照與設定轉換</title>
+<style>/*BASE_CSS*/
+:root{--jacket:#6a4a9c;--amber:#7d5700;--mono:ui-monospace,"Cascadia Mono",Consolas,"Noto Sans Mono",monospace}
+@media(prefers-color-scheme:dark){:root{--amber:#ffd21f}}
+main{max-width:1840px;padding:14px 20px 48px}
+header.rail{padding-right:20px;gap:18px}
+.tabs{display:flex;gap:6px}
+.rail .tabs button{border-color:transparent;font-size:17px;min-height:42px}
+.rail .tabs button[aria-selected=true]{background:#fff;color:#3b2563;font-weight:700}
+.rail .priv{color:#fff;font-size:14px;margin-left:auto}
+/* 貼上設定 */
+.start{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:16px;align-items:start}
+#src{width:100%;height:calc(100vh - 250px);min-height:340px;font:14px/1.5 var(--mono);white-space:pre;overflow:auto;resize:vertical}
+#src.drop{border-color:var(--jacket);border-style:dashed}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.pick label,.pick2 label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:6px;padding:8px 12px;min-height:46px;cursor:pointer}
+.pick label:has(:checked){border-color:var(--ink);background:var(--code)}
+input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--jacket)}
+/* 結果 */
+.head{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:12px}
+.head h2{margin:0;font-size:22px}
+.tally{display:flex;gap:16px;flex-wrap:wrap}.tally span{white-space:nowrap}.tally b{font-size:18px;font-variant-numeric:tabular-nums}
+.sg{display:inline-grid;place-items:center;width:1.25em;font-weight:800;font-style:normal}.ok .sg,.sg.ok{color:var(--ok)}.check .sg,.sg.check{color:var(--amber)}.no .sg,.sg.no{color:var(--bad)}.skip .sg,.sg.skip{color:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-bottom:12px}
+.ctl .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ctl label.sw{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.cmp{border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.cmp .r{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.cmp .hd{position:sticky;top:66px;z-index:3;background:var(--ink);color:var(--panel);border-radius:3px 3px 0 0}
+.cmp .hd>div{padding:9px 14px;font-weight:700;border-left:1px solid var(--ink2)}.cmp .hd>div:first-child{border-left:0}
+.cmp .tt{background:var(--code);border-top:1px solid var(--line);align-items:center}.cmp h3{margin:0;padding:9px 14px;font-size:17px}.cmp .tt>div{text-align:right;padding:4px 10px}
+.cmp .r>.c{padding:8px 12px 12px;border-left:1px solid var(--line);min-width:0}.cmp .r>.c:first-child{border-left:0}
+.cp{border:1.5px solid var(--line);background:var(--panel);border-radius:6px;min-height:32px;padding:2px 12px;font-size:14px;cursor:pointer}
+.code{font:13.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.ln{display:grid;grid-template-columns:3.2em 1.5em minmax(0,1fr)}.ln .sg{align-self:start}.ln .no_{color:var(--ink2);text-align:right;padding-right:6px;user-select:none}
+.ln.no,.ln.check{background:var(--code);border-radius:3px}.ln .why{grid-column:3;font:13px/1.45 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink2);padding-bottom:3px}
+.cmp .r.sub{border-top:1px dashed var(--line)}.ln.ctx,.up{color:var(--ink2)}.same{font:600 13px/1.4 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:4px;white-space:nowrap}
+.na{color:var(--ink2);font-size:14px;margin:0}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;align-items:start}.outs .code{background:var(--code);border-radius:4px;padding:12px;max-height:72vh;overflow:auto}
+.todo{list-style:none;margin:0 0 6px;padding:0}.todo li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:0 8px;padding:10px 0;border-top:1px solid var(--line)}.todo .w{grid-column:2;color:var(--ink2);font-size:14px}
+.todo .code{grid-column:2;background:var(--code);border-radius:4px;padding:6px 10px;margin-top:5px}
+.maps{overflow:auto}.maps table{border-collapse:collapse}.maps th,.maps td{padding:5px 14px 5px 0;text-align:left;border-top:1px solid var(--line);white-space:nowrap}.maps thead th{border-top:0;position:sticky;top:0;background:var(--panel)}.maps input{min-height:36px;padding:4px 8px;font:14px var(--mono);width:19em}
+/* 指令對照 */
+.tools{position:sticky;top:66px;z-index:4;background:var(--rack);padding:10px 0;margin-top:-14px;display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:10px 18px;align-items:center}
+#q{width:100%;font-size:17px}.tools .chips{flex-wrap:wrap}.vens{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lk{border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.lk .r{display:grid;grid-template-columns:210px repeat(var(--n),minmax(0,1fr));border-top:1px solid var(--line)}.lk .r:first-child{border-top:0}
+.lk .hd{background:var(--ink);color:var(--panel);font-weight:700}.lk .hd>div{padding:9px 12px}
+.lk .t{padding:10px 8px 10px 14px;font-weight:700}.lk .t .star{border:0;background:none;font-size:20px;line-height:1;width:34px;height:34px;cursor:pointer;color:var(--ink2);margin-left:-8px;vertical-align:middle}.lk .t .star[aria-pressed=true]{color:var(--amber)}
+.warn{display:block;color:var(--bad);font-size:14px}
+.lk .c{padding:8px 10px;border-left:1px solid var(--line);min-width:0}
+.cmd{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:4px;background:var(--code);padding:6px 9px;cursor:copy;color:var(--ink)}.cmd:hover{border-color:var(--jacket)}
+.n{font-size:13.5px;color:var(--ink2);margin:5px 0 0;line-height:1.45}.x{grid-column:1/-1;padding:0 14px 10px;margin:0;font-size:14px;color:var(--ink2)}
+.vn{display:none}
+mark{background:var(--tape);color:var(--tape-ink);border-radius:2px}
+@media(max-width:900px){main{padding:12px 12px 40px}header.rail{flex-wrap:wrap;padding-right:12px;position:static}.rail .priv{display:none}.start,.tools{grid-template-columns:minmax(0,1fr)}.tools{position:static}#src{height:44vh}.lk .r{display:block}.lk .r.hd{display:none}.lk .c{border-left:0}.vn{display:block;font-size:14px;color:var(--ink2);margin-bottom:3px}.cmp .hd{position:static}.cmp .r{overflow-x:auto;grid-template-columns:repeat(var(--n),minmax(300px,1fr))}.outs{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="rail"><h1 class="tape">指令對照</h1><div class="tabs" role="tablist"><button role="tab" id="t1" aria-controls="p1">設定轉換</button><button role="tab" id="t2" aria-controls="p2">指令查詢</button></div><span class="priv">設定只在這個分頁處理，不會上傳，也不會保存　<b>%%VER%% 版</b></span></header>
+<main>
+<section id="p1" role="tabpanel" aria-labelledby="t1">
+  <div id="start" class="start">
+    <div class="panel"><h2>貼上交換器設定</h2><p class="muted">貼上 show running-config 或 display current-configuration 的完整內容，也可以把記錄檔拖進來。</p>
+      <textarea id="src" aria-label="交換器設定" spellcheck="false" autocomplete="off" placeholder="hostname SW-01&#10;vlan 10&#10; name DATA&#10;interface GigabitEthernet1/0/1&#10; switchport access vlan 10"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="file">開啟檔案</button><button class="btn" id="demo">載入範例</button><span class="grow"></span><span class="muted" id="det" role="status"></span></div><input type="file" id="fi" hidden accept=".txt,.cfg,.conf,.log,text/plain"></div>
+    <div class="panel"><label class="f">原本的廠牌<select id="sv"><option value="">自動判斷</option></select></label>
+      <h3>轉成哪些廠牌</h3><div class="pick" id="tv"></div><button class="btn go" id="go" style="width:100%;font-size:18px">轉換並比較</button>
+      <p class="muted small" style="margin:14px 0 0">會轉換：主機名稱、DNS、NTP、時區、Syslog、SNMP、VLAN、接取埠與 trunk、二層與三層 LACP、生成樹、VLAN 閘道、三層埠、DHCP 中繼、HSRP 與 VRRP、靜態路由、OSPF、ACL（含套用在埠上的）、DHCP snooping。</p><p class="muted small" style="margin:8px 0 0">不會轉換：帳號密碼、802.1X、QoS、VRF、EIGRP、BGP、堆疊。這些會逐行列出來讓你處理。</p><p class="note" style="margin:12px 0 0">轉出來的設定還沒有在實機驗證過，套用前請逐行確認。</p></div>
+  </div>
+  <div id="res" hidden></div>
+</section>
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+  <div class="tools"><input id="q" type="search" placeholder="搜尋：LACP、光模組、display、重開機" aria-label="搜尋指令" autocomplete="off" spellcheck="false"><div class="chips" id="cats"></div><div class="vens" id="vens"></div></div>
+  <p class="muted small" id="count" role="status" style="margin:4px 0 8px"></p><div id="list"></div>
+  <p class="note" style="margin-top:14px">點指令就會複製。指令依各廠牌常見版本整理，沒有逐一在實機測過，會影響服務的請先在測試環境確認。</p>
+</section>
+</main>
+<script>/*BRIDGE_JS*/</script>
+<script>/*CMDS_JS*/</script>
+<script>/*CONV_JS*/</script>
+<script>/*APP_JS*/</script>
+</body></html>

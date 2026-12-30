@@ -1,0 +1,37 @@
+// © 2026 TING 版權所有
+/* 設定轉換的交叉檢查：隨機產生 Cisco 設定，轉成各廠牌（有些再轉第二手），再用面板、ACL 模擬器、規劃表各自的讀取程式讀回來。
+   標準答案由這裡自己算，不看轉換引擎。用法：node 測試/conv.js [份數] */
+globalThis.IP=require('../ip.js');const P=require('../panel.js'),A=require('../acl.js'),Plan=require('../plan.js'),C=require('../cmdmap/conv.js');
+/* ---------- 埠的 VLAN、封包放行 ---------- */
+const r=n=>Math.floor(Math.random()*n),pk=a=>a[r(a.length)],sub=a=>a.filter(()=>r(2)),SW=['ios','cx','aoss','cmw'];let told=0,bad=0,N=0,B=0,U=0;const say=(...x)=>{if(bad++<6)console.log(...x)};
+const nums=s=>{const o=[];for(const p of String(s).replace(/\s*to\s*/g,'-').split(/[ ,]+/).filter(Boolean)){const[a,b]=p.split('-').map(Number);for(let i=a;i<=(b||a);i++)o.push(i)}return o};
+const n=+process.argv[2]||400;
+for(let t=0;t<n;t++){
+  const V=[...new Set(Array.from({length:2+r(8)},()=>2+r(200)))].sort((a,b)=>a-b),have=[1,...V];let s='version 17.9\nhostname A\n!\n'+V.map(v=>`vlan ${v}\n name N${v}\n`).join('!\n')+'!\n';const want={};
+  for(let p=1;p<=8;p++){s+=`interface GigabitEthernet1/0/${p}\n`;if(r(2)){const v=pk(have),vo=r(3)?0:pk(V.filter(x=>x!==v).concat(0));if(v!==1)s+=` switchport access vlan ${v}\n`;s+=' switchport mode access\n';if(vo)s+=` switchport voice vlan ${vo}\n`;want[p]={u:v,t:vo?[vo]:[]}}
+    else{const nat=r(3)?pk(have):1;let al=have.slice();if(nat!==1)s+=` switchport trunk native vlan ${nat}\n`;const k=r(5);if(k===1){al=sub(have);if(!al.length)al=[V[0]];s+=` switchport trunk allowed vlan ${al.join(',')}\n`}else if(k===2){const a=sub(have),b=sub(have);const x=[...new Set([V[0],...a])],y=b.length?b:[V[1]||V[0]];al=[...new Set([...x,...y])];s+=` switchport trunk allowed vlan ${x.join(',')}\n switchport trunk allowed vlan add ${y.join(',')}\n`}else if(k===3){const y=sub(V).slice(0,V.length-1);if(y.length){al=have.filter(x=>!y.includes(x));s+=` switchport trunk allowed vlan except ${y.join(',')}\n`}}else if(k===4){const y=sub(V).slice(0,V.length-1);if(y.length){al=have.filter(x=>!y.includes(x));s+=` switchport trunk allowed vlan all\n switchport trunk allowed vlan remove ${y.join(',')}\n`}}
+      s+=' switchport mode trunk\n';want[p]={u:al.includes(nat)?nat:null,t:al.filter(x=>x!==nat)}}s+='!\n'}
+  // ACL
+  const ip=x=>[24,16,8,0].map(k=>x>>>k&255).join('.'),rs=[];s+='ip access-list extended X\n';for(let i=0;i<1+r(7);i++){const act=pk(['permit','deny']),pr=pk(['ip','tcp','udp','icmp']),ad=()=>{if(!r(5))return{any:1,t:'any'};const len=pk([32,30,29,28,24]),m=len===32?4294967295:(~(2**(32-len)-1))>>>0,b=((10*16777216+(r(3)<<8)+r(64))&m)>>>0,w=(~m)>>>0;return{b,w,t:len===32?'host '+ip(b):ip(b)+' '+ip(w)}},po=()=>{if(!/tcp|udp/.test(pr)||r(2))return null;const k=pk(['eq','range','gt','lt','eq2']),a=pk([80,443,53,22]);if(k==='range')return{t:` range ${a} ${a+500}`,f:q=>q>=a&&q<=a+500};if(k==='eq2')return{t:` eq ${a} 8080`,f:q=>q===a||q===8080};return{t:` ${k} ${a}`,f:q=>k==='eq'?q===a:k==='gt'?q>a:q<a}};const S=ad(),D=ad(),sp=r(3)?null:po(),dp=po(),est=pr==='tcp'&&!r(6);rs.push({act,pr,S,D,sp,dp,est});s+=` ${act} ${pr} ${S.t}${sp?sp.t:''} ${D.t}${dp?dp.t:''}${est?' established':''}\n`}
+  s+=`!\ninterface Vlan${V[0]}\n ip address 10.0.0.1 255.255.255.0\n ip access-group X in\n!\nend\n`;
+  const m=C.parse(s,'ios').M;
+  /* 直接轉一次，再經過第二個廠牌轉一次 */
+  const outs=SW.map(v=>[v,C.gen(m,v).text]);for(const[v,x]of outs.slice(1))for(const w of SW)if(w!==v&&!r(3)){const m2=C.parse(x,v).M,g=C.gen(m2,w),tg=Object.values(m2.ports).filter(p=>p.ntag&&p.mode==='trunk').map(p=>p.n);if((w==='ios'||w==='cmw')&&tg.length&&!g.notes.some(z=>/原本帶標籤/.test(z.text)))say('沒提醒帶標籤',v,w);if(w==='cx'&&tg.length&&!/vlan trunk native 1 tag/.test(g.text))say('沒寫 tag',v,w);outs.push([v+'→'+w,g.text,w==='aoss'?[]:tg])};
+  for(const[v,x0,skip=[]]of outs){const last=v.split('→').pop();
+    /* 展開範圍寫法；同一個介面分好幾段寫的合在一起；Comware 沒寫 undo 就包含 VLAN 1 */
+    const bl=[],by=new Map;let cur=null;for(const l of x0.split('\n')){const m=l.match(/^interface (.+)$/);if(m){const z=m[1];let a;if(a=z.match(/^range (\S*\/)(\d+)(?: to \S*\/| - )(\d+)$/)||z.match(/^(\d+\/\d+\/)(\d+)-\d+\/\d+\/(\d+)$/)){cur=[];for(let i=+a[2];i<=+a[3];i++)cur.push(a[1]+i)}else cur=[z];if(last==='aoss'){cur=null;bl.push(l);continue}for(const c of cur)if(!by.has(c)){const o=['interface '+c];by.set(c,o);bl.push(o)}}else if(cur&&/^\s/.test(l)){if(!/^\s+quit$/.test(l))for(const c of cur)by.get(c).push(l)}else{cur=null;bl.push(l)}}
+    const x=bl.flatMap(o=>{if(Array.isArray(o)&&last==='cmw'&&o.some(l=>/link-type trunk/.test(l))&&!o.some(l=>/undo port trunk permit vlan 1$/.test(l))){const i=o.findIndex(l=>/^ port trunk permit vlan \d/.test(l));if(i>0)o[i]=o[i].replace('vlan ','vlan 1 ');else if(!o.some(l=>/permit vlan all/.test(l)))o.push(' port trunk permit vlan 1')}return o}).join('\n');const L=P.parse(x).list;
+    for(let p=1;p<=8;p++){const o=L.find(z=>z.num===p),W=want[p];let g;if(!o)g={u:1,t:[]};else if(o.m==='a')g={u:+o.v||1,t:o.vv?[+o.vv]:[]};else{const al=/^(all)?$/.test(o.al)&&last!=='aoss'?have:nums(o.al).filter(z=>have.includes(z)),nv=+(o.nv||(last==='aoss'?0:1));g={u:last==='aoss'?(+o.nv||null):al.includes(nv)?nv:null,t:al.filter(z=>z!==nv)}}
+      if(skip.includes(p)&&W.u==null&&W.t.includes(1)){told++;continue}B++;const k=z=>z.u+'|'+[...z.t].sort((a,b)=>a-b);if(k(g)!==k(W))say('埠不同',v,p,'應為',k(W),'得到',k(g),JSON.stringify(o),'\n'+s.split('!\n').find(z=>z.includes('0/'+p+'\n')))}
+    const a=A.parse(x).acls.find(z=>/X$/.test(z.name));if(!a){say('找不到 ACL',v);continue}
+    for(let q=0;q<12;q++){const pr=pk(['tcp','udp','icmp']),h=()=>pk(rs.flatMap(z=>[z.S,z.D]).filter(z=>!z.any).map(z=>(z.b+r(3)*(z.w?1:0))>>>0).concat((10*16777216+r(1024))>>>0)),S=h(),D=h(),sp=pk([80,443,53,22,8080,40000]),dp=pk([80,443,53,22,8080,300,40000]),fl=pk(['ack','syn']),inn=(z,y)=>z.any||((y^z.b)&~z.w)===0;
+      const hit=rs.find(z=>(z.pr==='ip'||z.pr===pr)&&inn(z.S,S)&&inn(z.D,D)&&(!z.sp||z.sp.f(sp))&&(!z.dp||z.dp.f(dp))&&(!z.est||fl==='ack')),wa=hit?hit.act:'deny',k=A.mk({proto:pr,src:ip(S),dst:ip(D),sport:String(sp),dport:String(dp),flag:fl}),o=A.run(a,k.k);N++;if(o.act==='unknown')U++;else if(o.act!==wa)say('放行結果不同',v,wa,o.act,pr,ip(S),sp,ip(D),dp,fl,'\n'+x.split('\n').filter(z=>/permit|deny/.test(z)).join('\n'))}}}
+console.log('份數',n,'；比對埠',B,'；封包',N,'（不確定',U,'）；已提醒的埠',told,'；不同',bad);
+
+/* ---------- VLAN 閘道、備援虛擬 IP ---------- */
+let G=0;const was=bad;
+const rd=t=>Object.fromEntries(Plan.impCfg(t).rows.map(x=>[x.vid,[x.name,x.fixed,x.gw]]));
+for(let t=0;t<n;t++){const V=[...new Set(Array.from({length:1+r(6)},()=>2+r(300)))],want={};let s='version 17.9\nhostname A\nip routing\n';for(const v of V)s+=`vlan ${v}\n name N${v}\n!\n`;
+ V.forEach((v,i)=>{const len=[24,25,23,28][r(4)],base=(10*16777216+(i<<16)+(r(120)*512))>>>0,ip=n=>[24,16,8,0].map(k=>n>>>k&255).join('.'),m=ip((~(2**(32-len)-1))>>>0),own=base+1+r(5),h=r(3);s+=`interface Vlan${v}\n ip address ${ip(own)} ${m}\n`;let vip;if(h===1){vip=base+9;s+=` standby ${v%255+1} ip ${ip(vip)}\n standby ${v%255+1} preempt\n`}if(h===2){vip=base+8;s+=` vrrp ${v%255+1} ip ${ip(vip)}\n`}s+='!\n';want[v]=[ip(base)+'/'+len,(o=>o===1?'first':o===2**(32-len)-2?'last':'+'+o)((vip||own)-base)]});
+ const m=C.parse(s,'ios').M;for(const v of['ios','cx','aoss','cmw','fgt']){const x=C.gen(m,v).text;let g;try{g=rd(x)}catch(e){bad++;console.log(v,e.message);continue}for(const i of V){G++;const y=g[i];if(!y||y[1]!==want[i][0]||y[2]!==want[i][1]){if(bad++<6)console.log('閘道不同',v,i,want[i],y,'\n'+x.split('\n').filter(l=>l.includes('10.')).slice(0,6).join('\n'))}}}}
+console.log('比對閘道',G,'，不同',bad-was);process.exitCode=bad?1:0;

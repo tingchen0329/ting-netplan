@@ -1,0 +1,241 @@
+Building configuration...
+
+Current configuration : 18233 bytes
+!
+! Last configuration change at 10:11:12 TST Mon Dec 21 2026 by admin
+!
+version 17.9
+service timestamps debug datetime msec
+service timestamps log datetime msec localtime
+service password-encryption
+service call-home
+platform punt-keepalive disable-kernel-core
+!
+hostname ACC-3F-01
+!
+!
+vrf definition Mgmt-vrf
+ !
+ address-family ipv4
+ exit-address-family
+ !
+ address-family ipv6
+ exit-address-family
+!
+logging buffered 64000
+logging trap warnings
+enable secret 9 $9$abcdefg
+!
+aaa new-model
+!
+aaa group server radius ISE
+ server name ISE-1
+!
+aaa authentication login default group ISE local
+aaa authorization exec default group ISE local
+!
+aaa session-id common
+clock timezone TST 8 0
+switch 1 provision c9300-48p
+switch 2 provision c9300-48p
+!
+ip domain name corp.example
+ip name-server 10.1.1.53
+no ip domain lookup
+ip dhcp snooping vlan 10,20,30-35
+no ip dhcp snooping information option
+ip dhcp snooping
+ip arp inspection vlan 10
+login on-success log
+!
+vtp domain CORP
+vtp mode transparent
+!
+crypto pki trustpoint SLA-TrustPoint
+ enrollment terminal
+ revocation-check crl
+!
+crypto pki certificate chain SLA-TrustPoint
+ certificate ca 01
+  30820321 30820209 A0030201 02020101 300D0609 2A864886 F70D0101 0B050030
+  32310E30 0C060355 040A1305 43697363 6F312030 1E060355 04031317 43697363
+  	quit
+!
+license boot level network-advantage addon dna-advantage
+!
+errdisable recovery cause bpduguard
+errdisable recovery interval 300
+diagnostic bootup level minimal
+!
+spanning-tree mode mst
+spanning-tree loopguard default
+spanning-tree portfast default
+spanning-tree portfast bpduguard default
+spanning-tree extend system-id
+!
+spanning-tree mst configuration
+ name CORP
+ revision 5
+ instance 1 vlan 10, 20, 30-35
+ instance 2 vlan 99
+!
+spanning-tree mst 0-2 priority 28672
+!
+username admin privilege 15 secret 9 $9$xxxx
+!
+redundancy
+ mode sso
+!
+vlan 10
+ name OA
+!
+vlan 20
+ name VOICE
+!
+vlan 30,31,32,33,34,35 
+!
+vlan 99
+ name MGMT
+!
+class-map match-any system-cpp-police-ewlc-control
+  description EWLC Control
+policy-map system-cpp-policy
+!
+interface Port-channel10
+ description to-CORE
+ switchport trunk allowed vlan 10,20,30-35,99
+ switchport mode trunk
+ ip dhcp snooping trust
+!
+interface GigabitEthernet0/0
+ vrf forwarding Mgmt-vrf
+ no ip address
+ negotiation auto
+!
+interface GigabitEthernet1/0/1
+ description USER
+ switchport access vlan 10
+ switchport mode access
+ switchport voice vlan 20
+ switchport port-security maximum 3
+ switchport port-security
+ ip access-group USER-IN in
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ storm-control broadcast level 5.00
+ spanning-tree portfast
+!
+interface GigabitEthernet1/0/2
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree bpdufilter enable
+!
+interface GigabitEthernet1/0/3
+ description AP
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 30-35,99
+ switchport mode trunk
+ spanning-tree portfast trunk
+!
+interface GigabitEthernet1/0/4
+ switchport trunk allowed vlan 10,20
+!
+interface GigabitEthernet1/0/5
+ description NVR
+ switchport access vlan 31
+ switchport mode access
+ speed 100
+ duplex full
+ no power inline
+ udld port aggressive
+!
+interface GigabitEthernet1/0/6
+ switchport access vlan 32
+ switchport mode access
+ switchport protected
+ ip arp inspection trust
+!
+interface GigabitEthernet2/0/1
+ switchport access vlan 10
+ switchport mode access
+!
+interface TenGigabitEthernet1/1/1
+ description to-CORE-1
+ switchport trunk allowed vlan 10,20,30-35,99
+ switchport mode trunk
+ channel-group 10 mode active
+!
+interface TenGigabitEthernet2/1/1
+ description to-CORE-2
+ switchport trunk allowed vlan 10,20,30-35,99
+ switchport mode trunk
+ channel-group 10 mode active
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.99.1.11 255.255.255.0
+ no ip redirects
+!
+ip default-gateway 10.99.1.254
+ip forward-protocol nd
+ip http server
+ip http authentication local
+ip http secure-server
+ip ssh time-out 60
+ip ssh version 2
+ip scp server enable
+!
+ip access-list standard MGMT-ONLY
+ 10 permit 10.99.0.0 0.0.255.255
+ 20 permit 10.1.1.5
+ 30 deny   any log
+ip access-list extended USER-IN
+ 10 deny   tcp any any range 135 139
+ 20 deny   udp any any eq netbios-ns
+ 30 permit ip any any
+!
+logging source-interface Vlan99
+logging host 10.1.1.20
+logging host 10.1.1.21 transport udp port 1514
+snmp-server community ROPUB RO MGMT-ONLY
+snmp-server community RWPRI RW
+snmp-server trap-source Vlan99
+snmp-server location Taipei 3F IDF
+snmp-server contact ting
+snmp-server enable traps snmp authentication linkdown linkup coldstart warmstart
+snmp-server host 10.1.1.20 version 2c ROPUB 
+tacacs server TAC1
+ address ipv4 10.1.1.6
+ key 7 0123456789
+!
+radius server ISE-1
+ address ipv4 10.1.1.8 auth-port 1812 acct-port 1813
+ key 7 0123456789
+!
+control-plane
+ service-policy input system-cpp-policy
+!
+banner login ^C
+Unauthorized access prohibited
+^C
+!
+line con 0
+ exec-timeout 5 0
+ logging synchronous
+ stopbits 1
+line vty 0 4
+ access-class MGMT-ONLY in
+ exec-timeout 5 0
+ transport input ssh
+line vty 5 15
+ transport input ssh
+!
+ntp source Vlan99
+ntp server 10.1.1.123
+ntp server 10.1.1.124 prefer
+!
+end

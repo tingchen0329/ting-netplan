@@ -1,0 +1,76 @@
+ACC-2F#terminal length 0
+ACC-2F#show version | include uptime
+ACC-2F uptime is 1 year, 2 weeks
+ACC-2F#show running-config
+Building configuration...
+
+Current configuration : 5231 bytes
+!
+version 15.2
+no service pad
+!
+hostname ACC-2F
+!
+no aaa new-model
+clock timezone TST 8 0
+!
+spanning-tree mode rapid-pvst
+spanning-tree portfast default
+spanning-tree mst configuration
+ name UNUSED
+ revision 3
+!
+vlan 10
+ name OA
+!
+vlan 99
+ name MGMT
+!
+interface Port-channel1
+ switchport mode trunk
+ spanning-tree portfast trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+ switchport trunk allowed vlan 5
+ speed 100
+ duplex full
+!
+interface GigabitEthernet0/2
+ switchport access vlan 10
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/23
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface GigabitEthernet0/24
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface Vlan10
+ ip address 10.1.10.2 255.255.255.0
+!
+interface Vlan99
+ ip address 10.1.99.2 255.255.255.0
+!
+ip default-gateway 10.1.99.254
+no ip http server
+!
+snmp-server community PUB view V1 RO
+snmp-server host 10.1.1.9 vrf Mgmt version 2c PUB
+!
+line con 0
+line vty 0 4
+ exec-timeout 10 0
+ transport input all
+!
+ntp server vrf Mgmt 10.1.1.5
+end
+
+ACC-2F#show vlan brief
+10   OA      active    Gi0/1, Gi0/2
+interface GigabitEthernet9/9/9
+ACC-2F#exit

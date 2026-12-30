@@ -1,0 +1,75 @@
+aoss.txt|area backbone|ios,aoss,cx,cmw
+aoss.txt|enable|ios,aoss,cx,cmw
+aoss.txt|interface 3|ios,aoss,cx,cmw
+aoss.txt|name "DEFAULT_VLAN"|ios,cx,cmw
+aoss.txt|no untagged 1-30,Trk1|ios,aoss,cx,cmw
+aoss.txt|ntp enable|ios,aoss,cx,cmw
+aoss.txt|ntp unicast|ios,aoss,cx,cmw
+aoss.txt|timesync ntp|ios,aoss,cx,cmw
+aoss_old.txt|name "DEFAULT_VLAN"|ios,cx,cmw
+aoss_old.txt|no untagged 4-22|ios,aoss,cx,cmw
+aoss_old.txt|sntp unicast|ios,aoss,cx,cmw
+aoss_old.txt|timesync sntp|ios,aoss,cx,cmw
+cmw.txt|active region-configuration|ios,aoss,cx,cmw
+cmw.txt|clock protocol ntp|ios,aoss,cx,cmw
+cmw.txt|dhcp enable|ios,aoss,cx,cmw
+cmw.txt|dhcp select relay|ios,aoss,cx,cmw
+cmw.txt|interface Ten-GigabitEthernet1/0/49|aoss,cmw
+cmw.txt|line vty 0 63|ios,aoss,cx,cmw
+cmw.txt|network 10.0.0.0 0.0.0.255|aoss
+cmw.txt|ntp-service enable|ios,aoss,cx,cmw
+cmw.txt|ospf network-type p2p|aoss
+cmw.txt|poe enable|ios,aoss,cx,cmw
+cmw.txt|port hybrid vlan 20 tagged|ios,aoss,cx,cmw
+cmw.txt|port link-mode bridge|ios,aoss,cx,cmw
+cmw.txt|port link-mode route|ios,aoss,cx,cmw
+cmw.txt|port link-type hybrid|ios,aoss,cx,cmw
+cmw.txt|port link-type trunk|ios,aoss,cx,cmw
+cmw.txt|port trunk permit vlan 10 20 30 to 32 99|ios,aoss,cx,cmw
+cmw.txt|protocol inbound ssh|ios,aoss,cx,cmw
+cmw.txt|rule 5 permit ip|ios,aoss,cx
+cmw.txt|ssh server enable|ios,aoss,cx,cmw
+cmw.txt|undo port hybrid vlan 1|ios,aoss,cx,cmw
+cmw.txt|undo port trunk permit vlan 1|ios,aoss,cx,cmw
+cmw.txt|undo voice-vlan mode auto|ios,aoss,cx,cmw
+cmw.txt|vlan 1|cmw
+cx.txt|access-list ip MGMT|ios,aoss,cx,cmw
+cx.txt|area 0.0.0.0|ios,aoss,cx,cmw
+cx.txt|domain-name corp.example|ios,aoss,cx,cmw
+cx.txt|ip dns domain-name corp.example|ios,aoss,cx,cmw
+cx.txt|ip ospf 1 area 0.0.0.0|aoss
+cx.txt|ip ospf network point-to-point|aoss
+cx.txt|ip ospf passive|ios,aoss,cx,cmw
+cx.txt|lacp mode active|ios,aoss
+cx.txt|no ip ospf passive|aoss
+cx.txt|no routing|ios,aoss,cx,cmw
+cx.txt|no shutdown|ios,aoss,cx,cmw
+cx.txt|ntp enable|ios,aoss,cx,cmw
+cx.txt|passive-interface default|aoss
+cx.txt|router vrrp enable|ios,aoss,cx,cmw
+cx.txt|spanning-tree vlan 1,10,20,99|ios,aoss,cx,cmw
+cx.txt|ssh server vrf default|ios,aoss,cx,cmw
+cx.txt|vlan access 30|aoss
+cx.txt|vlan trunk native 1|ios,aoss,cx,cmw
+ios_access.txt|interface Vlan1|aoss
+ios_access.txt|ip ssh version 2|ios,aoss,cx,cmw
+ios_access.txt|line vty 0 4|ios,aoss,cx,cmw
+ios_access.txt|line vty 5 15|ios,aoss,cx,cmw
+ios_access.txt|shutdown|aoss
+ios_access.txt|spanning-tree portfast|ios,aoss,cx,cmw
+ios_access.txt|switchport mode access|ios,aoss,cx,cmw
+ios_access.txt|switchport mode trunk|ios,aoss,cx,cmw
+ios_access.txt|switchport trunk allowed vlan 10,20,30-35,99|ios,aoss,cx,cmw
+ios_access.txt|transport input ssh|ios,aoss,cx,cmw
+ios_core.txt|ip ospf cost 20|aoss
+ios_core.txt|ip ospf network point-to-point|aoss
+ios_core.txt|ip routing|ios,aoss,cx,cmw
+ios_core.txt|network 10.0.0.0 0.0.0.255 area 0|aoss
+ios_core.txt|no passive-interface Port-channel1|aoss
+ios_core.txt|no passive-interface TenGigabitEthernet1/0/3|aoss
+ios_core.txt|no switchport|ios,aoss,cx,cmw
+ios_l2log.txt|spanning-tree mode rapid-pvst|aoss,cx,cmw
+ios_l2log.txt|switchport mode access|ios,aoss,cx,cmw
+ios_l2log.txt|switchport mode trunk|ios,aoss,cx,cmw
+ios_router.txt|ip access-group 101 in|aoss
+ios_router.txt|ip helper-address 10.1.1.1|aoss

@@ -1,0 +1,120 @@
+Running configuration:
+
+; J9729A Configuration Editor; Created on release #WB.16.11.0012
+; Ver #14:6f.6f.f8.1d.9b.3f.bf.bb.ef.7c.59.fc.6b.fb.9f.fc.ff.ff.37.ef:ba
+hostname "ACC-ARUBA-01"
+module 1 type j9729a
+include-credentials
+trunk 47-48 trk1 lacp
+trunk 45-46 trk2 trunk
+loop-protect 1-44
+logging 10.1.1.20
+logging severity warning
+timesync ntp
+ntp unicast
+ntp server 10.1.1.123 iburst
+ntp enable
+no telnet-server
+time daylight-time-rule none
+time timezone 480
+web-management ssl
+ip access-list extended "USERS"
+     10 remark "block smb"
+     10 deny tcp 0.0.0.0 255.255.255.255 0.0.0.0 255.255.255.255 eq 445
+     20 permit ip 0.0.0.0 255.255.255.255 0.0.0.0 255.255.255.255
+   exit
+ip access-list standard "10"
+     10 permit 10.99.0.0 0.0.0.255
+   exit
+ip authorized-managers 10.99.0.0 255.255.255.0 access manager
+ip default-gateway 10.99.0.254
+ip dns server-address priority 1 10.1.1.53
+ip route 0.0.0.0 0.0.0.0 10.99.0.254
+ip route 10.50.0.0 255.255.0.0 reject
+ip routing
+interface 1
+   name "PC-01"
+   ip access-group "USERS" in
+   exit
+interface 2
+   disable
+   exit
+interface 3
+   broadcast-limit 10
+   power-over-ethernet critical
+   exit
+interface 45
+   name "ESXi"
+   exit
+interface Trk1
+   name "to core"
+   dhcp-snooping trust
+   exit
+snmp-server community "public" unrestricted
+snmp-server community "readonly" operator
+snmp-server host 10.1.1.20 community "public" trap-level critical
+snmp-server contact "ting" location "3F"
+snmpv3 enable
+aaa authentication ssh login radius local
+radius-server host 10.1.1.8 key "abc"
+oobm
+   ip address dhcp-bootp
+   exit
+router ospf
+   area backbone
+   area 10 stub 1 no-summary
+   redistribute connected
+   enable
+   exit
+vlan 1
+   name "DEFAULT_VLAN"
+   no untagged 1-30,Trk1
+   untagged 31-44,Trk2
+   no ip address
+   exit
+vlan 10
+   name "OA"
+   untagged 1-24
+   tagged Trk1-Trk2
+   ip access-group "USERS" vlan-in
+   ip address 10.10.0.2 255.255.255.0
+   ip helper-address 10.1.1.67
+   ip ospf 10.10.0.2 passive
+   ip ospf 10.10.0.2 area 10
+   ip ospf 10.10.0.2 cost 5
+   vrrp vrid 10
+      virtual-ip-address 10.10.0.1
+      priority 120
+      advertise-interval 1
+      enable
+      exit
+   exit
+vlan 20
+   name "VOICE"
+   tagged 1-24,Trk1
+   voice
+   no ip address
+   exit
+vlan 99
+   name "MGMT"
+   untagged 25-30
+   tagged Trk1
+   ip address 10.99.0.11 255.255.255.0
+   ip ospf 10.99.0.11 area backbone
+   exit
+spanning-tree
+spanning-tree Trk1 priority 4
+spanning-tree 1-24 admin-edge-port
+spanning-tree 1-24 bpdu-protection
+spanning-tree config-name "CORP"
+spanning-tree config-revision 1
+spanning-tree instance 1 vlan 10 20
+spanning-tree priority 8 force-version rstp-operation
+no tftp server
+no autorun
+no dhcp config-file-update
+no dhcp image-file-update
+dhcp-snooping
+dhcp-snooping authorized-server 10.1.1.67
+dhcp-snooping vlan 10 20
+password manager
